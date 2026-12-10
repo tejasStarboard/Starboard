@@ -1,0 +1,25 @@
+{
+  "name": "@workspace/mf",
+  "version": "0.0.0",
+  "type": "module",
+  "private": true,
+  "exports": {
+    "./shared": {
+      "types": "./dist/shared.d.ts",
+      "default": "./dist/shared.js"
+    },
+    "./ports": {
+      "types": "./dist/ports.d.ts",
+      "default": "./dist/ports.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "prettier --check \"**/*.{ts,tsx}\" \"!**/dist/**\" \"!**/routeTree.gen.ts\"",
+    "format": "prettier --write \"**/*.{ts,tsx}\" \"!**/dist/**\" \"!**/routeTree.gen.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.2"
+  }
+}

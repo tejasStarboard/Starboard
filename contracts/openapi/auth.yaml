@@ -1,0 +1,76 @@
+openapi: 3.1.0
+info:
+  title: starboard Auth Service
+  version: 0.0.1
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        "200":
+          description: OK
+  /session:
+    get:
+      summary: Current session (includes activeOrganizationId, memberId)
+      responses:
+        "200":
+          description: Session payload
+  /session/active-organization:
+    post:
+      summary: Set active organization on the current session
+      responses:
+        "200":
+          description: Updated session
+        "401":
+          description: Unauthorized or not a member
+  /session/permissions:
+    get:
+      summary: Flattened permission strings for the active membership
+      description: >
+        Returns `{ permissions, version, roleId }`. Sends `ETag` (`"roleId:version"`).
+        Clients may send `If-None-Match`; matching yields `304` without a body.
+      parameters:
+        - in: header
+          name: If-None-Match
+          schema:
+            type: string
+          required: false
+      responses:
+        "200":
+          description: Permissions snapshot with version
+        "304":
+          description: Client cache still valid
+  /orgs:
+    get:
+      summary: Organizations the caller belongs to
+      responses:
+        "200":
+          description: Org list
+    post:
+      summary: Create organization, seed RBAC, set active membership
+      responses:
+        "201":
+          description: Created
+  /api/auth/{path+}:
+    get:
+      summary: Better Auth handler
+      parameters:
+        - in: path
+          name: path+
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Auth response
+    post:
+      summary: Better Auth handler
+      parameters:
+        - in: path
+          name: path+
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Auth response

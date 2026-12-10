@@ -1,0 +1,1 @@
+ALTER TABLE "auth"."carriers" ADD COLUMN "type" varchar(10) DEFAULT 'FCL' NOT NULL;

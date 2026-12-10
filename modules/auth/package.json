@@ -1,0 +1,45 @@
+{
+  "name": "@workspace/auth",
+  "version": "0.0.0",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts",
+    "./react": "./src/react/index.ts"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "prettier --check \"**/*.{ts,tsx}\" \"!**/dist/**\" \"!**/routeTree.gen.ts\"",
+    "format": "prettier --write \"**/*.{ts,tsx}\" \"!**/dist/**\" \"!**/routeTree.gen.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@phosphor-icons/react": "^2.1.10",
+    "@workspace/audit": "workspace:*",
+    "@workspace/db": "workspace:*",
+    "@workspace/module-kit": "workspace:*",
+    "@workspace/ui": "workspace:*",
+    "better-auth": "^1.4.7",
+    "drizzle-orm": "^0.45.1"
+  },
+  "peerDependencies": {
+    "hono": "^4.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "hono": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.30",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "hono": "^4.11.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "~6.0.2",
+    "vite": "^8"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "name": "starboard",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "build": "turbo build",
+    "dev": "turbo dev --filter=shell --filter=\"./remotes/*\" --filter=@workspace/gateway --filter=@workspace/platform-auth --filter=@workspace/platform-feature-flags --filter=\"./services/*\"",
+    "dev:web": "turbo dev --filter=shell --filter=\"./remotes/*\"",
+    "dev:platform": "turbo dev --filter=@workspace/gateway --filter=@workspace/platform-auth --filter=@workspace/platform-feature-flags",
+    "dev:services": "turbo dev --filter=\"./services/*\"",
+    "lint": "turbo lint",
+    "format": "turbo format",
+    "typecheck": "turbo typecheck",
+    "test": "bun test ./tooling/tests",
+    "gen:remote": "turbo gen remote",
+    "gen:service": "turbo gen service",
+    "infra:up": "docker compose -f infra/compose/docker-compose.yml up -d",
+    "infra:down": "docker compose -f infra/compose/docker-compose.yml down",
+    "db:generate": "pnpm --filter @workspace/db db:generate",
+    "db:migrate": "pnpm --filter @workspace/db db:migrate",
+    "deploy:plan": "tsx tooling/scripts/deploy-plan.ts"
+  },
+  "devDependencies": {
+    "@turbo/gen": "^2.11.13",
+    "@types/node": "^26.6.11",
+    "@workspace/audit": "workspace:*",
+    "@workspace/deploy-kit": "workspace:*",
+    "prettier": "^3.10.1",
+    "prettier-plugin-tailwindcss": "^0.8.1",
+    "tsx": "^4.21.0",
+    "turbo": "^2.11.13",
+    "typescript": "~6.0.2"
+  },
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=20.19.0"
+  }
+}

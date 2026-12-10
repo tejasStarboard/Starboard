@@ -1,0 +1,18 @@
+import { CubeIcon } from "@phosphor-icons/react"
+import { contributions } from "@workspace/shell-kit"
+
+export function register() {
+  contributions.register({
+    remoteId: "{{name}}",
+    activityBar: [
+      {
+        id: "{{name}}",
+        title: "{{navLabel}}",
+        icon: CubeIcon,
+        to: "{{basepath}}",
+        order: 50,
+        {{{placementLine}}}
+      },
+    ],
+  })
+}

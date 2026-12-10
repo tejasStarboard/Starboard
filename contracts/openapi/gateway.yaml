@@ -1,0 +1,59 @@
+openapi: 3.1.0
+info:
+  title: starboard Gateway
+  version: 0.0.1
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        "200":
+          description: OK
+  /ai/chat:
+    post:
+      summary: Chat via Vercel AI SDK (gateway-mounted)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [messages]
+              properties:
+                messages:
+                  type: array
+                  items:
+                    type: object
+                    required: [role, content]
+                    properties:
+                      role:
+                        type: string
+                        enum: [system, user, assistant]
+                      content:
+                        type: string
+      responses:
+        "200":
+          description: Chat result or stub
+  /auth/{proxy+}:
+    get:
+      summary: Proxy to auth service
+      parameters:
+        - in: path
+          name: proxy+
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Proxied
+    post:
+      summary: Proxy to auth service
+      parameters:
+        - in: path
+          name: proxy+
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Proxied

@@ -1,0 +1,11 @@
+packages:
+  - "shell"
+  - "remotes/*"
+  - "internals/*"
+  - "modules/*"
+  - "platform/*"
+  - "services/*"
+
+allowBuilds:
+  esbuild: true
+  msw: false

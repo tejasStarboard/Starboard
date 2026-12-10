@@ -1,0 +1,11 @@
+import { create{{Name}}App } from "./app"
+
+const port = Number(process.env.PORT ?? {{port}})
+const app = create{{Name}}App()
+
+export default {
+  port,
+  fetch: app.fetch,
+}
+
+console.info(`[{{name}}] listening on http://localhost:${port}`)

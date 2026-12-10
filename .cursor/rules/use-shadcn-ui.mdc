@@ -1,0 +1,55 @@
+---
+description: Prefer @workspace/ui (shadcn) components over raw HTML for UI chrome
+globs: "{remotes,shell,internals/ui}/**/*.{tsx,jsx}"
+alwaysApply: false
+---
+
+# Use shadcn / `@workspace/ui` as the base layer
+
+UI lives in [`internals/ui`](internals/ui) and is imported as `@workspace/ui/components/*`.
+
+## Required
+
+- Build screens from existing shadcn components first: `Button`, `Card`, `Badge`, `Input`, `Field`, `Dialog`, `Select`, `Skeleton`, `Empty`, `Separator`, `Tabs`, `Table`, `Alert`, etc.
+- Check `internals/ui/src/components/` before inventing markup or one-off styled elements.
+- Prefer composition (`Card` + `CardHeader`/`CardContent`/`CardFooter`, `Field` + `FieldLabel`/`FieldError`, `Empty` + `EmptyTitle`/`EmptyDescription`) over hand-rolled equivalents.
+
+## Do not
+
+- Style interactive chrome with raw `<button>`, `<input>`, `<select>`, or ad-hoc status `<span>` / `<p>` when a component exists.
+- Copy visual styles from screenshots with custom Tailwind on bare tags if `Badge`, `Card`, `Skeleton`, etc. already cover it.
+- Add new design-system primitives in remotes; extend `internals/ui` instead.
+
+## Allowed raw elements
+
+- Layout-only wrappers: `div`, `section`, `main`, `ul`/`li` when no layout component fits.
+- Semantic text inside a component slot (e.g. children of `CardTitle`) when the component API expects nodes.
+- Native elements required by a library API (e.g. `<form>` for submit handling) — still pair fields with `Field` / `Input`.
+
+## Examples
+
+```tsx
+// ❌ BAD — raw chrome
+<button className="border p-4" onClick={onSelect}>
+  <p className="font-semibold">{name}</p>
+  <span className="bg-sky-50 text-sky-700">Login saved</span>
+</button>
+
+// ✅ GOOD — shadcn composition
+<Card role="button" tabIndex={0} onClick={onSelect}>
+  <CardContent>
+    <CardTitle>{name}</CardTitle>
+  </CardContent>
+  <CardFooter>
+    <Badge>Login saved</Badge>
+  </CardFooter>
+</Card>
+```
+
+```tsx
+// ❌ BAD
+<div className="h-44 animate-pulse bg-muted" />
+
+// ✅ GOOD
+<Skeleton className="h-44" />
+```

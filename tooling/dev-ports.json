@@ -1,0 +1,17 @@
+{
+  "shell": 5100,
+  "gateway": 5200,
+  "auth": 5201,
+  "feature-flags": 5202,
+  "quotes-mfe": 5104,
+  "settings-mfe": 5105,
+  "rate-management-mfe": 5106,
+  "quotes-svc": 5300,
+  "settings-svc": 5301,
+  "rate-management-svc": 5302,
+  "demo-mfe": 5101,
+  "billing-mfe": 5102,
+  "crm-mfe": 5103,
+  "crm-svc": 5303,
+  "os-mfe": 5107
+}
