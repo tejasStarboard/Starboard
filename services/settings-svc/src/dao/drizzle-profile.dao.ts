@@ -2,11 +2,7 @@ import { user } from "@workspace/db/auth-schema"
 import type { Db } from "@workspace/db"
 import { eq } from "drizzle-orm"
 
-import type {
-  ProfileDao,
-  ProfileRecord,
-  ProfileUpdate,
-} from "./profile.dao"
+import type { ProfileDao, ProfileRecord, ProfileUpdate } from "./profile.dao"
 
 const profileColumns = {
   id: user.id,

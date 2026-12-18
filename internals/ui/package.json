@@ -4,9 +4,9 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
-    "lint": "eslint .",
-    "format": "prettier --write \"**/*.{ts,tsx}\" \"!**/dist/**\" \"!**/routeTree.gen.ts\"",
+    "build": "node -e \"process.exit(0)\"",
+    "lint": "vp lint .",
+    "format": "vp fmt .",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -33,19 +33,13 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@eslint/js": "^10",
     "@tailwindcss/vite": "^4",
     "@turbo/gen": "^2.11.13",
     "@types/node": "^24",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "eslint": "^10",
-    "eslint-plugin-react-hooks": "^7.1.1",
-    "eslint-plugin-react-refresh": "^0.5.8",
-    "globals": "^17",
     "tailwindcss": "^4",
-    "typescript": "~6.0.2",
-    "typescript-eslint": "^8"
+    "typescript": "~6.0.2"
   },
   "exports": {
     "./globals.css": "./src/styles/globals.css",

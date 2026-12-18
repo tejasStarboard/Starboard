@@ -15,7 +15,13 @@ export class DockerDeployAdapter extends BaseDeployAdapter {
           context: ctx.rootDir,
         },
       ],
-      notes: ["Stub adapter — implement compose/k8s apply later"],
+      notes: ["Docker apply is not implemented — use compose/k8s manually"],
     }
+  }
+
+  override async apply(_plan: DeployPlan): Promise<void> {
+    throw new Error(
+      "not_implemented: docker DeployPort.apply — see deploy/adapters/docker/README.md"
+    )
   }
 }

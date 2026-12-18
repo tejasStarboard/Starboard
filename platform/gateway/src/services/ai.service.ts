@@ -23,7 +23,7 @@ export class AiService implements Auditable {
     }),
     when: (_args, result) => result.kind !== "stub",
   })
-  async chat(messages: AiChatMessage[]): Promise<AiChatResult> {
+  async chat(_messages: AiChatMessage[]): Promise<AiChatResult> {
     if (!this.env.AI_GATEWAY_API_KEY) {
       return {
         kind: "stub",

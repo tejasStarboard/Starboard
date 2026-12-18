@@ -1,17 +1,17 @@
 import type { AuditPort } from "@workspace/audit"
 import {
-  AuthWithOpsPort,
-  buildOpsSetCookie,
+  AuthWithSuperadminPort,
+  buildSuperadminSetCookie,
 } from "@workspace/auth"
 import { Hono } from "hono"
 
-import { opsActor } from "../lib/ops-actor"
+import { superadminActor } from "../lib/superadmin-actor"
 import type { AuthManager } from "../managers/auth.manager"
 
 export class AuthController {
   constructor(
     private readonly manager: AuthManager,
-    private readonly opsAuth: AuthWithOpsPort | null,
+    private readonly adminAuth: AuthWithSuperadminPort | null,
     private readonly audit: AuditPort | null,
     private readonly secureCookies: boolean
   ) {}
@@ -29,22 +29,27 @@ export class AuthController {
       const method = c.req.method.toUpperCase()
 
       if (
-        this.opsAuth &&
+        this.adminAuth &&
         method === "POST" &&
         path.endsWith("/sign-in/email")
       ) {
-        const intercepted = await this.tryOpsSignIn(c.req.raw)
+        const intercepted = await this.tryAdminSignIn(c.req.raw)
         if (intercepted) return intercepted
       }
 
       if (
-        this.opsAuth &&
+        this.adminAuth &&
         method === "POST" &&
         (path.endsWith("/sign-out") || path.endsWith("/sign-out/"))
       ) {
-        const hadOps = Boolean(this.opsAuth.readOpsPayload(c.req.raw.headers))
+        const adminPayload = this.adminAuth.readAdminPayload(c.req.raw.headers)
         const response = await this.manager.handleAuthRequest(c.req.raw)
-        return this.withClearedOpsCookie(response, hadOps)
+        return this.withClearedAdminCookie(
+          response,
+          adminPayload
+            ? adminPayload.actorEmail?.trim() || this.adminAuth.adminEmail
+            : null
+        )
       }
 
       return this.manager.handleAuthRequest(c.req.raw)
@@ -53,8 +58,8 @@ export class AuthController {
     return app
   }
 
-  private async tryOpsSignIn(request: Request): Promise<Response | null> {
-    if (!this.opsAuth) return null
+  private async tryAdminSignIn(request: Request): Promise<Response | null> {
+    if (!this.adminAuth) return null
 
     let body: { email?: string; password?: string }
     try {
@@ -70,16 +75,19 @@ export class AuthController {
     const password = body.password
     if (!email || !password) return null
 
-    if (!this.opsAuth.matchCredentials(email, password)) {
+    if (!this.adminAuth.matchCredentials(email, password)) {
       return null
     }
 
-    const { sealed, session } = this.opsAuth.mintOpsCookie()
+    const actorEmail = email.trim().toLowerCase() || this.adminAuth.adminEmail
+    const { sealed, session } = this.adminAuth.mintAdminCookie({
+      actorEmail,
+    })
     if (this.audit) {
       await this.audit.record({
-        actor: opsActor(this.opsAuth.opsEmail),
-        action: "ops.sign_in",
-        resource: "ops",
+        actor: superadminActor(actorEmail),
+        action: "admin.sign_in",
+        resource: "admin",
         metadata: { method: "email" },
       })
     }
@@ -91,7 +99,7 @@ export class AuthController {
       user: {
         id: session.user.id,
         email: session.user.email,
-        name: session.user.name ?? "Ops",
+        name: session.user.name ?? "Superadmin",
         emailVerified: true,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
@@ -102,31 +110,31 @@ export class AuthController {
       status: 200,
       headers: {
         "content-type": "application/json",
-        "set-cookie": buildOpsSetCookie(sealed, {
+        "set-cookie": buildSuperadminSetCookie(sealed, {
           secure: this.secureCookies,
         }),
       },
     })
   }
 
-  private async withClearedOpsCookie(
+  private async withClearedAdminCookie(
     response: Response,
-    hadOps: boolean
+    actorEmail: string | null
   ): Promise<Response> {
-    if (!this.opsAuth) return response
+    if (!this.adminAuth) return response
 
-    if (hadOps && this.audit) {
+    if (actorEmail && this.audit) {
       await this.audit.record({
-        actor: opsActor(this.opsAuth.opsEmail),
-        action: "ops.sign_out",
-        resource: "ops",
+        actor: superadminActor(actorEmail),
+        action: "admin.sign_out",
+        resource: "admin",
       })
     }
 
     const headers = new Headers(response.headers)
     headers.append(
       "set-cookie",
-      buildOpsSetCookie(null, { secure: this.secureCookies })
+      buildSuperadminSetCookie(null, { secure: this.secureCookies })
     )
     return new Response(response.body, {
       status: response.status,

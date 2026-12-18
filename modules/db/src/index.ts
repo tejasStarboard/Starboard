@@ -1,4 +1,4 @@
-import * as schema from "./auth-schema"
+import * as schema from "./schema"
 
 export type { Db, DbFactory } from "./port"
 export { DbToken } from "./port"
@@ -10,4 +10,4 @@ export {
   updatePermissionGroupPermissions,
 } from "./rbac/permissions-version"
 export { schema }
-export * from "./auth-schema"
+export * from "./schema"

@@ -1,17 +1,8 @@
-# Cloudflare deploy adapter (v1)
+# Cloudflare adapter
 
-Emitted by `@workspace/deploy-kit` `CloudflareDeployAdapter` / `DeployModule`.
+`pnpm deploy:plan cloudflare` prints the plan from `@workspace/deploy-kit`.
 
-## Targets
+- **Pages:** `product/shell`, `product/*-mfe` static builds
+- **Containers:** `platform/gateway`, `platform/auth`, `platform/feature-flags` (and domain services when Dockerfiles exist)
 
-- **Pages:** `shell`, `remotes/*` static builds
-- **Containers:** `platform/gateway`, `platform/auth` Bun images
-
-## Local plan
-
-```bash
-pnpm exec tsx tooling/scripts/deploy-plan.ts cloudflare
-```
-
-Wire GitHub Actions in `.github/workflows/deploy-cloudflare.yml` to build and publish.
-Do not commit secrets; use GitHub Environments + Cloudflare API tokens.
+Wire Cloudflare credentials in GitHub Environments before enabling the apply step in `.github/workflows/deploy-cloudflare.yml`.

@@ -39,7 +39,12 @@ function createMemoryDatabase(): BetterAuthOptions["database"] {
 }
 
 function mapSession(session: {
-  user: { id: string; email: string; name?: string | null }
+  user: {
+    id: string
+    email: string
+    name?: string | null
+    isSuperAdmin?: boolean | null
+  }
   session?: {
     expiresAt?: Date | string
     activeOrganizationId?: string | null
@@ -63,7 +68,7 @@ function mapSession(session: {
     },
     activeOrganizationId: raw?.activeOrganizationId ?? null,
     memberId: raw?.memberId ?? null,
-    isSuperAdmin: false,
+    isSuperAdmin: Boolean(session.user.isSuperAdmin),
     impersonating: false,
     expiresAt: raw?.expiresAt ? new Date(raw.expiresAt) : undefined,
   }
@@ -86,6 +91,17 @@ export class BetterAuthAdapter implements AuthPort {
         enabled: true,
       },
       database: options.database ?? createMemoryDatabase(),
+      user: {
+        additionalFields: {
+          isSuperAdmin: {
+            type: "boolean",
+            required: false,
+            defaultValue: false,
+            // Server-only via admin grant/revoke + boot allowlist sync.
+            input: false,
+          },
+        },
+      },
       session: {
         additionalFields: {
           activeOrganizationId: {

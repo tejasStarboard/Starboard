@@ -1,0 +1,32 @@
+# {{name}}
+
+Python/FastAPI domain service (scaffold).
+
+## Setup
+
+```bash
+# from repo root — requires uv on PATH; Python 3.12 (see .python-version / Docker)
+cd services/{{name}}
+uv sync
+pnpm --filter {{packageName}} dev
+```
+
+Listens on `PORT` (default **{{port}}**). Local Python must match **3.12** (same as the Dockerfile image).
+
+## Gateway
+
+When proxied at `{{mountPath}}`, the gateway injects identity headers after session check. Read them in handlers; do not import TypeScript `@workspace/*` modules.
+
+| Header | Meaning |
+|--------|---------|
+| `x-user-id` | Authenticated user id |
+| `x-user-email` | User email |
+| `x-user-name` | Display name (optional) |
+| `x-org-id` | Active organization |
+| `x-member-id` | Membership id (optional) |
+| `x-superadmin` | `"1"` when superadmin |
+
+## Contract
+
+- `GET /health` → `{ "ok": true, "service": "{{name}}" }`
+- `POST /echo` → `{ "message", "at", "service", "userId", "email" }` (requires user headers)

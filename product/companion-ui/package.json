@@ -1,0 +1,14 @@
+{
+  "name": "@workspace/companion-ui",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "echo \"companion-ui stub — wire Tauri / Vite when ready\"",
+    "build": "echo \"companion-ui stub\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.2"
+  }
+}

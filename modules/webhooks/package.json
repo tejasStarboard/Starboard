@@ -1,0 +1,23 @@
+{
+  "name": "@workspace/webhooks",
+  "version": "0.0.0",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "node -e \"process.exit(0)\"",
+    "lint": "vp lint .",
+    "format": "vp fmt .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@workspace/audit": "workspace:*",
+    "@workspace/module-kit": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.30",
+    "typescript": "~6.0.2"
+  }
+}

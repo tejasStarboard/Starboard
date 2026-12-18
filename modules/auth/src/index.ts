@@ -8,11 +8,13 @@ export { AuthModule, type AuthModuleConfig } from "./provider"
 export {
   AuditAuthGetSession,
   AuditAuthHandler,
-  AuditOpsImpersonateStart,
-  AuditOpsImpersonateStop,
-  AuditOpsOrgSwitch,
-  AuditOpsSignIn,
-  AuditOpsSignOut,
+  AuditAdminImpersonateStart,
+  AuditAdminImpersonateStop,
+  AuditAdminOrgSwitch,
+  AuditAdminSignIn,
+  AuditAdminSignOut,
+  AuditAdminSuperadminGrant,
+  AuditAdminSuperadminRevoke,
 } from "./audit-events"
 export {
   MEMBER_ID_HEADER,
@@ -43,17 +45,20 @@ export {
 } from "./rbac/permission-checker"
 export { createDrizzlePermissionChecker } from "./rbac/drizzle-permission-checker"
 export {
-  AuthWithOpsPort,
-  type OpsAuthConfig,
-} from "./ops/auth-with-ops"
+  AuthWithSuperadminPort,
+  type SuperadminAuthConfig,
+} from "./superadmin/auth-with-superadmin"
 export {
-  OPS_COOKIE_NAME,
-  buildOpsSetCookie,
-  createOpsPayload,
+  SUPERADMIN_COOKIE_NAME,
+  buildSuperadminSetCookie,
+  createSuperadminPayload,
   credentialsMatch,
-  readOpsCookie,
-  sealOpsPayload,
-  unsealOpsPayload,
-  type OpsCookiePayload,
-} from "./ops/cookie"
-export { OPS_USER_ID, opsPayloadToSession } from "./ops/session"
+  readSuperadminCookie,
+  sealSuperadminPayload,
+  unsealSuperadminPayload,
+  type SuperadminCookiePayload,
+} from "./superadmin/cookie"
+export {
+  SUPERADMIN_USER_ID,
+  superadminPayloadToSession,
+} from "./superadmin/session"

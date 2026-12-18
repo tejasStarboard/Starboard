@@ -6,7 +6,8 @@ import { MemoryAuditAdapter } from "./adapters/memory"
 import { AuditToken, type AuditPort } from "./port"
 
 export type AuditModuleConfig =
-  { provider: "memory" } | { provider: "drizzle"; db: Db }
+  | { provider: "memory" }
+  | { provider: "drizzle"; db: Db }
 
 export class AuditModule implements ModuleProvider {
   constructor(private readonly config: AuditModuleConfig) {}

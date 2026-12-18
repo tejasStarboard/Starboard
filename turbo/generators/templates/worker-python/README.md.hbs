@@ -1,0 +1,19 @@
+# {{name}} worker
+
+Python background worker (scaffold). Health HTTP only; jobs run via DBOS.
+
+## Setup
+
+```bash
+cd workers/{{name}}
+uv sync
+pnpm --filter {{packageName}} dev
+```
+
+Listens on `PORT` (default **{{port}}**). Requires **uv** on PATH and Python **3.12** (see `.python-version` / Dockerfile).
+
+## Contract
+
+- `GET /health` and `GET /healthz` → `{ "ok": true, "service": "{{name}}-worker" }`
+- No gateway proxy — not called by the product shell
+- Put durable work under `app/workflows/`; launch DBOS Python from `app/main.py` when wired

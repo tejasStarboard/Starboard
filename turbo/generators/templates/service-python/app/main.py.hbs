@@ -1,0 +1,65 @@
+"""{{name}} — FastAPI domain service.
+
+Gateway contract (when proxied): trust identity headers set by platform/gateway
+after session check — do not re-validate cookies here.
+
+  x-user-id, x-user-email, x-user-name
+  x-org-id, x-member-id
+  x-superadmin (= "1" for superadmin bypass)
+"""
+
+from __future__ import annotations
+
+import os
+from typing import Annotated
+
+from fastapi import FastAPI, Header, HTTPException
+from pydantic import BaseModel, Field
+
+SERVICE_NAME = "{{name}}"
+
+app = FastAPI(title=SERVICE_NAME)
+
+
+class EchoBody(BaseModel):
+    message: str = Field(min_length=1)
+
+
+class EchoResponse(BaseModel):
+    message: str
+    at: str
+    service: str
+    userId: str | None = None
+    email: str | None = None
+
+
+@app.get("/health")
+def health() -> dict[str, object]:
+    return {"ok": True, "service": SERVICE_NAME}
+
+
+@app.post("/echo")
+def echo(
+    body: EchoBody,
+    x_user_id: Annotated[str | None, Header()] = None,
+    x_user_email: Annotated[str | None, Header()] = None,
+) -> EchoResponse:
+    if not x_user_id or not x_user_email:
+        raise HTTPException(status_code=401, detail="unauthorized")
+
+    from datetime import datetime, timezone
+
+    return EchoResponse(
+        message=body.message,
+        at=datetime.now(timezone.utc).isoformat(),
+        service=SERVICE_NAME,
+        userId=x_user_id,
+        email=x_user_email,
+    )
+
+
+if __name__ == "__main__":
+    import uvicorn
+
+    port = int(os.environ.get("PORT", "{{port}}"))
+    uvicorn.run("app.main:app", host="0.0.0.0", port=port, reload=True)

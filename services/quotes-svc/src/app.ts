@@ -1,34 +1,66 @@
 import type { PermissionChecker } from "@workspace/auth"
+import type { Db } from "@workspace/db"
+import type { JobsPort } from "@workspace/jobs"
+import type { StoragePort } from "@workspace/storage"
 import { Hono } from "hono"
 import { cors } from "hono/cors"
 import { logger } from "hono/logger"
 
-import { EchoController } from "./controllers/echo.controller"
 import { HealthController } from "./controllers/health.controller"
-import { InMemoryEchoDao } from "./dao/in-memory-echo.dao"
-import { EchoManager } from "./managers/echo.manager"
-import { EchoService } from "./services/echo.service"
+import { InternalController } from "./controllers/internal.controller"
+import { PricingTierController } from "./controllers/pricing-tier.controller"
+import { QuoteController } from "./controllers/quote.controller"
+import { DrizzlePricingTierDao } from "./dao/drizzle-pricing-tier.dao"
+import { DrizzleQuoteDao } from "./dao/drizzle-quote.dao"
+import { PricingTierManager } from "./managers/pricing-tier.manager"
+import { QuoteManager } from "./managers/quote.manager"
+import { PricingTierService } from "./services/pricing-tier.service"
+import { QuoteService } from "./services/quote.service"
 
 export type QuotesSvcDeps = {
   healthController: HealthController
-  echoController: EchoController
+  quoteController: QuoteController
+  pricingTierController: PricingTierController
+  internalController: InternalController
 }
 
 export type QuotesSvcOptions = {
   permissions: PermissionChecker
+  db: Db
+  internalToken?: string | null
+  jobs?: JobsPort | null
+  storage?: StoragePort | null
+  runPdfInline?: boolean
 }
 
 /** Composition root: Controller → Manager → Service → DAO. */
-export function createQuotesSvcDeps(
-  options: QuotesSvcOptions
-): QuotesSvcDeps {
-  const dao = new InMemoryEchoDao()
-  const echoService = new EchoService(dao, "quotes-svc")
-  const echoManager = new EchoManager(echoService)
+export function createQuotesSvcDeps(options: QuotesSvcOptions): QuotesSvcDeps {
+  const pricingTierDao = new DrizzlePricingTierDao(options.db)
+  const quoteService = new QuoteService(
+    new DrizzleQuoteDao(options.db),
+    pricingTierDao,
+    {
+      jobs: options.jobs ?? null,
+      storage: options.storage ?? null,
+      runPdfInline: options.runPdfInline,
+    }
+  )
+  const quoteManager = new QuoteManager(quoteService)
+  const pricingTierManager = new PricingTierManager(
+    new PricingTierService(pricingTierDao)
+  )
 
   return {
     healthController: new HealthController("quotes-svc"),
-    echoController: new EchoController(echoManager, options.permissions),
+    quoteController: new QuoteController(quoteManager, options.permissions),
+    pricingTierController: new PricingTierController(
+      pricingTierManager,
+      options.permissions
+    ),
+    internalController: new InternalController(
+      quoteManager,
+      options.internalToken ?? null
+    ),
   }
 }
 
@@ -48,7 +80,9 @@ export class QuotesSvcApplication {
     )
 
     app.route("/", this.deps.healthController.routes())
-    app.route("/", this.deps.echoController.routes())
+    app.route("/", this.deps.quoteController.routes())
+    app.route("/", this.deps.pricingTierController.routes())
+    app.route("/", this.deps.internalController.routes())
 
     return app
   }

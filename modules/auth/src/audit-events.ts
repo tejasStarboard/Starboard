@@ -10,27 +10,37 @@ export const AuditAuthHandler = defineAuditedEvent({
   resource: "auth",
 })
 
-export const AuditOpsSignIn = defineAuditedEvent({
-  action: "ops.sign_in",
-  resource: "ops",
+export const AuditAdminSignIn = defineAuditedEvent({
+  action: "admin.sign_in",
+  resource: "admin",
 })
 
-export const AuditOpsSignOut = defineAuditedEvent({
-  action: "ops.sign_out",
-  resource: "ops",
+export const AuditAdminSignOut = defineAuditedEvent({
+  action: "admin.sign_out",
+  resource: "admin",
 })
 
-export const AuditOpsOrgSwitch = defineAuditedEvent({
-  action: "ops.org.switch",
-  resource: "ops",
+export const AuditAdminOrgSwitch = defineAuditedEvent({
+  action: "admin.org.switch",
+  resource: "admin",
 })
 
-export const AuditOpsImpersonateStart = defineAuditedEvent({
-  action: "ops.impersonate.start",
-  resource: "ops",
+export const AuditAdminImpersonateStart = defineAuditedEvent({
+  action: "admin.impersonate.start",
+  resource: "admin",
 })
 
-export const AuditOpsImpersonateStop = defineAuditedEvent({
-  action: "ops.impersonate.stop",
-  resource: "ops",
+export const AuditAdminImpersonateStop = defineAuditedEvent({
+  action: "admin.impersonate.stop",
+  resource: "admin",
+})
+
+export const AuditAdminSuperadminGrant = defineAuditedEvent({
+  action: "admin.superadmin.grant",
+  resource: "admin",
+})
+
+export const AuditAdminSuperadminRevoke = defineAuditedEvent({
+  action: "admin.superadmin.revoke",
+  resource: "admin",
 })

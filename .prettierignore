@@ -5,3 +5,8 @@ coverage/
 pnpm-lock.yaml
 .pnpm-store/
 **/routeTree.gen.ts
+modules/db/drizzle/
+remotes/
+shell/
+**/*.hbs
+turbo/generators/

@@ -138,6 +138,8 @@ export class SettingsSvcApplication {
   }
 }
 
-export function createSettingsSvcApp(options: CreateSettingsSvcDepsOptions = {}) {
+export function createSettingsSvcApp(
+  options: CreateSettingsSvcDepsOptions = {}
+) {
   return new SettingsSvcApplication(createSettingsSvcDeps(options)).createApp()
 }

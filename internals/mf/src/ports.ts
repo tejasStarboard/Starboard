@@ -1,5 +1,6 @@
 export const devPorts = {
   shell: 5100,
+  controlPanel: 5108,
   dashboard: 5101,
   settings: 5102,
   quotes: 5103,

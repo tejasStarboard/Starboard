@@ -5,15 +5,21 @@
   "private": true,
   "exports": {
     ".": "./src/index.ts",
-    "./schema": "./src/auth-schema.ts",
+    "./schema": "./src/schema/index.ts",
+    "./schema/auth": "./src/schema/auth.ts",
+    "./schema/carriers": "./src/schema/carriers.ts",
+    "./schema/quotes": "./src/schema/quotes.ts",
+    "./schema/email-sync": "./src/schema/email-sync.ts",
     "./auth-schema": "./src/auth-schema.ts"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
-    "lint": "prettier --check \"**/*.{ts,tsx}\" \"!**/dist/**\" \"!**/routeTree.gen.ts\" \"!**/drizzle/**\"",
-    "format": "prettier --write \"**/*.{ts,tsx}\" \"!**/dist/**\" \"!**/routeTree.gen.ts\" \"!**/drizzle/**\"",
+    "build": "node -e \"process.exit(0)\"",
+    "lint": "vp lint .",
+    "format": "vp fmt .",
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
+    "db:generate:custom": "drizzle-kit generate --custom",
+    "db:generate:phases": "node scripts/regenerate-phases.mjs",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio"
   },

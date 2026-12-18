@@ -1,0 +1,32 @@
+import { Hono } from "hono"
+import { logger } from "hono/logger"
+
+import { HealthController } from "./controllers/health.controller"
+
+export type {{Name}}WorkerDeps = {
+  healthController: HealthController
+}
+
+export function create{{Name}}WorkerDeps(): {{Name}}WorkerDeps {
+  return {
+    healthController: new HealthController("{{name}}-worker"),
+  }
+}
+
+/** Worker host: health only. Jobs run via modules/jobs (DBOS), not HTTP. */
+export class {{Name}}WorkerApplication {
+  constructor(
+    private readonly deps: {{Name}}WorkerDeps = create{{Name}}WorkerDeps()
+  ) {}
+
+  createApp(): Hono {
+    const app = new Hono()
+    app.use("*", logger())
+    app.route("/", this.deps.healthController.routes())
+    return app
+  }
+}
+
+export function create{{Name}}WorkerApp() {
+  return new {{Name}}WorkerApplication().createApp()
+}

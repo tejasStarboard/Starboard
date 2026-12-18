@@ -7,6 +7,7 @@ export type {
 export { FeatureFlagsToken } from "./port"
 export { evaluateFlag, rolloutBucket } from "./evaluate"
 export { MemoryFeatureFlagsAdapter } from "./adapters/memory"
+export { DrizzleFeatureFlagsAdapter } from "./adapters/drizzle"
 export {
   HttpFeatureFlagsAdapter,
   type HttpFeatureFlagsOptions,

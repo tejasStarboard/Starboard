@@ -1,0 +1,38 @@
+{
+  "name": "shell",
+  "version": "0.0.1",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "vite --port 5100 --strictPort",
+    "build": "vite build",
+    "start": "vite preview --port 5100 --strictPort",
+    "preview": "vite preview --port 5100 --strictPort",
+    "lint": "vp lint .",
+    "format": "vp fmt .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@phosphor-icons/react": "^2.1.10",
+    "@tanstack/react-form": "^1.33.6",
+    "@tanstack/react-router": "^1.168.10",
+    "@workspace/auth": "workspace:*",
+    "@workspace/shell-kit": "workspace:*",
+    "@workspace/ui": "workspace:*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@module-federation/vite": "^1.13.4",
+    "@tailwindcss/vite": "^4",
+    "@tanstack/router-plugin": "^1.168.10",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6",
+    "@workspace/mf": "workspace:*",
+    "typescript": "~6.0.2",
+    "vite": "^8"
+  }
+}

@@ -1,11 +1,15 @@
 import type { FlagDefinition } from "@workspace/feature-flags"
+import { createDrizzleDb } from "@workspace/db"
 import { Hono } from "hono"
 import { cors } from "hono/cors"
 import { logger } from "hono/logger"
+import postgres from "postgres"
 
 import { FlagsController } from "./controllers/flags.controller"
 import { HealthController } from "./controllers/health.controller"
+import { DrizzleFlagDao } from "./dao/drizzle-flag.dao"
 import { InMemoryFlagDao } from "./dao/in-memory-flag.dao"
+import type { FlagDao } from "./dao/flag.dao"
 import { FlagsManager } from "./managers/flags.manager"
 import { FlagService } from "./services/flag.service"
 
@@ -23,11 +27,20 @@ export type FeatureFlagsDeps = {
   healthController: HealthController
 }
 
+function createFlagDao(seed: FlagDefinition[]): FlagDao {
+  const databaseUrl = process.env.DATABASE_URL
+  if (databaseUrl) {
+    const client = postgres(databaseUrl)
+    return new DrizzleFlagDao(createDrizzleDb(client))
+  }
+  return new InMemoryFlagDao(seed)
+}
+
 /** Composition root for the feature-flags process. */
 export function createFeatureFlagsDeps(
   seed: FlagDefinition[] = defaultSeed
 ): FeatureFlagsDeps {
-  const dao = new InMemoryFlagDao(seed)
+  const dao = createFlagDao(seed)
   const flagService = new FlagService(dao)
   const flagsManager = new FlagsManager(flagService)
 
@@ -49,7 +62,12 @@ export class FeatureFlagsApplication {
     app.use(
       "*",
       cors({
-        origin: ["http://localhost:5100", "http://localhost:5200"],
+        origin: [
+          "http://localhost:5100",
+          "http://localhost:5108",
+          "http://localhost:5109",
+          "http://localhost:5200",
+        ],
         credentials: true,
       })
     )
@@ -61,6 +79,6 @@ export class FeatureFlagsApplication {
   }
 }
 
-export function createFeatureFlagsApp(deps?: FeatureFlagsDeps) {
-  return new FeatureFlagsApplication(deps).createApp()
+export function createFeatureFlagsApp() {
+  return new FeatureFlagsApplication().createApp()
 }

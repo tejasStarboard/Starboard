@@ -8,7 +8,10 @@ export type UpstashCacheOptions = {
 }
 
 /** Narrow Redis surface so tests can inject a fake client (DIP). */
-export type UpstashRedisClient = Pick<Redis, "get" | "set" | "del">
+export type UpstashRedisClient = Pick<
+  Redis,
+  "get" | "set" | "del" | "incr" | "expire"
+>
 
 export class UpstashCacheAdapter implements CachePort {
   constructor(private readonly redis: UpstashRedisClient) {}
@@ -37,5 +40,13 @@ export class UpstashCacheAdapter implements CachePort {
 
   async del(key: string): Promise<void> {
     await this.redis.del(key)
+  }
+
+  async incr(key: string, opts?: { ex?: number }): Promise<number> {
+    const next = await this.redis.incr(key)
+    if (opts?.ex && next === 1) {
+      await this.redis.expire(key, opts.ex)
+    }
+    return next
   }
 }

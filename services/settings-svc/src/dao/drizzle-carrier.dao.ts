@@ -1,7 +1,7 @@
 import {
   carriers,
   organizationCarrierCredentials,
-} from "@workspace/db/auth-schema"
+} from "@workspace/db/schema/carriers"
 import type { Db } from "@workspace/db"
 import { and, asc, eq } from "drizzle-orm"
 

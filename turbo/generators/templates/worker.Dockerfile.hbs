@@ -1,0 +1,15 @@
+FROM oven/bun:1.3.5-alpine AS deps
+WORKDIR /app
+COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
+COPY workers/{{name}}/package.json ./workers/{{name}}/
+RUN corepack enable && pnpm install --filter {{packageName}}... --frozen-lockfile
+
+FROM oven/bun:1.3.5-alpine AS runner
+WORKDIR /app
+COPY --from=deps /app/node_modules ./node_modules
+COPY --from=deps /app/workers/{{name}}/node_modules ./workers/{{name}}/node_modules
+COPY workers/{{name}} ./workers/{{name}}
+WORKDIR /app/workers/{{name}}
+ENV PORT={{port}}
+EXPOSE {{port}}
+CMD ["bun", "src/server.ts"]

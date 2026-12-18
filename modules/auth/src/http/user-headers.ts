@@ -43,7 +43,10 @@ export function applyMembershipHeaders(
 }
 
 /** Apply user + optional active org/member from a full session. */
-export function applySessionHeaders(headers: Headers, session: Session): Headers {
+export function applySessionHeaders(
+  headers: Headers,
+  session: Session
+): Headers {
   let next = applyUserHeaders(headers, session.user)
   if (session.activeOrganizationId) {
     next = applyMembershipHeaders(next, {

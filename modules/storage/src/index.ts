@@ -1,5 +1,6 @@
 export type { S3StorageOptions, StoragePort } from "./port"
 export { StorageToken } from "./port"
+export { MemoryStorageAdapter } from "./adapters/memory"
 export {
   S3ObjectStoreClient,
   S3StorageAdapter,

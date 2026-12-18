@@ -1,0 +1,16 @@
+import { create{{Name}}WorkerApp } from "./app"
+import { registerWorkflows } from "./workflows"
+
+const port = Number(process.env.PORT ?? {{port}})
+
+// Register product workflows, then launch the jobs runtime (DBOS) later.
+registerWorkflows()
+
+const app = create{{Name}}WorkerApp()
+
+export default {
+  port,
+  fetch: app.fetch,
+}
+
+console.info(`[{{name}}-worker] listening on http://localhost:${port}`)

@@ -1,0 +1,48 @@
+---
+description: Write forms with Zod schemas + TanStack Form (not useState field handlers)
+globs: "{product,console}/**/*.{tsx,ts}"
+alwaysApply: false
+---
+
+# Zod + TanStack Form for write UIs
+
+Match [`product/settings-mfe`](product/settings-mfe): schemas in `lib/*-schemas.ts`, `useForm` for submit fields.
+
+## Required
+
+- Deps: `@tanstack/react-form`, `zod` (same major as settings-mfe).
+- Put Zod schemas in `lib/*-schemas.ts`; export inferred types.
+- Wire with `useForm({ defaultValues, validators: { onSubmit: schema }, onSubmit })`, or `schema.safeParse(value)` inside `onSubmit` (carriers pattern) and toast the first issue.
+- Submit via `<form onSubmit={(e) => { e.preventDefault(); void form.handleSubmit() }}>`.
+- Bind inputs with `form.Field`; gate busy UI with `form.state.isSubmitting` / `form.Subscribe`.
+- Keep list/result/chrome state (`items`, `loading`, `cursor`, filters, reveal panels) in React state — not in the form.
+
+## Do not
+
+- Drive create/update/credentials fields with bare `useState` + `onChange` setters.
+- Stuff table rows, cursors, or fetch results into form `defaultValues`.
+- Invent a second form library when TanStack Form is already in the package.
+
+## Examples
+
+```tsx
+// ❌ BAD — write fields as local state
+const [name, setName] = useState("")
+async function create() {
+  await api.create({ name })
+}
+
+// ✅ GOOD
+const form = useForm({
+  defaultValues: { name: "" },
+  validators: { onSubmit: apiKeyCreateSchema },
+  onSubmit: async ({ value }) => {
+    await api.create({ name: value.name })
+  },
+})
+```
+
+```tsx
+// Loaded defaults: remount with `key={…}` or `form.reset(loaded)` after fetch.
+// Multi-action same values: primary `handleSubmit`; secondary `schema.safeParse(form.state.values)`.
+```

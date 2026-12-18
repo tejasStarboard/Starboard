@@ -1,4 +1,11 @@
-export type { AuditEventInput, AuditPort } from "./port"
+export type {
+  AuditEvent,
+  AuditEventInput,
+  AuditFacets,
+  AuditListInput,
+  AuditListResult,
+  AuditPort,
+} from "./port"
 export { AuditToken } from "./port"
 export { MemoryAuditAdapter } from "./adapters/memory"
 export { DrizzleAuditAdapter } from "./adapters/drizzle"

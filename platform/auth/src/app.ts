@@ -1,34 +1,39 @@
 import type { AuditPort } from "@workspace/audit"
 import type { PermissionChecker } from "@workspace/auth"
-import { AuthWithOpsPort } from "@workspace/auth"
+import { AuthWithSuperadminPort } from "@workspace/auth"
+import type { BillingPort } from "@workspace/billing"
 import { localWebOrigins } from "@workspace/config"
 import type { Db } from "@workspace/db"
+import type { EmailPort } from "@workspace/email"
 import { Hono } from "hono"
 import { cors } from "hono/cors"
 
+import { AdminController } from "./controllers/admin.controller"
 import { AuthController } from "./controllers/auth.controller"
 import { HealthController } from "./controllers/health.controller"
-import { OpsController } from "./controllers/ops.controller"
 import { OrgController } from "./controllers/org.controller"
 import { AuthManager } from "./managers/auth.manager"
 import { OrgManager } from "./managers/org.manager"
+import { AdminService } from "./services/admin.service"
 import { AuthService } from "./services/auth.service"
-import { OpsService } from "./services/ops.service"
+import { InviteService } from "./services/invite.service"
 import { OrgService } from "./services/org.service"
 
 export type AuthDeps = {
   authController: AuthController
   orgController: OrgController
-  opsController: OpsController | null
+  adminController: AdminController | null
   healthController: HealthController
 }
 
 export type CreateAuthAppOptions = {
-  auth: AuthWithOpsPort | import("@workspace/auth").AuthPort
+  auth: AuthWithSuperadminPort | import("@workspace/auth").AuthPort
   db: Db
   permissions: PermissionChecker
   audit: AuditPort
-  opsAuth: AuthWithOpsPort | null
+  email: EmailPort
+  billing: BillingPort
+  adminAuth: AuthWithSuperadminPort | null
   resolveUser: (
     userId: string
   ) => Promise<{ id: string; email: string; name?: string | null } | null>
@@ -38,29 +43,45 @@ export type CreateAuthAppOptions = {
 export function createAuthDeps(options: CreateAuthAppOptions): AuthDeps {
   const authService = new AuthService(options.auth)
   const authManager = new AuthManager(authService)
-  const orgService = new OrgService(options.db, options.auth, options.permissions)
+  const orgService = new OrgService(
+    options.db,
+    options.auth,
+    options.permissions
+  )
   const orgManager = new OrgManager(orgService)
+  const inviteService = new InviteService(
+    options.db,
+    options.permissions,
+    options.email,
+    options.billing
+  )
 
-  const opsService = options.opsAuth
-    ? new OpsService(options.db, options.opsAuth, options.audit)
+  const adminService = options.adminAuth
+    ? new AdminService(
+        options.db,
+        options.auth,
+        options.adminAuth,
+        options.audit
+      )
     : null
 
   return {
     authController: new AuthController(
       authManager,
-      options.opsAuth,
-      options.opsAuth ? options.audit : null,
+      options.adminAuth,
+      options.adminAuth ? options.audit : null,
       options.secureCookies
     ),
     orgController: new OrgController(
       authManager,
       orgManager,
-      opsService,
+      inviteService,
+      adminService,
       options.secureCookies
     ),
-    opsController: opsService
-      ? new OpsController(
-          opsService,
+    adminController: adminService
+      ? new AdminController(
+          adminService,
           options.resolveUser,
           options.secureCookies
         )
@@ -84,8 +105,8 @@ export class AuthApplication {
     )
 
     app.route("/", this.deps.healthController.routes())
-    if (this.deps.opsController) {
-      app.route("/", this.deps.opsController.routes())
+    if (this.deps.adminController) {
+      app.route("/", this.deps.adminController.routes())
     }
     app.route("/", this.deps.orgController.routes())
     app.route("/", this.deps.authController.routes())

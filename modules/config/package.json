@@ -7,16 +7,18 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
-    "lint": "prettier --check \"**/*.{ts,tsx}\" \"!**/dist/**\" \"!**/routeTree.gen.ts\"",
-    "format": "prettier --write \"**/*.{ts,tsx}\" \"!**/dist/**\" \"!**/routeTree.gen.ts\"",
+    "build": "node -e \"process.exit(0)\"",
+    "lint": "vp lint .",
+    "format": "vp fmt .",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "zod": "^4.6.7",
-    "@workspace/module-kit": "workspace:*"
+    "@workspace/module-kit": "workspace:*",
+    "dotenv": "^16.4.7",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@types/node": "^22.15.30",
     "typescript": "~6.0.2"
   }
 }

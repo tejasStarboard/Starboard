@@ -14,3 +14,8 @@ export const AuditVaultDelete = defineAuditedEvent({
   action: "vault.delete",
   resource: "vault",
 })
+
+export const AuditVaultDeliver = defineAuditedEvent({
+  action: "vault.deliver",
+  resource: "vault",
+})

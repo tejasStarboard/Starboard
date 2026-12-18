@@ -39,12 +39,11 @@ function emptyToNull(value: string): string | null {
   return trimmed === "" ? null : trimmed
 }
 
-function toPatch(
-  body: z.infer<typeof updateCompanySchema>
-): CompanyUpdate {
+function toPatch(body: z.infer<typeof updateCompanySchema>): CompanyUpdate {
   const patch: CompanyUpdate = {}
   if (body.name !== undefined) patch.name = body.name
-  if (body.legalName !== undefined) patch.legalName = emptyToNull(body.legalName)
+  if (body.legalName !== undefined)
+    patch.legalName = emptyToNull(body.legalName)
   if (body.website !== undefined) patch.website = emptyToNull(body.website)
   if (body.phone !== undefined) patch.phone = emptyToNull(body.phone)
   if (body.taxId !== undefined) patch.taxId = emptyToNull(body.taxId)

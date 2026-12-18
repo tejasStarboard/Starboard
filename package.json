@@ -3,36 +3,47 @@
   "version": "0.0.1",
   "private": true,
   "scripts": {
-    "build": "turbo build",
-    "dev": "turbo dev --filter=shell --filter=\"./remotes/*\" --filter=@workspace/gateway --filter=@workspace/platform-auth --filter=@workspace/platform-feature-flags --filter=\"./services/*\"",
-    "dev:web": "turbo dev --filter=shell --filter=\"./remotes/*\"",
+    "build": "turbo build --concurrency=3",
+    "dev": "turbo dev --filter=\"./product/*\" --filter=\"./console/*\" --filter=@workspace/gateway --filter=@workspace/platform-auth --filter=@workspace/platform-feature-flags --filter=\"./services/*\" --filter=\"./workers/*\"",
+    "start": "turbo start --filter=\"./product/*\" --filter=\"./console/*\" --filter=@workspace/gateway --filter=@workspace/platform-auth --filter=@workspace/platform-feature-flags --filter=\"./services/*\" --filter=\"./workers/*\"",
+    "dev:remote": "tsx tooling/scripts/dev-remote.ts",
+    "dev:web": "turbo dev --filter=\"./product/*\"",
+    "dev:console": "turbo dev --filter=\"./console/*\"",
     "dev:platform": "turbo dev --filter=@workspace/gateway --filter=@workspace/platform-auth --filter=@workspace/platform-feature-flags",
     "dev:services": "turbo dev --filter=\"./services/*\"",
-    "lint": "turbo lint",
-    "format": "turbo format",
+    "dev:workers": "turbo dev --filter=\"./workers/*\"",
+    "vp": "vp",
+    "lint": "vp lint",
+    "format": "vp fmt",
+    "check": "vp check",
     "typecheck": "turbo typecheck",
-    "test": "bun test ./tooling/tests",
+    "test": "vp test",
+    "ci": "vp check && vp test",
     "gen:remote": "turbo gen remote",
     "gen:service": "turbo gen service",
+    "gen:worker": "turbo gen worker",
+    "gen:reset": "turbo gen reset",
     "infra:up": "docker compose -f infra/compose/docker-compose.yml up -d",
     "infra:down": "docker compose -f infra/compose/docker-compose.yml down",
     "db:generate": "pnpm --filter @workspace/db db:generate",
     "db:migrate": "pnpm --filter @workspace/db db:migrate",
-    "deploy:plan": "tsx tooling/scripts/deploy-plan.ts"
+    "deploy:plan": "tsx tooling/scripts/deploy-plan.ts",
+    "deploy:apply": "tsx tooling/scripts/deploy-apply.ts"
   },
   "devDependencies": {
     "@turbo/gen": "^2.11.13",
     "@types/node": "^26.6.11",
     "@workspace/audit": "workspace:*",
     "@workspace/deploy-kit": "workspace:*",
-    "prettier": "^3.10.1",
-    "prettier-plugin-tailwindcss": "^0.8.1",
+    "@workspace/module-kit": "workspace:*",
     "tsx": "^4.21.0",
     "turbo": "^2.11.13",
-    "typescript": "~6.0.2"
+    "typescript": "~6.0.2",
+    "vite-plus": "^1.10.0"
   },
   "packageManager": "pnpm@11.25.0",
   "engines": {
-    "node": ">=20.19.0"
+    "node": "24",
+    "bun": "1.3.5"
   }
 }

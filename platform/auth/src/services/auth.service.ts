@@ -1,8 +1,4 @@
-import type {
-  ActiveMembership,
-  AuthPort,
-  Session,
-} from "@workspace/auth"
+import type { ActiveMembership, AuthPort, Session } from "@workspace/auth"
 
 /** Domain wrapper around the auth port. */
 export class AuthService {

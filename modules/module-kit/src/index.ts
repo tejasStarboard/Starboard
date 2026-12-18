@@ -26,11 +26,11 @@ export type ModuleName =
 export class Registry {
   #modules = new Map<string, object>()
 
-  register<T extends object>(name: ModuleName | string, impl: T) {
+  register<T extends object>(name: string, impl: T) {
     this.#modules.set(name, impl)
   }
 
-  get<T extends object>(name: ModuleName | string): T {
+  get<T extends object>(name: string): T {
     const impl = this.#modules.get(name)
     if (!impl) {
       throw new Error(`Module "${name}" is not registered`)
@@ -38,7 +38,7 @@ export class Registry {
     return impl as T
   }
 
-  has(name: ModuleName | string) {
+  has(name: string) {
     return this.#modules.has(name)
   }
 }

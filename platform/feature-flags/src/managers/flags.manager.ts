@@ -35,6 +35,18 @@ export class FlagsManager {
     const enabled = await this.flagService.evaluate(key, context)
     return { key, enabled }
   }
+
+  getOverride(orgId: string, key: string) {
+    return this.flagService.getOverride(orgId, key)
+  }
+
+  upsertOverride(input: { orgId: string; key: string; enabled: boolean }) {
+    return this.flagService.upsertOverride(input)
+  }
+
+  deleteOverride(orgId: string, key: string) {
+    return this.flagService.deleteOverride(orgId, key)
+  }
 }
 
 export class FlagKeyMismatchError extends Error {

@@ -14,7 +14,7 @@ export type ChatResponse = {
   stub?: boolean
 }
 
-/** Product SDK surface remotes/shell use against the gateway. */
+/** Product SDK surface product shell/remotes use against the gateway. */
 export interface ApiClientPort {
   health(): Promise<HealthResponse>
   chat(messages: ChatMessage[]): Promise<ChatResponse>

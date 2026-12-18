@@ -8,7 +8,8 @@ import {
 import { CacheToken, type CachePort } from "./port"
 
 export type CacheModuleConfig =
-  { provider: "memory" } | ({ provider: "upstash" } & UpstashCacheOptions)
+  | { provider: "memory" }
+  | ({ provider: "upstash" } & UpstashCacheOptions)
 
 export class CacheModule implements ModuleProvider {
   constructor(private readonly config: CacheModuleConfig) {}

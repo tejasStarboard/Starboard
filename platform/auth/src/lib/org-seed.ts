@@ -80,7 +80,7 @@ export async function createOrganizationWithDefaults(
         organizationId: org.id,
         key: "quotes.manager",
         name: "Quotes manager",
-        permissions: ["quotes:read", "quotes:write"],
+        permissions: ["quotes:read", "quotes:write", "quotes:send"],
       },
     ])
     .returning()

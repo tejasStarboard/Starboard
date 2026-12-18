@@ -15,8 +15,8 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "lint": "prettier --check \"**/*.{ts,tsx}\" \"!**/dist/**\" \"!**/routeTree.gen.ts\"",
-    "format": "prettier --write \"**/*.{ts,tsx}\" \"!**/dist/**\" \"!**/routeTree.gen.ts\"",
+    "lint": "vp lint .",
+    "format": "vp fmt .",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {

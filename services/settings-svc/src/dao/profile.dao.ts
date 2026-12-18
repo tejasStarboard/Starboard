@@ -21,9 +21,6 @@ export type ProfileUpdate = {
 
 export interface ProfileDao {
   getById(userId: string): Promise<ProfileRecord | null>
-  update(
-    userId: string,
-    patch: ProfileUpdate
-  ): Promise<ProfileRecord | null>
+  update(userId: string, patch: ProfileUpdate): Promise<ProfileRecord | null>
   setImage(userId: string, image: string | null): Promise<ProfileRecord | null>
 }

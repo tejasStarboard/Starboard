@@ -8,7 +8,8 @@ import {
 import { ObservabilityToken, type ObservabilityPort } from "./port"
 
 export type ObservabilityModuleConfig =
-  { provider: "noop" } | ({ provider: "sentry" } & SentryObservabilityOptions)
+  | { provider: "noop" }
+  | ({ provider: "sentry" } & SentryObservabilityOptions)
 
 export class ObservabilityModule implements ModuleProvider {
   constructor(private readonly config: ObservabilityModuleConfig) {}

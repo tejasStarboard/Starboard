@@ -1,9 +1,6 @@
 import type { Session } from "@workspace/auth"
 
-import type {
-  OrganizationSummary,
-  OrgService,
-} from "../services/org.service"
+import type { OrganizationSummary, OrgService } from "../services/org.service"
 
 export class OrgManager {
   constructor(private readonly orgService: OrgService) {}

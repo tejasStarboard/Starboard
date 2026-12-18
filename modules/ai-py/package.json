@@ -1,0 +1,12 @@
+{
+  "name": "@workspace/ai-py",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Python AI package (workspace_ai) — managed with uv",
+  "scripts": {
+    "sync": "uv sync",
+    "lint": "uv run ruff check .",
+    "format": "uv run ruff format .",
+    "typecheck": "uv run python -c \"from workspace_ai import VercelAiClient, AiChatMessage; print('ok')\""
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "@workspace/gmail-extension",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "echo \"gmail-extension stub — wire Chrome extension / Vite when ready\"",
+    "build": "echo \"gmail-extension stub\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.2"
+  }
+}

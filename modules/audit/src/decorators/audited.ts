@@ -76,7 +76,7 @@ export function Audited<Args extends unknown[], Result>(
             resource: options.resource,
             actor: options.actor,
             metadata: {
-              ...(options.getMetadata?.(args, undefined as Result) ?? {}),
+              ...options.getMetadata?.(args, undefined as Result),
               error: message,
             },
           })

@@ -5,7 +5,8 @@ import { NoopAnalyticsAdapter } from "./adapters/noop"
 import { AnalyticsToken, type AnalyticsPort } from "./port"
 
 export type AnalyticsModuleConfig =
-  { provider: "noop" } | { provider: "mixpanel"; token: string }
+  | { provider: "noop" }
+  | { provider: "mixpanel"; token: string }
 
 export class AnalyticsModule implements ModuleProvider {
   constructor(private readonly config: AnalyticsModuleConfig) {}

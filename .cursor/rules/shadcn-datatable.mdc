@@ -1,0 +1,58 @@
+---
+description: Build list UIs with shadcn DataTable + TanStack Table; server pagination API + client Pagination UI
+globs: "{product,console}/**/*.{tsx,ts}"
+alwaysApply: false
+---
+
+# Data tables: TanStack Table + shadcn
+
+Use the package `DataTable` (or settings-mfe equivalent) built on `@tanstack/react-table` and `@workspace/ui` `Table` / `Pagination`.
+
+## Required
+
+- Columns via `createColumnHelper<DataTableFeatures, RowType>()`; render with shared `DataTable`.
+- Prefer existing `@/components/data-table` in the remote; do not hand-roll `<ul>` / `<div>` grids for tabular data.
+- **Server-side pagination API**: list endpoints accept `limit` + cursor (`cursor` / `nextCursor`) or page/offset; the client fetches one page at a time (replace rows on page change — do not only append).
+- **Client-side pagination UI**: shadcn `Pagination` (`PaginationPrevious` / `PaginationNext`, optional page indicator). Wire Next to the API `nextCursor` (or next page); keep a cursor/page stack so Previous can re-fetch the prior page.
+- Keep filters/search outside the table; refetch page 0 when filters change.
+- Empty state via `DataTable` `emptyMessage` (or `Empty`), not a separate ad-hoc list.
+
+## Do not
+
+- Replace a table with a custom stacked list when columns are stable.
+- Use “Load more” as the only pager when `Pagination` exists — prefer Prev/Next.
+- Paginate only in memory when the list API already supports cursor/limit (unless the dataset is tiny and fully loaded by design, e.g. org switcher).
+- Put pagination state into TanStack Form.
+
+## Example shape
+
+```tsx
+const [items, setItems] = useState<Row[]>([])
+const [page, setPage] = useState(0)
+const [cursorStack, setCursorStack] = useState<(string | null)[]>([null])
+const [nextCursor, setNextCursor] = useState<string | null>(null)
+
+async function loadPage(pageIndex: number, cursor: string | null) {
+  const data = await fetchList({ cursor, limit: 50, …filters })
+  setItems(data.items)
+  setNextCursor(data.nextCursor)
+  setPage(pageIndex)
+}
+
+// Next → loadPage(page + 1, nextCursor) and push onto cursorStack
+// Previous → loadPage(page - 1, cursorStack[page - 1])
+```
+
+```tsx
+<DataTable columns={columns} data={items} emptyMessage="No results." />
+<Pagination>
+  <PaginationContent>
+    <PaginationItem>
+      <PaginationPrevious href="#" onClick={onPrev} aria-disabled={page === 0} />
+    </PaginationItem>
+    <PaginationItem>
+      <PaginationNext href="#" onClick={onNext} aria-disabled={!nextCursor} />
+    </PaginationItem>
+  </PaginationContent>
+</Pagination>
+```

@@ -10,4 +10,6 @@ export {
   AuditVaultGet,
   AuditVaultSet,
   AuditVaultDelete,
+  AuditVaultDeliver,
 } from "./audit-events"
+export { deliverSecret, loadSecretsFromVault } from "./deliver"

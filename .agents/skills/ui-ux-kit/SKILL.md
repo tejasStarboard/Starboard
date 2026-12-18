@@ -538,7 +538,7 @@ list to maintain. Run the universal gate below, plus your profile's gate at the 
 ## Verify before done
 
 1. **Typecheck.** Run the project's typecheck (`<pm> run typecheck`, or `<pm> exec tsc
---noEmit`, or the lint command) using the detected package manager. Don't run a
+   --noEmit`, or the lint command) using the detected package manager. Don't run a
    production build just to find errors.
 2. **Compute, don't eyeball, the things that are computable.** Run the contrast ratios in a
    one-off script (formula in `references/quality-floor.md`). This is required, not optional.

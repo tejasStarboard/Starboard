@@ -203,11 +203,7 @@ export function PermissionsProvider({ children }: { children: ReactNode }) {
         setIsPending(false)
       }
     },
-    [
-      session?.isSuperAdmin,
-      session?.activeOrganizationId,
-      session?.memberId,
-    ]
+    [session?.isSuperAdmin, session?.activeOrganizationId, session?.memberId]
   )
 
   useEffect(() => {
@@ -235,12 +231,7 @@ export function PermissionsProvider({ children }: { children: ReactNode }) {
       window.removeEventListener("focus", onFocus)
       document.removeEventListener("visibilitychange", onVisibility)
     }
-  }, [
-    authPending,
-    load,
-    session?.activeOrganizationId,
-    session?.isSuperAdmin,
-  ])
+  }, [authPending, load, session?.activeOrganizationId, session?.isSuperAdmin])
 
   const value = useMemo<PermissionsContextValue>(
     () => ({

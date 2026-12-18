@@ -10,7 +10,7 @@ import {
   registerAuditEvent,
   type RegisteredAuditEvent,
 } from "@workspace/audit"
-import { describe, expect, test } from "bun:test"
+import { describe, expect, test } from "vite-plus/test"
 
 const root = join(import.meta.dirname, "../..")
 
@@ -57,9 +57,8 @@ for (const file of auditEventFiles) {
   }
 }
 
-const registeredEvents: RegisteredAuditEvent[] = listRegisteredAuditEvents().map(
-  (event) => ({ ...event })
-)
+const registeredEvents: RegisteredAuditEvent[] =
+  listRegisteredAuditEvents().map((event) => ({ ...event }))
 
 describe("audit events uniqueness", () => {
   test("discovers at least one audit-events.ts under modules/ and internals/", () => {

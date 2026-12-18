@@ -29,4 +29,26 @@ export class MemoryCacheAdapter implements CachePort {
   async del(key: string): Promise<void> {
     this.#store.delete(key)
   }
+
+  async incr(key: string, opts?: { ex?: number }): Promise<number> {
+    const hit = this.#store.get(key)
+    if (hit?.expiresAt && Date.now() > hit.expiresAt) {
+      this.#store.delete(key)
+    }
+    const current = this.#store.get(key)
+    const next =
+      typeof current?.value === "number"
+        ? current.value + 1
+        : typeof current?.value === "string" &&
+            Number.isFinite(Number(current.value))
+          ? Number(current.value) + 1
+          : 1
+    this.#store.set(key, {
+      value: next,
+      expiresAt:
+        current?.expiresAt ??
+        (opts?.ex ? Date.now() + opts.ex * 1000 : undefined),
+    })
+    return next
+  }
 }

@@ -1,10 +1,12 @@
 packages:
-  - "shell"
-  - "remotes/*"
+  - "product/*"
+  - "console/*"
   - "internals/*"
   - "modules/*"
+  - "domains/*"
   - "platform/*"
   - "services/*"
+  - "workers/*"
 
 allowBuilds:
   esbuild: true

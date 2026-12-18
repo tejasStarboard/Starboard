@@ -6,9 +6,10 @@
   "scripts": {
     "dev": "vite --port {{port}} --strictPort",
     "build": "tsc -b && vite build",
+    "start": "vite preview --port {{port}} --strictPort",
     "preview": "vite preview --port {{port}} --strictPort",
-    "lint": "eslint .",
-    "format": "prettier --write \"**/*.{ts,tsx}\" \"!**/dist/**\" \"!**/routeTree.gen.ts\"",
+    "lint": "vp lint .",
+    "format": "vp fmt .",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -21,7 +22,6 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@eslint/js": "^10",
     "@module-federation/vite": "^1.13.4",
     "@tailwindcss/vite": "^4",
     "@tanstack/router-plugin": "^1.168.10",
@@ -30,12 +30,7 @@
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^6",
     "@workspace/mf": "workspace:*",
-    "eslint": "^10",
-    "eslint-plugin-react-hooks": "^7.1.1",
-    "eslint-plugin-react-refresh": "^0.5.8",
-    "globals": "^17",
     "typescript": "~6.0.2",
-    "typescript-eslint": "^8",
     "vite": "^8"
   }
 }

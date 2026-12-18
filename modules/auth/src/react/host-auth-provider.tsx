@@ -25,7 +25,7 @@ async function fetchSession(): Promise<AuthSession | null> {
 }
 
 /**
- * Session source of truth is `GET /session` (ops cookie or BA).
+ * Session source of truth is `GET /session` (admin cookie or BA).
  * Sign-in / sign-up / sign-out still go through Better Auth HTTP paths.
  */
 export function HostAuthProvider({ children }: { children: ReactNode }) {

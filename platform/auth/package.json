@@ -5,17 +5,19 @@
   "private": true,
   "scripts": {
     "dev": "bun --env-file=../../.env --watch src/server.ts",
-    "start": "bun --env-file=../../.env src/server.ts",
-    "build": "bun build ./src/server.ts --outdir ./dist --target bun",
-    "lint": "prettier --check \"**/*.{ts,tsx}\" \"!**/dist/**\" \"!**/routeTree.gen.ts\"",
-    "format": "prettier --write \"**/*.{ts,tsx}\" \"!**/dist/**\" \"!**/routeTree.gen.ts\"",
+    "start": "bun --env-file=../../.env dist/server.js",
+    "build": "bun build ./src/server.ts --outdir ./dist --target bun --packages=external",
+    "lint": "vp lint .",
+    "format": "vp fmt .",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@workspace/audit": "workspace:*",
     "@workspace/auth": "workspace:*",
+    "@workspace/billing": "workspace:*",
     "@workspace/config": "workspace:*",
     "@workspace/db": "workspace:*",
+    "@workspace/email": "workspace:*",
     "@workspace/module-kit": "workspace:*",
     "better-auth": "^1.4.7",
     "drizzle-orm": "^0.45.1",

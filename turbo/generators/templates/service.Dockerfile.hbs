@@ -1,10 +1,10 @@
-FROM oven/bun:1.3-alpine AS deps
+FROM oven/bun:1.3.5-alpine AS deps
 WORKDIR /app
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 COPY services/{{name}}/package.json ./services/{{name}}/
 RUN corepack enable && pnpm install --filter {{packageName}}... --frozen-lockfile
 
-FROM oven/bun:1.3-alpine AS runner
+FROM oven/bun:1.3.5-alpine AS runner
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=deps /app/services/{{name}}/node_modules ./services/{{name}}/node_modules

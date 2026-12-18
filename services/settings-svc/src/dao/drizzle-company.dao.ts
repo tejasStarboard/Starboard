@@ -2,11 +2,7 @@ import { organizations } from "@workspace/db/auth-schema"
 import type { Db } from "@workspace/db"
 import { eq } from "drizzle-orm"
 
-import type {
-  CompanyDao,
-  CompanyRecord,
-  CompanyUpdate,
-} from "./company.dao"
+import type { CompanyDao, CompanyRecord, CompanyUpdate } from "./company.dao"
 
 const companyColumns = {
   id: organizations.id,

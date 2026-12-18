@@ -1,6 +1,6 @@
 ---
 description: Prefer @workspace/ui (shadcn) components over raw HTML for UI chrome
-globs: "{remotes,shell,internals/ui}/**/*.{tsx,jsx}"
+globs: "{product,console,internals/ui}/**/*.{tsx,jsx}"
 alwaysApply: false
 ---
 

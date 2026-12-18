@@ -9,6 +9,36 @@ paths:
       responses:
         "200":
           description: OK
+  /webhooks/stripe:
+    post:
+      summary: Stripe webhook ingress (raw body; signature required)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: Accepted
+        "400":
+          description: Invalid signature or payload
+  /public/v1/health:
+    get:
+      summary: Public API health
+      responses:
+        "200":
+          description: OK
+  /public/v1/whoami:
+    get:
+      summary: Public API whoami (Bearer API key)
+      responses:
+        "200":
+          description: Tenant
+        "401":
+          description: Unauthorized
+        "429":
+          description: Rate limited
   /ai/chat:
     post:
       summary: Chat via Vercel AI SDK (gateway-mounted)

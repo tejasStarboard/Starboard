@@ -1,0 +1,14 @@
+{
+  "name": "@workspace/outlook-addin",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "echo \"outlook-addin stub — wire Office.js / Vite when ready\"",
+    "build": "echo \"outlook-addin stub\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.2"
+  }
+}
