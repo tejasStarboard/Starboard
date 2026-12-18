@@ -10,5 +10,5 @@ export default {
 
 console.info(`[geodata-worker] listening on http://localhost:${port}`)
 console.info(
-  `[geodata-worker] registry load: pnpm --filter @workspace/geodata-worker job:load-registry -- <code-list.csv>`
+  `[geodata-worker] registry load: pnpm --filter @workspace/geodata-worker job:load-registry -- ../../.tmp/geodata/data/code-list.csv --release <id>`
 )

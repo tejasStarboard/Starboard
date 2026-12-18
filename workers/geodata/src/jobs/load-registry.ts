@@ -2,11 +2,11 @@
  * Load a UNECE / DataHub UN/LOCODE code-list.csv into geodata.registry_snapshot
  * and upsert matching product rows into geodata.locations + geodata.countries.
  *
- * Usage:
- *   pnpm --filter @workspace/geodata-worker job:load-registry -- ./data/code-list.csv --release 2025-1
+ * Usage (from repo root; CSV lives under .tmp/, not in the worker package):
+ *   pnpm --filter @workspace/geodata-worker job:load-registry -- ../../.tmp/geodata/data/code-list.csv --release 2025-1
  *
- * UNECE often blocks scripted downloads — place the CSV on disk first
- * (github.com/datasets/un-locode data/code-list.csv is fine).
+ * UNECE often blocks scripted downloads — place the CSV under `.tmp/geodata/data/`
+ * first (github.com/datasets/un-locode data/code-list.csv is fine).
  */
 import { readFileSync } from "node:fs"
 
@@ -25,6 +25,7 @@ type CodeRow = {
   Subdivision?: string
   Status?: string
   Function?: string
+  Date?: string
   IATA?: string
   Coordinates?: string
   Remarks?: string
@@ -122,17 +123,42 @@ function kindsFromFlags(flags: ReturnType<typeof functionFlags>): string[] {
   return kinds
 }
 
+/** Country+Location is not unique in UNECE; keep the strongest row per code. */
+function dedupeByCode(rows: CodeRow[]): CodeRow[] {
+  const best = new Map<string, CodeRow>()
+  for (const r of rows) {
+    const code = `${r.Country}${r.Location}`
+    const prev = best.get(code)
+    if (!prev) {
+      best.set(code, r)
+      continue
+    }
+    const prevCoords = Boolean(prev.Coordinates?.trim())
+    const nextCoords = Boolean(r.Coordinates?.trim())
+    if (nextCoords && !prevCoords) {
+      best.set(code, r)
+      continue
+    }
+    if (prevCoords && !nextCoords) continue
+    const prevDate = Number(prev.Date || 0)
+    const nextDate = Number(r.Date || 0)
+    if (nextDate >= prevDate) best.set(code, r)
+  }
+  return [...best.values()]
+}
+
 async function main() {
   const { path, release, dryRun } = parseArgs(process.argv.slice(2))
   const databaseUrl = process.env.DATABASE_URL
   if (!databaseUrl) throw new Error("DATABASE_URL is required")
 
-  const rows = parseCsv(readFileSync(path, "utf8")).filter(
+  const rawRows = parseCsv(readFileSync(path, "utf8")).filter(
     (r) => r.Country && r.Location && (r.Change ?? "") !== "X"
   )
+  const rows = dedupeByCode(rawRows)
 
   console.info(
-    `[load-registry] ${rows.length} active codes from ${path} release=${release} dryRun=${dryRun}`
+    `[load-registry] ${rawRows.length} rows → ${rows.length} unique codes from ${path} release=${release} dryRun=${dryRun}`
   )
 
   if (dryRun) {
@@ -197,6 +223,8 @@ async function main() {
     await db.insert(registrySnapshot).values(snap)
   }
 
+  // IATA column is sparse and not globally unique across codes — first wins.
+  const usedIata = new Set<string>()
   for (let i = 0; i < rows.length; i += 500) {
     const batch = rows.slice(i, i + 500)
     const locRows = batch.map((r) => {
@@ -207,9 +235,15 @@ async function main() {
       const subdivision = r.Subdivision
         ? `${r.Country}-${r.Subdivision}`
         : null
+      const rawIata = (r.IATA || "").trim().toUpperCase()
+      let iataCode: string | null = null
+      if (rawIata && !usedIata.has(rawIata)) {
+        usedIata.add(rawIata)
+        iataCode = rawIata
+      }
       return {
         code,
-        iataCode: r.IATA || null,
+        iataCode,
         kinds: kindsFromFlags(flags),
         name: r.Name,
         nameAscii,

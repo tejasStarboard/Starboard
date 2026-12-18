@@ -24,4 +24,15 @@ export class LocationManager {
   }) {
     return this.service.resolve(input)
   }
+
+  gateways(input: {
+    lat: number
+    lng: number
+    kinds?: string[]
+    countryCode?: string
+    radiusKm?: number
+    limit?: number
+  }) {
+    return this.service.gateways(input)
+  }
 }

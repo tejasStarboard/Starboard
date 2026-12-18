@@ -5,7 +5,15 @@ export type LocationRecord = {
   kind: "seaport" | "airport" | "inland"
 }
 
-/** Scaffold UN/LOCODE catalog for quote lane filters until a geo service exists. */
+type GeodataHit = {
+  code: string
+  name: string
+  displayName?: string | null
+  countryCode: string
+  kinds?: string[]
+}
+
+/** Scaffold UN/LOCODE catalog used when geodata-svc is unreachable. */
 export const LOCATION_FIXTURES: LocationRecord[] = [
   { code: "CNSHA", name: "Shanghai", country: "CN", kind: "seaport" },
   { code: "CNNGB", name: "Ningbo", country: "CN", kind: "seaport" },
@@ -69,7 +77,15 @@ export const LOCATION_FIXTURES: LocationRecord[] = [
   { code: "SIN", name: "Singapore Changi", country: "SG", kind: "airport" },
 ]
 
-export function searchLocations(
+function toKind(kinds: string[] | undefined): LocationRecord["kind"] {
+  if (kinds?.includes("airport")) return "airport"
+  if (kinds?.includes("seaport") || kinds?.includes("inland_water")) {
+    return "seaport"
+  }
+  return "inland"
+}
+
+function searchFixtures(
   query: string | null | undefined,
   limit = 20
 ): LocationRecord[] {
@@ -85,6 +101,40 @@ export function searchLocations(
       location.country.toLowerCase() === q
     )
   }).slice(0, capped)
+}
+
+export async function searchLocations(
+  query: string | null | undefined,
+  limit = 20
+): Promise<LocationRecord[]> {
+  const capped = Math.min(Math.max(limit, 1), 50)
+  const base =
+    process.env.GEODATA_SVC_SERVICE_URL?.replace(/\/$/, "") ??
+    "http://localhost:5311"
+  const params = new URLSearchParams()
+  if (query?.trim()) params.set("q", query.trim())
+  params.set("limit", String(capped))
+
+  try {
+    const res = await fetch(`${base}/locations/search?${params}`, {
+      headers: { accept: "application/json" },
+      signal: AbortSignal.timeout(2500),
+    })
+    if (!res.ok) return searchFixtures(query, capped)
+    const body = (await res.json()) as { hits?: GeodataHit[] }
+    const hits = body.hits ?? []
+    if (hits.length === 0 && !query?.trim()) {
+      return searchFixtures(query, capped)
+    }
+    return hits.map((hit) => ({
+      code: hit.code,
+      name: hit.displayName || hit.name,
+      country: hit.countryCode,
+      kind: toKind(hit.kinds),
+    }))
+  } catch {
+    return searchFixtures(query, capped)
+  }
 }
 
 export function formatLocationLabel(location: LocationRecord): string {

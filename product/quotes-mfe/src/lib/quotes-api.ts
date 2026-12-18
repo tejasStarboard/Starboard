@@ -1,3 +1,8 @@
+import {
+  searchGeodataLocations,
+  toQuoteLocationKind,
+} from "./geodata-api"
+
 export type QuoteListItem = {
   id: string
   quoteNumber: string
@@ -240,14 +245,25 @@ export async function searchLocations(
   q = "",
   limit = 20
 ): Promise<LocationRecord[]> {
-  const params = new URLSearchParams()
-  if (q.trim()) params.set("q", q.trim())
-  params.set("limit", String(limit))
-  const res = await fetch(`/api/v1/quotes/locations?${params}`, {
-    credentials: "include",
-  })
-  const body = await parseJson<{ items: LocationRecord[] }>(res)
-  return body.items
+  try {
+    const hits = await searchGeodataLocations(q, limit)
+    return hits.map((hit) => ({
+      code: hit.code,
+      name: hit.displayName || hit.name,
+      country: hit.countryCode,
+      kind: toQuoteLocationKind(hit.kinds),
+    }))
+  } catch {
+    // Fallback to quotes-svc fixture catalog if geodata is down.
+    const params = new URLSearchParams()
+    if (q.trim()) params.set("q", q.trim())
+    params.set("limit", String(limit))
+    const res = await fetch(`/api/v1/quotes/locations?${params}`, {
+      credentials: "include",
+    })
+    const body = await parseJson<{ items: LocationRecord[] }>(res)
+    return body.items
+  }
 }
 
 export async function createQuote(input?: {

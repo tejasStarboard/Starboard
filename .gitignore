@@ -42,3 +42,6 @@ __pycache__/
 *.py[cod]
 .ruff_cache/
 .pytest_cache/
+
+# Local scratch: downloads, uploads, temp artifacts — never commit
+.tmp/

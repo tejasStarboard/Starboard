@@ -1,0 +1,20 @@
+---
+description: Use ./.tmp/ for static downloads, uploads, and temporary local work
+alwaysApply: true
+---
+
+# Temporary / static data workspace
+
+Use the repo-root **`.tmp/`** directory for any static data downloads, uploads, or other temporary local work. Do not scatter scratch files under package folders.
+
+## Required
+
+- Put downloaded datasets, fixture dumps, export CSVs, unzipped archives, and one-off scratch files under `.tmp/` (e.g. `.tmp/geodata/data/code-list.csv`).
+- Prefer a short purpose subfolder: `.tmp/<topic>/…` (geodata, uploads, exports, scratch).
+- Assume `.tmp/` is gitignored — never commit its contents.
+- Point scripts and docs at paths under `.tmp/` (usually from package cwd via `../../.tmp/…` when the package is two levels deep).
+
+## Do not
+
+- Create `data/`, `tmp/`, `downloads/`, or similar scratch dirs inside `workers/`, `services/`, `modules/`, `product/`, or `domains/` for local-only files.
+- Commit large UN/LOCODE (or other registry) CSVs into the repo; load them from `.tmp/` via worker jobs.

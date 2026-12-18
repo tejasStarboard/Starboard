@@ -1,6 +1,8 @@
 import {
+  rankGateways,
   resolveLocation,
   scoreLocationHit,
+  type GatewayCandidate,
   type LocationHit,
   type ResolveCandidate,
 } from "@workspace/geodata"
@@ -17,8 +19,17 @@ export class LocationService {
     limit?: number
   }): Promise<LocationHit[]> {
     const limit = Math.min(Math.max(input.limit ?? 20, 1), 50)
+    const q = input.q.trim()
+    if (!q) {
+      return this.dao.listActive({
+        kinds: input.kinds,
+        countryCode: input.countryCode,
+        limit,
+      })
+    }
+
     const hits = await this.dao.search({
-      q: input.q,
+      q,
       kinds: input.kinds,
       countryCode: input.countryCode,
       limit: limit * 2,
@@ -28,7 +39,7 @@ export class LocationService {
       .map((hit) => ({
         ...hit,
         score: scoreLocationHit(hit, {
-          q: input.q,
+          q,
           preferKinds: input.kinds,
         }),
       }))
@@ -58,5 +69,31 @@ export class LocationService {
       preferKinds: input.preferKinds,
       candidates: shortlist,
     }).slice(0, 10)
+  }
+
+  async gateways(input: {
+    lat: number
+    lng: number
+    kinds?: string[]
+    countryCode?: string
+    radiusKm?: number
+    limit?: number
+  }): Promise<GatewayCandidate[]> {
+    const limit = Math.min(Math.max(input.limit ?? 10, 1), 50)
+    const radiusKm = input.radiusKm ?? 400
+    const nearby = await this.dao.listNearby({
+      lat: input.lat,
+      lng: input.lng,
+      radiusKm,
+      kinds: input.kinds,
+      countryCode: input.countryCode,
+      limit,
+    })
+    return rankGateways(nearby, {
+      lat: input.lat,
+      lng: input.lng,
+      preferKinds: input.kinds,
+      limit,
+    })
   }
 }

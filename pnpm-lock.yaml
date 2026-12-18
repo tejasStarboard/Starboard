@@ -1549,6 +1549,9 @@ importers:
 
   services/geodata-svc:
     dependencies:
+      '@workspace/cache':
+        specifier: workspace:*
+        version: link:../../modules/cache
       '@workspace/db':
         specifier: workspace:*
         version: link:../../modules/db

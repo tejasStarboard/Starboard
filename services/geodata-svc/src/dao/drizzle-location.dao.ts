@@ -2,9 +2,14 @@ import type { Db } from "@workspace/db"
 import { aliases, locations } from "@workspace/db/schema/geodata"
 import type { LocationHit } from "@workspace/geodata"
 import { normalizeAliasKey, normalizeCode } from "@workspace/geodata"
-import { and, eq, ilike, or, sql } from "drizzle-orm"
+import { and, eq, ilike, isNotNull, or, sql } from "drizzle-orm"
 
-import type { LocationDao, LocationSearchInput } from "./location.dao"
+import type {
+  LocationDao,
+  LocationListInput,
+  LocationNearbyInput,
+  LocationSearchInput,
+} from "./location.dao"
 
 function mapRow(row: typeof locations.$inferSelect): LocationHit {
   return {
@@ -30,6 +35,14 @@ function mapRow(row: typeof locations.$inferSelect): LocationHit {
   }
 }
 
+function kindsFilter(kinds: string[] | undefined) {
+  if (!kinds?.length) return null
+  return sql`${locations.kinds} && ${sql`ARRAY[${sql.join(
+    kinds.map((k) => sql`${k}`),
+    sql`, `
+  )}]::text[]`}`
+}
+
 export class DrizzleLocationDao implements LocationDao {
   constructor(private readonly db: Db) {}
 
@@ -49,6 +62,50 @@ export class DrizzleLocationDao implements LocationDao {
     return row ? mapRow(row) : null
   }
 
+  async listActive(input: LocationListInput): Promise<LocationHit[]> {
+    const filters = [eq(locations.isActive, true)]
+    if (input.countryCode) {
+      filters.push(eq(locations.countryCode, input.countryCode.toUpperCase()))
+    }
+    const kinds = kindsFilter(input.kinds)
+    if (kinds) filters.push(kinds)
+
+    const rows = await this.db
+      .select()
+      .from(locations)
+      .where(and(...filters))
+      .orderBy(sql`${locations.nameAscii} asc`)
+      .limit(input.limit)
+    return rows.map(mapRow)
+  }
+
+  async listNearby(input: LocationNearbyInput): Promise<LocationHit[]> {
+    const radius = Math.min(Math.max(input.radiusKm, 1), 2000)
+    const latDelta = radius / 111
+    const cosLat = Math.max(Math.cos((input.lat * Math.PI) / 180), 0.2)
+    const lngDelta = radius / (111 * cosLat)
+
+    const filters = [
+      eq(locations.isActive, true),
+      isNotNull(locations.lat),
+      isNotNull(locations.lng),
+      sql`${locations.lat} BETWEEN ${input.lat - latDelta} AND ${input.lat + latDelta}`,
+      sql`${locations.lng} BETWEEN ${input.lng - lngDelta} AND ${input.lng + lngDelta}`,
+    ]
+    if (input.countryCode) {
+      filters.push(eq(locations.countryCode, input.countryCode.toUpperCase()))
+    }
+    const kinds = kindsFilter(input.kinds)
+    if (kinds) filters.push(kinds)
+
+    const rows = await this.db
+      .select()
+      .from(locations)
+      .where(and(...filters))
+      .limit(Math.min(input.limit * 5, 500))
+    return rows.map(mapRow)
+  }
+
   async search(input: LocationSearchInput): Promise<LocationHit[]> {
     const q = input.q.trim()
     if (!q) return []
@@ -62,14 +119,8 @@ export class DrizzleLocationDao implements LocationDao {
       filters.push(eq(locations.countryCode, input.countryCode.toUpperCase()))
     }
 
-    if (input.kinds?.length) {
-      filters.push(
-        sql`${locations.kinds} && ${sql`ARRAY[${sql.join(
-          input.kinds.map((k) => sql`${k}`),
-          sql`, `
-        )}]::text[]`}`
-      )
-    }
+    const kinds = kindsFilter(input.kinds)
+    if (kinds) filters.push(kinds)
 
     const byCode = await this.db
       .select()

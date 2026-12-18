@@ -20,3 +20,17 @@ export {
   type ScoreQuery,
 } from "./score"
 export { resolveLocation, type ResolveInput } from "./resolve"
+export {
+  rankGateways,
+  type GatewayCandidate,
+  type GatewayQuery,
+} from "./gateways"
+export {
+  mapAutocompletePrediction,
+  mapGeocodeResult,
+  mapPlaceDetails,
+  placeNameFromFormatted,
+  type GeocodeResult,
+  type PlaceAddress,
+  type PlacePrediction,
+} from "./places"

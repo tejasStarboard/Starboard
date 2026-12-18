@@ -130,7 +130,10 @@ export class QuoteController {
         const q = c.req.query("q") ?? ""
         const limitRaw = c.req.query("limit")
         const limit = limitRaw ? Number(limitRaw) : 20
-        const items = searchLocations(q, Number.isFinite(limit) ? limit : 20)
+        const items = await searchLocations(
+          q,
+          Number.isFinite(limit) ? limit : 20
+        )
         return c.json({ items })
       }
     )

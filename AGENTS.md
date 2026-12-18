@@ -1,0 +1,17 @@
+# Agent notes
+
+## Temporary / static data
+
+Use **`./.tmp/`** (repo root) for static downloads, uploads, and any temporary local work. Prefer `.tmp/<topic>/…` (e.g. `.tmp/geodata/data/`). The directory is gitignored — do not commit it, and do not put scratch datasets under package folders (`workers/`, `services/`, etc.).
+
+Geodata UN/LOCODE example:
+
+```bash
+# place CSV at .tmp/geodata/data/code-list.csv, then from workers/geodata cwd via filter:
+pnpm --filter @workspace/geodata-worker job:load-registry -- ../../.tmp/geodata/data/code-list.csv --release 2025-1
+```
+
+## Geodata split
+
+- **Catalog** (`/api/v1/geodata/locations/*`): coded terminals from UN/LOCODE (search, resolve, door→gateway).
+- **Places** (`/api/v1/geodata/places/*`): Google Autocomplete / Details / Geocode for free-text doors and cities. Needs `GOOGLE_GEOCODE_API_KEY` or `GOOGLE_MAPS_API_KEY`.
