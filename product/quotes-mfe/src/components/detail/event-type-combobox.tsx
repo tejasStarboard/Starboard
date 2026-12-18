@@ -23,8 +23,58 @@ type EventTypeComboboxProps = {
   onValueChange: (value: string[]) => void
   placeholder?: string
   disabled?: boolean
+  /** When false, selected pills are not rendered (parent can place them). */
+  showPills?: boolean
   className?: string
   "aria-label"?: string
+}
+
+export function EventTypeSelectedPills({
+  value,
+  options,
+  onRemove,
+  disabled = false,
+  className,
+}: {
+  value: string[]
+  options: EventTypeOption[]
+  onRemove: (value: string) => void
+  disabled?: boolean
+  className?: string
+}) {
+  const labelByValue = useMemo(
+    () => new Map(options.map((option) => [option.value, option.label])),
+    [options],
+  )
+
+  if (value.length === 0) return null
+
+  return (
+    <div className={cn("flex flex-wrap gap-1", className)}>
+      {value.map((item) => (
+        <Badge
+          key={item}
+          variant="secondary"
+          className="gap-1 pr-1 font-normal"
+        >
+          <span className="max-w-28 truncate">
+            {labelByValue.get(item) ?? item}
+          </span>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-xs"
+            disabled={disabled}
+            className="size-4 text-muted-foreground hover:text-foreground"
+            aria-label={`Remove ${labelByValue.get(item) ?? item}`}
+            onClick={() => onRemove(item)}
+          >
+            <XIcon className="size-3" />
+          </Button>
+        </Badge>
+      ))}
+    </div>
+  )
 }
 
 export function EventTypeCombobox({
@@ -33,15 +83,12 @@ export function EventTypeCombobox({
   onValueChange,
   placeholder = "Filter by type",
   disabled = false,
+  showPills = true,
   className,
   "aria-label": ariaLabel,
 }: EventTypeComboboxProps) {
   const [query, setQuery] = useState("")
   const selectedSet = useMemo(() => new Set(value), [value])
-  const labelByValue = useMemo(
-    () => new Map(options.map((option) => [option.value, option.label])),
-    [options],
-  )
 
   const items = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -72,33 +119,6 @@ export function EventTypeCombobox({
 
   return (
     <div className={cn("flex w-full flex-col gap-1.5", className)}>
-      {value.length > 0 ? (
-        <div className="flex flex-wrap gap-1">
-          {value.map((item) => (
-            <Badge
-              key={item}
-              variant="secondary"
-              className="gap-1 pr-1 font-normal"
-            >
-              <span className="max-w-28 truncate">
-                {labelByValue.get(item) ?? item}
-              </span>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-xs"
-                disabled={disabled}
-                className="size-4 text-muted-foreground hover:text-foreground"
-                aria-label={`Remove ${labelByValue.get(item) ?? item}`}
-                onClick={() => removeType(item)}
-              >
-                <XIcon className="size-3" />
-              </Button>
-            </Badge>
-          ))}
-        </div>
-      ) : null}
-
       <Combobox
         items={items}
         value={null}
@@ -133,6 +153,15 @@ export function EventTypeCombobox({
           </ComboboxList>
         </ComboboxContent>
       </Combobox>
+
+      {showPills ? (
+        <EventTypeSelectedPills
+          value={value}
+          options={options}
+          disabled={disabled}
+          onRemove={removeType}
+        />
+      ) : null}
     </div>
   )
 }

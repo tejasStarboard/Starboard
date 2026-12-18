@@ -1,7 +1,10 @@
+import { TrayIcon } from "@phosphor-icons/react"
 import { useForm } from "@tanstack/react-form"
 import { createFileRoute, useNavigate } from "@tanstack/react-router"
 import {
+  formatMoney,
   formatQuoteStatusLabel,
+  parseNumeric,
   quoteStatusCapabilities,
   type QuoteStatus,
 } from "@workspace/quotes"
@@ -12,6 +15,13 @@ import {
   ResizablePanel,
   ResizablePanelGroup,
 } from "@workspace/ui/components/resizable"
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@workspace/ui/components/sheet"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react"
 
@@ -75,18 +85,13 @@ function QuoteDetailLayout({
   side,
 }: {
   main: React.ReactNode
-  side: React.ReactNode
+  side?: React.ReactNode
 }) {
   const isDesktop = useIsDesktop()
 
   if (!isDesktop) {
     return (
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-        {main}
-        <div className="flex min-h-[min(70vh,36rem)] shrink-0 flex-col">
-          {side}
-        </div>
-      </div>
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">{main}</div>
     )
   }
 
@@ -184,6 +189,8 @@ function QuoteDetailPage() {
     }
   }, [quoteId])
 
+  const isDesktop = useIsDesktop()
+
   if (!detail) {
     return (
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
@@ -197,12 +204,14 @@ function QuoteDetailPage() {
             </div>
           }
           side={
-            <div className="flex h-full min-h-0 flex-col gap-3 overflow-y-auto border-t p-4 lg:border-t-0 lg:border-l">
-              <Skeleton className="h-4 w-24" />
-              <Skeleton className="h-8 w-full" />
-              <Skeleton className="h-8 w-full" />
-              <Skeleton className="h-8 w-full" />
-            </div>
+            isDesktop ? (
+              <div className="flex h-full min-h-0 flex-col gap-3 overflow-y-auto border-t p-4 lg:border-t-0 lg:border-l">
+                <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-8 w-full" />
+                <Skeleton className="h-8 w-full" />
+                <Skeleton className="h-8 w-full" />
+              </div>
+            ) : undefined
           }
         />
       </div>
@@ -279,6 +288,8 @@ function QuoteDetailEditor({
   const [ownerUserId, setOwnerUserId] = useState<string | null>(
     detail.quote.ownerUserId ?? null
   )
+  const [detailsOpen, setDetailsOpen] = useState(false)
+  const isDesktop = useIsDesktop()
 
   const ownerName = useMemo(() => {
     if (!ownerUserId) return null
@@ -432,10 +443,88 @@ function QuoteDetailEditor({
         )
   )
 
+  const propertiesPanel = (
+    <form.Subscribe
+      selector={(state) =>
+        [
+          state.values.customerName,
+          state.values.validFrom,
+          state.values.validTo,
+          state.values.incoterm,
+          state.values.direction,
+          state.values.displayCurrency,
+          state.values.frequency,
+          state.values.pricingTierId,
+          state.values.labels,
+        ] as const
+      }
+    >
+      {([
+        customerName,
+        validFrom,
+        validTo,
+        incoterm,
+        direction,
+        displayCurrency,
+        frequency,
+        pricingTierId,
+        labels,
+      ]) => (
+        <QuotePropertiesPanel
+          disabled={!editable || busy}
+          variant={isDesktop ? "rail" : "sheet"}
+          className={isDesktop ? undefined : "border-0 bg-transparent"}
+          status={detail.quote.status}
+          ownerUserId={ownerUserId}
+          ownerName={ownerName}
+          owners={owners}
+          customerOptions={customerOptions}
+          labelSuggestions={labelSuggestions}
+          sellTotal={detail.quote.totalSellAmount}
+          buyTotal={detail.quote.totalBuyAmount}
+          displayCurrency={detail.quote.displayCurrency}
+          events={events}
+          bookings={bookings}
+          supersedesQuoteId={detail.quote.supersedesQuoteId}
+          values={{
+            customerName,
+            validFrom,
+            validTo,
+            incoterm,
+            direction,
+            displayCurrency,
+            frequency,
+            pricingTierId,
+            labels,
+          }}
+          tierOptions={tierOptions}
+          appliedTierName={detail.quote.pricingTierNameSnapshot}
+          onChange={updateField}
+          onStatusChange={handleStatusChange}
+          onOwnerChange={handleOwnerChange}
+        />
+      )}
+    </form.Subscribe>
+  )
+
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <QuotesTopBar
         current={{ label: detail.quote.shortId, className: "font-mono" }}
+        trailing={
+          !isDesktop ? (
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="ghost"
+              aria-label="Open details"
+              aria-expanded={detailsOpen}
+              onClick={() => setDetailsOpen(true)}
+            >
+              <TrayIcon className="size-4" />
+            </Button>
+          ) : undefined
+        }
       />
       <QuoteDetailLayout
         main={
@@ -509,7 +598,7 @@ function QuoteDetailEditor({
             </div>
 
             <form
-              className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t bg-background px-4 py-2.5"
+              className="flex shrink-0 flex-wrap items-center gap-2 border-t bg-background px-4 py-2.5"
               onSubmit={(event) => {
                 event.preventDefault()
                 event.stopPropagation()
@@ -517,6 +606,21 @@ function QuoteDetailEditor({
                 void form.handleSubmit()
               }}
             >
+              {!isDesktop ? (
+                <span className="mr-auto min-w-0 truncate text-xs tabular-nums text-muted-foreground">
+                  Sell{" "}
+                  {formatMoney(
+                    parseNumeric(detail.quote.totalSellAmount),
+                    detail.quote.displayCurrency,
+                  )}{" "}
+                  · Buy{" "}
+                  {formatMoney(
+                    parseNumeric(detail.quote.totalBuyAmount),
+                    detail.quote.displayCurrency,
+                  )}
+                </span>
+              ) : null}
+              <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
               {editable ? (
                 <form.Subscribe selector={(state) => state.isSubmitting}>
                   {(isSubmitting) => (
@@ -733,71 +837,32 @@ function QuoteDetailEditor({
                   Request booking
                 </Button>
               ) : null}
+              </div>
             </form>
           </div>
         }
-        side={
-          <form.Subscribe
-            selector={(state) =>
-              [
-                state.values.customerName,
-                state.values.validFrom,
-                state.values.validTo,
-                state.values.incoterm,
-                state.values.direction,
-                state.values.displayCurrency,
-                state.values.frequency,
-                state.values.pricingTierId,
-                state.values.labels,
-              ] as const
-            }
-          >
-            {([
-              customerName,
-              validFrom,
-              validTo,
-              incoterm,
-              direction,
-              displayCurrency,
-              frequency,
-              pricingTierId,
-              labels,
-            ]) => (
-              <QuotePropertiesPanel
-                disabled={!editable || busy}
-                status={detail.quote.status}
-                ownerUserId={ownerUserId}
-                ownerName={ownerName}
-                owners={owners}
-                customerOptions={customerOptions}
-                labelSuggestions={labelSuggestions}
-                sellTotal={detail.quote.totalSellAmount}
-                buyTotal={detail.quote.totalBuyAmount}
-                displayCurrency={detail.quote.displayCurrency}
-                events={events}
-                bookings={bookings}
-                supersedesQuoteId={detail.quote.supersedesQuoteId}
-                values={{
-                  customerName,
-                  validFrom,
-                  validTo,
-                  incoterm,
-                  direction,
-                  displayCurrency,
-                  frequency,
-                  pricingTierId,
-                  labels,
-                }}
-                tierOptions={tierOptions}
-                appliedTierName={detail.quote.pricingTierNameSnapshot}
-                onChange={updateField}
-                onStatusChange={handleStatusChange}
-                onOwnerChange={handleOwnerChange}
-              />
-            )}
-          </form.Subscribe>
-        }
+        side={isDesktop ? propertiesPanel : undefined}
       />
+
+      {!isDesktop ? (
+        <Sheet open={detailsOpen} onOpenChange={setDetailsOpen}>
+          <SheetContent
+            side="bottom"
+            className="flex !h-[70vh] max-h-[70vh] flex-col gap-0 overflow-hidden p-0"
+            showCloseButton
+          >
+            <SheetHeader className="shrink-0 border-b pr-12">
+              <SheetTitle>Details</SheetTitle>
+              <SheetDescription>
+                Properties, labels, totals, and activity for this quote.
+              </SheetDescription>
+            </SheetHeader>
+            <div className="min-h-0 flex-1 overflow-hidden">
+              {propertiesPanel}
+            </div>
+          </SheetContent>
+        </Sheet>
+      ) : null}
     </div>
   )
 }

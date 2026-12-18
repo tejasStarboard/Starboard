@@ -1108,9 +1108,11 @@ function ChargeGroupRows({
       {group ? (
         <TableRow className="bg-muted/20 hover:bg-muted/20">
           <TableCell colSpan={8} className="py-1.5">
-            <button
+            <Button
               type="button"
-              className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase"
+              variant="ghost"
+              size="sm"
+              className="h-auto gap-1.5 px-1.5 py-0.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase hover:text-foreground"
               onClick={onToggleGroup}
             >
               {collapsed ? (
@@ -1119,7 +1121,7 @@ function ChargeGroupRows({
                 <CaretDownIcon className="size-3.5" />
               )}
               {group}
-            </button>
+            </Button>
           </TableCell>
         </TableRow>
       ) : null}

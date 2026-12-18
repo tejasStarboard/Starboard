@@ -1,5 +1,7 @@
 import { CopyIcon, PlusIcon, TrashIcon } from "@phosphor-icons/react"
+import { isP2pServiceType } from "@workspace/quotes"
 import { Button } from "@workspace/ui/components/button"
+import { Checkbox } from "@workspace/ui/components/checkbox"
 import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
 import {
@@ -82,18 +84,20 @@ function CargoItemEditor({
             ["isFragile", "Fragile"],
           ] as const
         ).map(([key, label]) => (
-          <label key={key} className="inline-flex items-center gap-1.5">
-            <input
-              type="checkbox"
-              className="size-3.5"
+          <Label
+            key={key}
+            className="inline-flex items-center gap-1.5 font-normal"
+          >
+            <Checkbox
               checked={item[key]}
               disabled={disabled}
-              onChange={(event) =>
-                onChange({ ...item, [key]: event.target.checked })
+              className="size-3.5"
+              onCheckedChange={(checked) =>
+                onChange({ ...item, [key]: checked === true })
               }
             />
             {label}
-          </label>
+          </Label>
         ))}
       </div>
 
@@ -211,7 +215,9 @@ export function CargoDetails({
           <p className="text-xs text-muted-foreground">
             {lane.primaryServiceType === "air"
               ? "Package lines and chargeable weight for this air lane."
-              : "Package lines and totals for this LCL lane."}
+              : isP2pServiceType(lane.primaryServiceType)
+                ? "Package lines for this trucking lane (same cargo form as LCL)."
+                : "Package lines and totals for this LCL lane."}
           </p>
         </div>
         <Button

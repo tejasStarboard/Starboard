@@ -1,6 +1,7 @@
 import {
   COMPANY_TYPES,
   INCOTERMS,
+  isP2pServiceType,
   QUOTE_LIST_MODES,
   type QuoteListMode,
 } from "@workspace/quotes"
@@ -197,10 +198,36 @@ function emptyLane(
   }
 }
 
+/** Defaults match Starboard QGS mode-enter cargo seeds. */
 export function createEmptyLane(
   serviceType: QuoteListMode = "fcl"
 ): LaneDraftValues {
-  return emptyLane(serviceType)
+  if (serviceType === "fcl") {
+    return emptyLane(serviceType)
+  }
+  if (isP2pServiceType(serviceType)) {
+    return emptyLane(serviceType, {
+      containers: [],
+      cargos: [newCargoItem({ cargoType: "pallet", pieces: "1" })],
+    })
+  }
+  if (serviceType === "air") {
+    return emptyLane(serviceType, {
+      containers: [],
+      cargos: [
+        newCargoItem({
+          cargoType: "weight",
+          pieces: "1",
+          weightKg: "100",
+          volumeCbm: "1",
+        }),
+      ],
+    })
+  }
+  return emptyLane(serviceType, {
+    containers: [],
+    cargos: [newCargoItem({ cargoType: "weight", pieces: "1" })],
+  })
 }
 
 export function createEmptyCargoItem(): CargoDraftValues {
@@ -320,9 +347,12 @@ export function buildSavePayload(
     lanes: value.lanes.map((lane, laneIndex) => {
       const isFcl = lane.primaryServiceType === "fcl"
       const isAir = lane.primaryServiceType === "air"
+      const isP2p = isP2pServiceType(lane.primaryServiceType)
       const primaryContainer = lane.containers[0]
-      const originViaName = isAir ? null : lane.originVia || null
-      const destinationViaName = isAir ? null : lane.destinationVia || null
+      const originViaName =
+        isAir || isP2p ? null : lane.originVia || null
+      const destinationViaName =
+        isAir || isP2p ? null : lane.destinationVia || null
       return {
         sortOrder: laneIndex,
         primaryServiceType: lane.primaryServiceType,
@@ -375,7 +405,14 @@ export function buildSavePayload(
                     uldType: null,
                   }
                 : null,
-            cartage: null,
+            cartage: isP2p
+              ? {
+                  vehicleType: null,
+                  waitingHours: null,
+                  distanceKm: null,
+                  pickupWindow: null,
+                }
+              : null,
             chargeLines: [
               {
                 sortOrder: 0,

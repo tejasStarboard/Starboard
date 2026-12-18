@@ -7,6 +7,7 @@ import {
   PlusIcon,
   ShippingContainerIcon,
   TrashIcon,
+  TruckIcon,
   XIcon,
 } from "@phosphor-icons/react";
 import type { QuoteListMode } from "@workspace/quotes";
@@ -57,6 +58,8 @@ type LaneTabsProps = {
 function ModeIcon({ mode }: { mode: QuoteListMode }) {
   if (mode === "air") return <AirplaneIcon className="size-3.5" />;
   if (mode === "lcl") return <PackageIcon className="size-3.5" />;
+  if (mode === "ftl" || mode === "ltl")
+    return <TruckIcon className="size-3.5" />;
   return <ShippingContainerIcon className="size-3.5" />;
 }
 
@@ -168,7 +171,7 @@ export function LaneTabs({
       }}
       className="gap-4"
     >
-      <div className="flex items-center gap-1 border-b pb-0 pb-0">
+      <div className="flex items-center gap-1 pb-0 pb-0">
         <div className="min-w-0 flex-1 overflow-x-auto py-px">
           <TabsList className="!h-auto w-max flex-nowrap justify-start gap-1 bg-transparent p-0">
             {openLanes.map((lane) => {

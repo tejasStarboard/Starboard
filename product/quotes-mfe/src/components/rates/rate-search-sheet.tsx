@@ -4,6 +4,15 @@ import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import { Checkbox } from "@workspace/ui/components/checkbox"
 import { Input } from "@workspace/ui/components/input"
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemMedia,
+  ItemTitle,
+} from "@workspace/ui/components/item"
 import { Label } from "@workspace/ui/components/label"
 import {
   Sheet,
@@ -240,7 +249,7 @@ export function RateSearchSheet({
               </p>
             ) : null}
 
-            <ul className="flex flex-col gap-3">
+            <ItemGroup className="gap-3">
               {filtered.map((offer) => {
                 const kind = offerKind(offer, spotRates)
                 const selected = selectedIds.has(offer.id)
@@ -249,59 +258,59 @@ export function RateSearchSheet({
                   offer.vendorName?.trim() ||
                   "Unknown carrier"
                 return (
-                  <li key={offer.id}>
-                    <label
-                      className={`flex cursor-pointer flex-col gap-2 border p-3 transition-colors ${
-                        selected ? "border-foreground/40 bg-muted/30" : ""
-                      }`}
-                    >
-                      <div className="flex items-start gap-2">
-                        <Checkbox
-                          checked={selected}
-                          onCheckedChange={() => toggleOffer(offer.id)}
-                          className="mt-0.5"
-                        />
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="truncate text-sm font-medium">
-                              {title}
-                            </span>
-                            {offer.vendorName &&
-                            offer.vendorName !== offer.carrierName ? (
-                              <span className="truncate text-xs text-muted-foreground">
-                                / {offer.vendorName}
-                              </span>
-                            ) : null}
-                            <Badge
-                              variant="secondary"
-                              className="text-[10px] font-normal uppercase"
-                            >
-                              {kind}
-                            </Badge>
-                          </div>
-                          <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-                            <span>
-                              Route: {offer.origin ?? "—"} →{" "}
-                              {offer.destination ?? "—"}
-                            </span>
-                            <span className="inline-flex items-center gap-1">
-                              <ClockIcon className="size-3.5" />
-                              {transitLabel(offer)}
-                            </span>
-                          </div>
-                          <div className="mt-2 text-sm font-medium tabular-nums">
-                            {formatMoney(
-                              parseNumeric(offer.buyAmount),
-                              offer.currency || "USD"
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    </label>
-                  </li>
+                  <Item
+                    key={offer.id}
+                    variant={selected ? "muted" : "outline"}
+                    size="sm"
+                    className="cursor-pointer items-start"
+                    render={<label />}
+                  >
+                    <ItemMedia>
+                      <Checkbox
+                        checked={selected}
+                        onCheckedChange={() => toggleOffer(offer.id)}
+                        className="mt-0.5"
+                      />
+                    </ItemMedia>
+                    <ItemContent className="min-w-0 gap-1">
+                      <ItemTitle className="flex-wrap gap-1.5">
+                        <span className="truncate">{title}</span>
+                        {offer.vendorName &&
+                        offer.vendorName !== offer.carrierName ? (
+                          <span className="truncate font-normal text-muted-foreground">
+                            / {offer.vendorName}
+                          </span>
+                        ) : null}
+                        <Badge
+                          variant="secondary"
+                          className="text-[10px] font-normal uppercase"
+                        >
+                          {kind}
+                        </Badge>
+                      </ItemTitle>
+                      <ItemDescription className="flex flex-wrap items-center justify-between gap-2">
+                        <span>
+                          Route: {offer.origin ?? "—"} →{" "}
+                          {offer.destination ?? "—"}
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <ClockIcon className="size-3.5" />
+                          {transitLabel(offer)}
+                        </span>
+                      </ItemDescription>
+                    </ItemContent>
+                    <ItemActions>
+                      <span className="text-sm font-medium tabular-nums">
+                        {formatMoney(
+                          parseNumeric(offer.buyAmount),
+                          offer.currency || "USD"
+                        )}
+                      </span>
+                    </ItemActions>
+                  </Item>
                 )
               })}
-            </ul>
+            </ItemGroup>
           </div>
         </div>
 

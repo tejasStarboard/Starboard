@@ -32,6 +32,10 @@ function hasRange(startDate: string, endDate: string): boolean {
   return Boolean(startDate && endDate)
 }
 
+/**
+ * Hosts jquery `daterangepicker`, which must bind to a native HTMLInputElement.
+ * Styled to match `@workspace/ui` Input; do not swap for the Input component.
+ */
 export function DateRangePickerInput({
   startDate,
   endDate,
@@ -117,8 +121,9 @@ export function DateRangePickerInput({
       disabled={disabled}
       placeholder={placeholder}
       aria-label={ariaLabel}
+      data-slot="input"
       className={cn(
-        "h-8 w-full min-w-0 rounded-none border border-input bg-transparent px-2.5 py-1 text-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-input/30",
+        "h-8 w-full min-w-0 rounded-none border border-input bg-transparent px-2.5 py-1 text-xs transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 dark:bg-input/30",
         variant === "ghost" &&
           "h-7 border-transparent px-1.5 text-right shadow-none hover:bg-muted/50 focus-visible:bg-muted/50 dark:bg-transparent",
         className

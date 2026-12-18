@@ -65,7 +65,7 @@ export function QuotesTopBar({ current, trailing }: QuotesTopBarProps) {
       </div>
       {trailing ? (
         <>
-          <Separator orientation="vertical" className="h-4" />
+          <Separator orientation="vertical" />
           <div className="flex shrink-0 items-center gap-2">{trailing}</div>
         </>
       ) : null}
