@@ -10,6 +10,7 @@
     "./schema/carriers": "./src/schema/carriers.ts",
     "./schema/quotes": "./src/schema/quotes.ts",
     "./schema/email-sync": "./src/schema/email-sync.ts",
+    "./schema/geodata": "./src/schema/geodata.ts",
     "./auth-schema": "./src/auth-schema.ts"
   },
   "scripts": {

@@ -1,0 +1,19 @@
+{
+  "name": "@workspace/geodata",
+  "version": "0.0.0",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "node -e \"process.exit(0)\"",
+    "lint": "vp lint .",
+    "format": "vp fmt .",
+    "typecheck": "tsc --noEmit",
+    "test": "vp test"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.2"
+  }
+}

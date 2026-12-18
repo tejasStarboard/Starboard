@@ -150,6 +150,12 @@ export class ProxyController {
       process.env.EMAIL_SYNC_SVC_SERVICE_URL ?? "http://localhost:5310"
     )
 
+    this.mountAuthedService(
+      app,
+      "/api/v1/geodata",
+      process.env.GEODATA_SVC_SERVICE_URL ?? "http://localhost:5311"
+    )
+
     // <turbo-gen:service-proxies>
 
     return app

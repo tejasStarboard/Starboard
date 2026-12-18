@@ -11,6 +11,7 @@ Drizzle schemas and migrations. **One PostgreSQL schema per domain** — do not 
 | `admin`                                            | [`src/schema/admin.ts`](src/schema/admin.ts)                 | Console banners / announcements                            |
 | `quotes`                                           | [`src/schema/quotes.ts`](src/schema/quotes.ts)               | RFQs, quotes, lanes/legs, charge lines, pricing, lifecycle |
 | `email_sync`                                       | [`src/schema/email-sync.ts`](src/schema/email-sync.ts)       | Mailboxes + Graph inbound notifications                    |
+| `geodata`                                          | [`src/schema/geodata.ts`](src/schema/geodata.ts)             | Locations, places, aliases, registry snapshot, trucking areas |
 
 Cross-schema FKs are fine (e.g. `carriers.organization_carrier_credentials.organization_id` → `auth.organizations`).
 
@@ -39,6 +40,7 @@ Current greenfield phases:
 | `0005_admin.sql`            | admin messaging                      |
 | `0006_quotes.sql`           | quotes domain (incl. short_id, labels) |
 | `0007_email_sync.sql`       | email sync                           |
+| `0008_geodata.sql`          | geodata (locations registry)         |
 
 To **rebuild all phases from TypeScript schemas** (local greenfield only):
 

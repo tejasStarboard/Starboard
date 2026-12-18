@@ -1,0 +1,62 @@
+import {
+  resolveLocation,
+  scoreLocationHit,
+  type LocationHit,
+  type ResolveCandidate,
+} from "@workspace/geodata"
+
+import type { LocationDao } from "../dao/location.dao"
+
+export class LocationService {
+  constructor(private readonly dao: LocationDao) {}
+
+  async search(input: {
+    q: string
+    kinds?: string[]
+    countryCode?: string
+    limit?: number
+  }): Promise<LocationHit[]> {
+    const limit = Math.min(Math.max(input.limit ?? 20, 1), 50)
+    const hits = await this.dao.search({
+      q: input.q,
+      kinds: input.kinds,
+      countryCode: input.countryCode,
+      limit: limit * 2,
+    })
+
+    return hits
+      .map((hit) => ({
+        ...hit,
+        score: scoreLocationHit(hit, {
+          q: input.q,
+          preferKinds: input.kinds,
+        }),
+      }))
+      .sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
+      .slice(0, limit)
+  }
+
+  async getByCode(code: string): Promise<LocationHit | null> {
+    return this.dao.getByCode(code)
+  }
+
+  async resolve(input: {
+    text: string
+    countryHint?: string
+    preferKinds?: string[]
+    limit?: number
+  }): Promise<ResolveCandidate[]> {
+    const shortlist = await this.dao.search({
+      q: input.text,
+      kinds: input.preferKinds,
+      countryCode: input.countryHint,
+      limit: Math.min(Math.max(input.limit ?? 25, 1), 50),
+    })
+    return resolveLocation({
+      text: input.text,
+      countryHint: input.countryHint,
+      preferKinds: input.preferKinds,
+      candidates: shortlist,
+    }).slice(0, 10)
+  }
+}

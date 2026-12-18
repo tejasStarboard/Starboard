@@ -64,6 +64,7 @@ export default defineConfig({
     "admin",
     "quotes",
     "email_sync",
+    "geodata",
   ],
   breakpoints: true,
 })

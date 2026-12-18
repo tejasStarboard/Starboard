@@ -22,6 +22,8 @@
   "public-api-svc": 5308,
   "companion-svc": 5309,
   "email-sync-svc": 5310,
+  "geodata-svc": 5311,
+  "geodata": 5401,
   "network-mfe": 5101,
   "billing-mfe": 5102,
   "analytics-mfe": 5110,

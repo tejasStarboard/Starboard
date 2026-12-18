@@ -1,0 +1,27 @@
+{
+  "name": "@workspace/geodata-worker",
+  "version": "0.0.1",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "bun --env-file=../../.env --watch src/server.ts",
+    "start": "bun --env-file=../../.env src/server.ts",
+    "build": "bun build ./src/server.ts --outdir ./dist --target bun --packages=external",
+    "lint": "vp lint .",
+    "format": "vp fmt .",
+    "typecheck": "tsc --noEmit",
+    "job:load-registry": "bun --env-file=../../.env src/jobs/load-registry.ts"
+  },
+  "dependencies": {
+    "@workspace/db": "workspace:*",
+    "@workspace/geodata": "workspace:*",
+    "@workspace/jobs": "workspace:*",
+    "drizzle-orm": "^0.45.1",
+    "hono": "^4.11.1",
+    "postgres": "^3.4.8"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.3.5",
+    "typescript": "~6.0.2"
+  }
+}
