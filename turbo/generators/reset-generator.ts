@@ -15,7 +15,7 @@ export function registerResetGenerator(
         type: "input",
         name: "confirm",
         message:
-          "Type RESET to delete product remotes/services/workers and keep the template",
+          "Type RESET to delete project remotes/services/workers and keep the template",
         validate(value: string) {
           return value === "RESET" ? true : "Type RESET exactly to continue"
         },

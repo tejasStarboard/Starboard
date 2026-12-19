@@ -69,7 +69,7 @@ const EXPECTED: Record<
     pending: true,
     final: false,
     canSetOutcome: true,
-    canCreateBooking: true,
+    canCreateBooking: false,
   },
   won: {
     editable: false,

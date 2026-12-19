@@ -6,37 +6,43 @@ import {
 import { join } from "node:path"
 
 import { listChildDirs, rmDirIfExists } from "./lib/fs"
-import { PRODUCT_HOST, WORKER_ROOT } from "./lib/names"
 import { TEMPLATE_PORTS, writePorts } from "./lib/ports"
+import {
+  domainRoot,
+  listProjects,
+  productHost,
+  productRoot,
+  serviceRoot,
+  workerRoot,
+} from "./lib/projects"
 
-export function resetProductSkeleton(root: string): string {
-  // --- delete product packages (keep shell) ---
-  for (const name of listChildDirs(join(root, "product"))) {
+function resetProjectPackages(root: string, project: string) {
+  for (const name of listChildDirs(join(root, productRoot(project)))) {
     if (name === "shell") continue
-    rmDirIfExists(join(root, "product", name))
+    rmDirIfExists(join(root, productRoot(project), name))
   }
 
-  // --- delete services (keep README) ---
-  for (const name of listChildDirs(join(root, "services"))) {
-    rmDirIfExists(join(root, "services", name))
+  for (const name of listChildDirs(join(root, serviceRoot(project)))) {
+    rmDirIfExists(join(root, serviceRoot(project), name))
   }
 
-  // --- delete worker packages; restore .gitkeep ---
-  for (const name of listChildDirs(join(root, WORKER_ROOT))) {
-    rmDirIfExists(join(root, WORKER_ROOT, name))
+  for (const name of listChildDirs(join(root, workerRoot(project)))) {
+    rmDirIfExists(join(root, workerRoot(project), name))
   }
-  mkdirSync(join(root, WORKER_ROOT), { recursive: true })
-  writeFileSync(join(root, WORKER_ROOT, ".gitkeep"), "")
+  mkdirSync(join(root, workerRoot(project)), { recursive: true })
+  writeFileSync(join(root, workerRoot(project), ".gitkeep"), "")
 
-  // --- delete console remotes (keep control-panel + feature-flags-mfe) ---
-  for (const name of listChildDirs(join(root, "console"))) {
-    if (name === "control-panel" || name === "feature-flags-mfe") continue
-    rmDirIfExists(join(root, "console", name))
+  for (const name of listChildDirs(join(root, domainRoot(project)))) {
+    rmDirIfExists(join(root, domainRoot(project), name))
   }
+}
 
-  // --- shell remotes.manifest ---
+function resetProjectShell(root: string, project: string) {
+  const host = productHost(project)
+  if (!listChildDirs(join(root, host)).length) return
+
   writeFileSync(
-    join(root, `${PRODUCT_HOST}/src/remotes.manifest.ts`),
+    join(root, `${host}/src/remotes.manifest.ts`),
     `export type RemoteManifestEntry = {
   name: string
   basepath: string
@@ -49,7 +55,7 @@ export function resetProductSkeleton(root: string): string {
 }
 
 /**
- * Source of truth for federated remotes under product/ (siblings of shell/).
+ * Source of truth for federated remotes under this project's product/ (siblings of shell/).
  * \`pnpm gen:remote\` (turbo gen remote) appends entries here.
  */
 export const remotes = [
@@ -78,7 +84,7 @@ export function getDefaultEntryRemote(): (typeof remotes)[number] | null {
 
   // --- shell load-remote ---
   writeFileSync(
-    join(root, `${PRODUCT_HOST}/src/lib/load-remote.ts`),
+    join(root, `${host}/src/lib/load-remote.ts`),
     `import type { AnyRoute } from "@tanstack/react-router"
 
 import type { RemoteName } from "../remotes.manifest"
@@ -115,14 +121,14 @@ export function loadRemoteRouteTree(name: RemoteName) {
 
   // --- shell remotes.d.ts ---
   writeFileSync(
-    join(root, `${PRODUCT_HOST}/src/remotes.d.ts`),
+    join(root, `${host}/src/remotes.d.ts`),
     `// Remote module declarations appended by pnpm gen:remote
 `
   )
 
   // --- shell .env.example ---
   writeFileSync(
-    join(root, `${PRODUCT_HOST}/.env.example`),
+    join(root, `${host}/.env.example`),
     `VITE_GATEWAY_URL=http://localhost:5200
 # Same-origin via Vite proxy (preferred for cookies)
 VITE_AUTH_URL=/auth
@@ -131,7 +137,7 @@ VITE_AUTH_URL=/auth
 
   // --- shell vite remotes block ---
   {
-    const vitePath = join(root, `${PRODUCT_HOST}/vite.config.ts`)
+    const vitePath = join(root, `${host}/vite.config.ts`)
     let vite = readFileSync(vitePath, "utf8")
     vite = vite.replace(
       /const env = loadEnv\([\s\S]*?\/\/ <turbo-gen:remote-entries>/,
@@ -149,10 +155,24 @@ VITE_AUTH_URL=/auth
 
   // --- remove shell remote route folders (keep route.tsx + index.tsx) ---
   {
-    const appRoutes = join(root, `${PRODUCT_HOST}/src/routes/_app`)
+    const appRoutes = join(root, `${host}/src/routes/_app`)
     for (const name of listChildDirs(appRoutes)) {
       rmDirIfExists(join(appRoutes, name))
     }
+  }
+
+}
+
+export function resetProductSkeleton(root: string): string {
+  for (const project of listProjects(root)) {
+    resetProjectPackages(root, project)
+    resetProjectShell(root, project)
+  }
+
+  // --- delete console remotes (keep control-panel + feature-flags-mfe) ---
+  for (const name of listChildDirs(join(root, "console"))) {
+    if (name === "control-panel" || name === "feature-flags-mfe") continue
+    rmDirIfExists(join(root, "console", name))
   }
 
   // --- gateway service proxies ---
@@ -315,11 +335,11 @@ VITE_REMOTE_FEATURE_FLAGS_MFE_URL=http://localhost:5109/remoteEntry.js
 
   writePorts(root, { ...TEMPLATE_PORTS })
 
-  return "Removed product packages; restored template skeleton (shell, console hosts, empty workers/)"
+  return "Removed project packages; restored template skeleton (project shells, console hosts, empty workers/)"
 }
 
-export function clearOtherDefaultEntries(root: string) {
-  const path = join(root, `${PRODUCT_HOST}/src/remotes.manifest.ts`)
+export function clearOtherDefaultEntries(root: string, project: string) {
+  const path = join(root, `${productHost(project)}/src/remotes.manifest.ts`)
   const source = readFileSync(path, "utf8")
   const next = source.replace(/\n\s*defaultEntry:\s*true,?/g, "")
   if (next !== source) {

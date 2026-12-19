@@ -105,6 +105,7 @@ Starboard is an operator desk. The product shell keeps a 48px icon rail, a main 
 Confirmed color language uses Background, Foreground, Destructive, and Sidebar Primary. The palette is near-neutral. Destructive is the only strong chroma in light mode. Dark Sidebar Primary is the blue console accent. Confirmed elevation language is lifted overlays. Cards and dialogs currently separate with a hairline ring at 10% of Foreground, while menus, sheets, and toasts use compact shadows.
 
 **Key Characteristics:**
+
 - Square controls, even though the radius token remains 0.625rem
 - Compact 32px default buttons and inputs, with 12px control type
 - Neutral surfaces, with dark mode as a first-class theme
@@ -116,16 +117,20 @@ Confirmed color language uses Background, Foreground, Destructive, and Sidebar P
 Near-neutral operator palette. Light mode is paper-white surfaces with near-black type. Dark mode inverts those roles and keeps Destructive readable.
 
 ### Primary
+
 - **Foreground** (oklch(0.145 0 0) light / oklch(0.985 0 0) dark): body text and icons.
 - **Primary** (oklch(0.205 0 0) light / oklch(0.922 0 0) dark): filled buttons and default badges.
 
 ### Secondary
+
 - **Sidebar Primary** (oklch(0.205 0 0) light / oklch(0.488 0.243 264.376) dark): console sidebar primary. The blue value appears in the dark theme.
 
 ### Tertiary
+
 - **Destructive** (oklch(0.577 0.245 27.325) light / oklch(0.704 0.191 22.216) dark): irreversible or failed actions.
 
 ### Neutral
+
 - **Background** (oklch(1 0 0) light / oklch(0.145 0 0) dark): app canvas, cards, popovers.
 - **Muted** (oklch(0.97 0 0) light / oklch(0.269 0 0) dark): secondary fills, empty icon wells, table headers.
 - **Muted Foreground** (oklch(0.556 0 0)): supporting copy.
@@ -133,6 +138,7 @@ Near-neutral operator palette. Light mode is paper-white surfaces with near-blac
 - **Ring** (oklch(0.52 0 0) light / oklch(0.62 0 0) dark): focus-visible rings. Computed contrast against Background is 5.51:1 light and 5.44:1 dark.
 
 ### Named Rules
+
 **The Token Name Rule.** Use Background, Foreground, Destructive, and Sidebar Primary as the confirmed color names. Ordinary chrome stays neutral.
 
 **The Ring Contrast Rule.** Keep Ring at or above 3:1 against Background in both themes.
@@ -146,6 +152,7 @@ Near-neutral operator palette. Light mode is paper-white surfaces with near-blac
 Body copy is 16px system sans. Settings page titles and the Quotes list crumb are 18px medium sans. Overlay titles, card titles, and empty titles are 14px medium mono. Buttons, inputs, badges, and compact metadata use 12px. The 24px status bar uses 10px mono.
 
 ### Hierarchy
+
 - **Title** (500, 18px, sans, line-height 1.3): settings, console, and Quotes browse headings.
 - **Heading** (500, 14px, JetBrains Mono, line-height 1.3): dialog, sheet, card, and empty titles.
 - **Body** (400, 16px, sans, line-height 1.5): default document text.
@@ -154,6 +161,7 @@ Body copy is 16px system sans. Settings page titles and the Quotes list crumb ar
 - **Caption** (400, 10px, JetBrains Mono, line-height 1.3): status bar and initials that must fit a 20px avatar.
 
 ### Named Rules
+
 **The Mono Label Rule.** Use JetBrains Mono for identifiers and overlay titles. Typeset confirmed JetBrains Mono as the heading face.
 
 ## Layout
@@ -167,11 +175,13 @@ Spacing rhythm is 4 / 8 / 16 / 24. Default control height is 32px; small buttons
 Confirmed language: lifted overlays. Observed system: cards and dialogs use a hairline ring at 10% of Foreground more than drop shadow. Menus, selects, and comboboxes use a medium shadow. Sheets and toasts use a large shadow. Hover on carrier and quote cards is a tonal Background change.
 
 **Shadow Vocabulary**
+
 - **Menu** (`0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)`): dropdown, select, combobox, context menu.
 - **Sheet / toast** (`0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)`): side sheets and toast stack.
 - **Card / dialog ring** (`0 0 0 1px` Foreground at 10%): default card and dialog edge.
 
 ### Named Rules
+
 **The Overlay Lift Rule.** Separate menus, sheets, and toasts from the desk with compact shadows. Keep cards and confirm dialogs on hairline rings.
 
 ## Shapes
@@ -183,6 +193,7 @@ Controls, cards, badges, dialogs, and empty icon wells are square (0px radius). 
 Compact square primitives from the shared UI library.
 
 ### Buttons
+
 - **Character:** dense desk controls, 32px default height, 12px medium label, 10px horizontal padding.
 - **Primary:** Primary fill, Primary Foreground text, hover at 80% fill.
 - **Outline:** Background fill, Border stroke, Muted hover.
@@ -192,22 +203,26 @@ Compact square primitives from the shared UI library.
 - **Invalid:** Destructive border and ring.
 
 ### Chips
+
 - **Character:** 20px square badges, 12px medium, 8px horizontal padding.
 - **Variants:** default Primary fill, secondary Muted fill, outline Border, Destructive wash.
 
 ### Cards / Containers
+
 - **Character:** square panels with a 1px Foreground/10 ring and 16px internal spacing (12px at the small size).
 - **Titles:** 14px medium JetBrains Mono.
 - **Quote board cards:** status and owner controls sit above a title link.
 - **Carrier cards:** type badge, color swatch from `--carrier-*` tokens, name, connection status.
 
 ### Inputs / Fields
+
 - **Character:** square, 32px height, 1px Border, transparent fill (30% input fill in dark).
 - **Focus:** Border and 50% Ring.
 - **Invalid:** Destructive border and ring.
 - **Disabled:** muted fill, 50% opacity.
 
 ### Navigation
+
 - **Activity rail:** 48px, icon-only 36px buttons, tooltips for names.
 - **Skip link:** visually hidden until focus, then jumps to the main landmark.
 - **Status bar:** 24px, 10px mono, Muted fill.
@@ -215,6 +230,7 @@ Compact square primitives from the shared UI library.
 ## Do's and Don'ts
 
 ### Do:
+
 - **Do** keep controls, cards, badges, and dialogs square (0px radius).
 - **Do** keep JetBrains Mono on overlay titles, card titles, quote IDs, and the status bar.
 - **Do** keep Ring at or above 3:1 against Background in light and dark themes.
@@ -222,6 +238,7 @@ Compact square primitives from the shared UI library.
 - **Do** show carrier identity with `--carrier-*` tokens and a color swatch.
 
 ### Don't:
+
 - **Don't** invent a second accent for ordinary chrome; stay on Background, Foreground, Destructive, and Sidebar Primary.
 - **Don't** swap heading type away from JetBrains Mono.
 - **Don't** restore hex accent bars on carrier cards.

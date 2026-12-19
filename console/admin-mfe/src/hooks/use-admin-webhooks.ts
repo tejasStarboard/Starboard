@@ -39,11 +39,7 @@ export function useCreateWebhookEndpoint(orgId: string | null) {
 
 export function useDeliverWebhook() {
   return useMutation({
-    mutationFn: (input: {
-      url: string
-      secret: string
-      endpointId?: string
-    }) =>
+    mutationFn: (input: { url: string; secret: string; endpointId?: string }) =>
       adminFetch<{ id: string; status: string }>("/admin/webhooks/deliver", {
         method: "POST",
         body: JSON.stringify({

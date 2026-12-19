@@ -1,0 +1,31 @@
+---
+description: Start only the targeted remote stack; avoid full pnpm/bun dev unless required
+alwaysApply: true
+---
+
+# Targeted local dev
+
+Full `pnpm dev`, `bun run dev`, and `pnpm dev:pathology` start every remote, service, and worker and use a lot of RAM. Start only the stack the current task needs.
+
+## Required
+
+- Before starting anything, check existing terminals. Reuse a stack that already covers the target. Do not start a second copy of the same remote, service, or gateway.
+- For UI or API work on one remote, run `pnpm dev:remote <remote>` (examples: `quotes-mfe`, `templates-mfe`, `bookings-mfe`, `pathology-lab/quotes-mfe`, `admin-mfe`). That starts the remote, its host shell, gateway/auth/flags, and the services that remote calls.
+- Preview the filter set with `pnpm dev:remote <remote> --dry-run` when the needed packages are unclear.
+- Add a missing dependency with `--extra`, for example `pnpm dev:remote quotes-mfe --extra @workspace/geodata-svc`.
+- If the task spans a few remotes, start those remotes (or one remote plus `--extra` for the others). Do not escalate to the full product stack for that.
+- For backend-only work, start the named service (and gateway/auth if the call goes through `/api/v1`). Do not boot product remotes.
+
+## Full stack only when required
+
+Run `pnpm dev` or `pnpm dev:pathology` only when:
+
+- the user explicitly asks to start everything, or
+- the work needs most remotes, services, and workers together (cross-product smoke, full desk bring-up).
+
+Do not run Starboard and pathology on gateway `:5200` at the same time.
+
+## Do not
+
+- Default to `pnpm dev`, `bun run dev`, `pnpm dev:web`, or `pnpm dev:pathology` for a single-remote change, bugfix, or browser check.
+- Leave unused remotes, services, or workers running after the task no longer needs them.

@@ -112,10 +112,22 @@
     },
     "typographyMeta": {
       "body": { "displayName": "Body", "purpose": "Default document text." },
-      "title": { "displayName": "Title", "purpose": "Settings and console page headings." },
-      "heading": { "displayName": "Heading", "purpose": "Dialog, card, sheet, and empty titles." },
-      "label": { "displayName": "Label", "purpose": "Buttons, inputs, badges, and table cells." },
-      "mono": { "displayName": "Mono", "purpose": "Quote IDs, vault paths, and the status bar." }
+      "title": {
+        "displayName": "Title",
+        "purpose": "Settings and console page headings."
+      },
+      "heading": {
+        "displayName": "Heading",
+        "purpose": "Dialog, card, sheet, and empty titles."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons, inputs, badges, and table cells."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Quote IDs, vault paths, and the status bar."
+      }
     },
     "shadows": [
       {

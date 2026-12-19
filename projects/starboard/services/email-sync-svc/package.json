@@ -1,0 +1,27 @@
+{
+  "name": "@workspace/email-sync-svc",
+  "version": "0.0.1",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "bun --env-file=../../../../.env --watch src/server.ts",
+    "start": "bun --env-file=../../../../.env dist/server.js",
+    "build": "bun build ./src/server.ts --outdir ./dist --target bun --packages=external",
+    "lint": "vp lint .",
+    "format": "vp fmt .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@workspace/db": "workspace:*",
+    "@workspace/jobs": "workspace:*",
+    "@workspace/module-kit": "workspace:*",
+    "drizzle-orm": "^0.45.1",
+    "hono": "^4.11.1",
+    "postgres": "^3.4.8",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.3.5",
+    "typescript": "~6.0.2"
+  }
+}

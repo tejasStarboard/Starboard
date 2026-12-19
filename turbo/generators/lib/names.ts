@@ -1,6 +1,12 @@
 import { existsSync } from "node:fs"
 import { join } from "node:path"
 
+import {
+  productRoot,
+  serviceRoot,
+  workerRoot,
+} from "./projects"
+
 export const RESERVED = new Set([
   "shell",
   "web",
@@ -18,11 +24,9 @@ export const RESERVED = new Set([
   "services",
   "workers",
   "worker",
+  "projects",
+  "domains",
 ])
-
-export const PRODUCT_HOST = "product/shell"
-export const PRODUCT_REMOTE_ROOT = "product"
-export const WORKER_ROOT = "workers"
 
 export const REMOTE_SUFFIX = "-mfe"
 export const SERVICE_SUFFIX = "-svc"
@@ -55,7 +59,8 @@ export function stripSuffix(name: string, suffix: string) {
 export function validateKebabName(
   value: string,
   root: string,
-  kind: "remote" | "service" | "worker"
+  kind: "remote" | "service" | "worker",
+  project: string
 ) {
   if (!/^[a-z][a-z0-9-]*$/.test(value)) {
     return "Use kebab-case starting with a letter"
@@ -64,8 +69,8 @@ export function validateKebabName(
     if (RESERVED.has(value)) {
       return "Reserved name"
     }
-    if (existsSync(join(root, WORKER_ROOT, value))) {
-      return `${WORKER_ROOT}/${value} already exists`
+    if (existsSync(join(root, workerRoot(project), value))) {
+      return `${workerRoot(project)}/${value} already exists`
     }
     return true
   }
@@ -81,7 +86,7 @@ export function validateKebabName(
   if (RESERVED.has(value) || RESERVED.has(stripSuffix(value, suffix))) {
     return "Reserved name"
   }
-  const folder = kind === "remote" ? PRODUCT_REMOTE_ROOT : "services"
+  const folder = kind === "remote" ? productRoot(project) : serviceRoot(project)
   if (existsSync(join(root, folder, value))) {
     return `${folder}/${value} already exists`
   }

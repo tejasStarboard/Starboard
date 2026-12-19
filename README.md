@@ -31,9 +31,9 @@ Engineer monorepo template: **Vite Module Federation** microfrontends + **Bun/Ho
 ```bash
 pnpm install
 cp .env.example .env
-cp product/shell/.env.example product/shell/.env
+cp projects/starboard/product/shell/.env.example projects/starboard/product/shell/.env
 pnpm infra:up          # optional: Postgres + RustFS (S3)
-pnpm db:migrate        # Drizzle phases: auth → carriers → … (see modules/db/README.md)
+pnpm db:migrate        # Drizzle phases: auth → … → quotes (see modules/db/README.md)
 pnpm dev               # product :5100, console :5108, remotes, gateway, auth
 ```
 
@@ -56,17 +56,18 @@ Pins live in [`tooling/runtime-versions.json`](tooling/runtime-versions.json). K
 
 ## Boundaries
 
-| Folder       | Meaning                                               | Runs?       | Who edits |
-| ------------ | ----------------------------------------------------- | ----------- | --------- |
-| `product/`   | Customer host (`shell`) + MF remotes as siblings      | Dev servers | Engineer  |
-| `console/`   | Admin host (`control-panel`) + MF remotes as siblings | Dev servers | Engineer  |
-| `services/`  | Client domain APIs (frontend-facing via gateway)      | Yes         | Engineer  |
-| `workers/`   | Background job hosts (DBOS launch; no gateway)        | Yes         | Engineer  |
-| `modules/`   | Platform libraries (AuthPort, JobsPort, …)            | No          | Template  |
-| `platform/`  | Platform processes (gateway, auth)                    | Yes         | Template  |
-| `internals/` | Template kits (ui, shell-kit, mf, api-client, …)      | No          | Template  |
+| Folder                      | Meaning                                               | Runs?       | Who edits |
+| --------------------------- | ----------------------------------------------------- | ----------- | --------- |
+| `projects/<name>/product/`  | Customer host (`shell`) + MF remotes as siblings      | Dev servers | Engineer  |
+| `console/`                  | Admin host (`control-panel`) + MF remotes as siblings | Dev servers | Engineer  |
+| `projects/<name>/services/` | Client domain APIs (frontend-facing via gateway)      | Yes         | Engineer  |
+| `projects/<name>/workers/`  | Background job hosts (DBOS launch; no gateway)        | Yes         | Engineer  |
+| `modules/`                  | Platform libraries (AuthPort, JobsPort, …)            | No          | Template  |
+| `platform/`                 | Platform processes (gateway, auth)                    | Yes         | Template  |
+| `internals/`                | Template kits (ui, shell-kit, mf, api-client, …)      | No          | Template  |
 
-- **UI is fixed:** `product/*` and `console/*` stay Vite + Module Federation + React.
+- **UI is fixed:** `projects/*/product/*` and `console/*` stay Vite + Module Federation + React.
+- Default `pnpm dev` runs Starboard (`projects/starboard`). Pathology uses `pnpm dev:pathology` (shell `:5120`, quotes-svc `:5320`). Stop one product before starting the other; both share gateway `:5200`.
 - **Services/workers are polyglot:** `pnpm gen:service` / `gen:worker` ask for **Bun** (Hono) or **Python** (FastAPI). Shared contract: `PORT`, `GET /health`, Dockerfile; gateway proxies by URL regardless of language.
 - Python scaffolds need **[uv](https://docs.astral.sh/uv/)** on `PATH` for `pnpm --filter … dev`.
 - Not every remote needs a service.
@@ -77,10 +78,11 @@ Pins live in [`tooling/runtime-versions.json`](tooling/runtime-versions.json). K
 ## Scaffold
 
 ```bash
-pnpm gen:remote    # product/<name>-mfe + product/shell MF wiring
-pnpm gen:service   # services/<name>-svc (bun|python) (+ optional gateway proxy)
-pnpm gen:worker    # workers/<name> health host (bun|python; no gateway proxy)
-pnpm gen:reset     # remove product code; keep template skeleton (type RESET)
+pnpm gen:project   # projects/<name>/{product,services,workers,domains}
+pnpm gen:remote    # projects/<project>/product/<name>-mfe + that project's shell MF wiring
+pnpm gen:service   # projects/<project>/services/<name>-svc (bun|python) (+ optional gateway proxy)
+pnpm gen:worker    # projects/<project>/workers/<name> health host (bun|python; no gateway proxy)
+pnpm gen:reset     # remove project code; keep template skeleton (type RESET)
 ```
 
 Remotes and services are independent — add a service only when the domain needs its own API. Workers are independent fleets; start with one and add another only for isolation (e.g. browser vs light jobs).
@@ -88,8 +90,8 @@ Remotes and services are independent — add a service only when the domain need
 ## Fork to a new product
 
 1. Copy this repo.
-2. Run `pnpm gen:reset` and type `RESET` — deletes product remotes, services, worker packages, and product-only console remotes; keeps `modules/`, `platform/`, `internals/`, hosts (`product/shell`, `console/control-panel`, `feature-flags-mfe`), and empty `workers/`.
-3. Scaffold the new product: `pnpm gen:remote`, `pnpm gen:service`, `pnpm gen:worker` as needed.
+2. Run `pnpm gen:reset` and type `RESET` — deletes project remotes, services, worker packages, project domains, and product-only console remotes; keeps `modules/`, `platform/`, `internals/`, hosts (`projects/*/product/shell`, `console/control-panel`, `feature-flags-mfe`), and empty project `workers/`.
+3. Scaffold the new product: `pnpm gen:project` if needed, then `pnpm gen:remote`, `pnpm gen:service`, `pnpm gen:worker` as needed.
 
 ## Provider swap
 
@@ -109,12 +111,15 @@ Platform/service HTTP processes use **Controller → Manager → Service (→ DA
 ## Layout
 
 ```text
-product/
-  shell/                  # customer MF host
-  *-mfe/ …                # customer remotes (siblings of shell)
+projects/starboard/
+  product/shell + *-mfe   # Starboard customer host and remotes
+  services/               # Starboard domain APIs
+  workers/                # Starboard job hosts
+  domains/quotes          # Starboard freight quote pack
+  domains/geodata         # Starboard UN/LOCODE catalog
+projects/pathology-lab/   # second product (packages land in later phases)
 console/                  # admin MF host + remotes (siblings)
-services/                 # Engineer domain APIs
-workers/                  # background job hosts (gen:worker)
+domains/quotes            # quoting kernel
 modules/                  # platform libraries
 platform/gateway|auth|feature-flags  # platform processes
 internals/ui|shell-kit|mf|api-client|deploy-kit
@@ -126,14 +131,16 @@ turbo/generators
 ## Scripts
 
 - `pnpm build` — product, modules, internals, platform
-- `pnpm dev` — product + console + platform + services + workers
-- `pnpm dev:web` — product shell + remotes only
+- `pnpm dev` — Starboard product + console + platform + services + workers
+- `pnpm dev:web` — Starboard product shell + remotes only
 - `pnpm dev:console` — console host + remotes
 - `pnpm dev:platform` — gateway + auth only
-- `pnpm gen:remote` — scaffold `product/<name>-mfe` + wire product shell
-- `pnpm gen:service` — scaffold `services/<name>-svc` (Bun or Python; optional gateway proxy)
-- `pnpm gen:worker` — scaffold `workers/<name>` (Bun or Python)
-- `pnpm gen:reset` — scrub product code back to the template
-- `pnpm dev:services` — run all domain services
-- `pnpm dev:workers` — run all workers
+- `pnpm dev:pathology` — pathology-lab packages once they exist
+- `pnpm gen:project` — scaffold `projects/<name>`
+- `pnpm gen:remote` — scaffold `projects/<project>/product/<name>-mfe` + wire that project's shell
+- `pnpm gen:service` — scaffold `projects/<project>/services/<name>-svc` (Bun or Python; optional gateway proxy)
+- `pnpm gen:worker` — scaffold `projects/<project>/workers/<name>` (Bun or Python)
+- `pnpm gen:reset` — scrub project code back to the template
+- `pnpm dev:services` — run Starboard domain services
+- `pnpm dev:workers` — run Starboard workers
 - `pnpm deploy:plan cloudflare` — print deploy plan

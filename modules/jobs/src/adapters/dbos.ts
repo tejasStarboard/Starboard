@@ -12,7 +12,7 @@ export type DbOsJobsOptions = {
   queueName?: string
   /**
    * Workflow method name registered on the worker.
-   * Default: `template.job` (see workers/browser).
+   * Default: `template.job` (see projects/starboard/workers/browser).
    */
   workflowName?: string
 }

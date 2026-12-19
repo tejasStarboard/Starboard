@@ -5,92 +5,106 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1797504236973,
+      "when": 1797696866732,
       "tag": "0000_auth",
       "breakpoints": true
     },
     {
       "idx": 1,
       "version": "7",
-      "when": 1797504237956,
-      "tag": "0001_carriers",
+      "when": 1797696867731,
+      "tag": "0001_audit",
       "breakpoints": true
     },
     {
       "idx": 2,
       "version": "7",
-      "when": 1797504238916,
-      "tag": "0002_carriers_seed",
+      "when": 1797696868772,
+      "tag": "0002_api",
       "breakpoints": true
     },
     {
       "idx": 3,
       "version": "7",
-      "when": 1797504239907,
-      "tag": "0003_platform_domains",
+      "when": 1797696870121,
+      "tag": "0003_usage",
       "breakpoints": true
     },
     {
       "idx": 4,
       "version": "7",
-      "when": 1797504240916,
-      "tag": "0004_notifications",
+      "when": 1797696871307,
+      "tag": "0004_billing",
       "breakpoints": true
     },
     {
       "idx": 5,
       "version": "7",
-      "when": 1797504241916,
-      "tag": "0005_admin",
+      "when": 1797696872335,
+      "tag": "0005_webhooks",
       "breakpoints": true
     },
     {
       "idx": 6,
       "version": "7",
-      "when": 1797504243026,
-      "tag": "0006_quotes",
+      "when": 1797696873699,
+      "tag": "0006_flags",
       "breakpoints": true
     },
     {
       "idx": 7,
       "version": "7",
-      "when": 1797504244062,
-      "tag": "0007_email_sync",
+      "when": 1797696874770,
+      "tag": "0007_notifications",
       "breakpoints": true
     },
     {
       "idx": 8,
       "version": "7",
-      "when": 1797590074920,
-      "tag": "0008_geodata",
+      "when": 1797696875801,
+      "tag": "0008_admin",
       "breakpoints": true
     },
     {
       "idx": 9,
       "version": "7",
-      "when": 1797670363956,
-      "tag": "0009_quote_history",
+      "when": 1797696877278,
+      "tag": "0009_email_sync",
       "breakpoints": true
     },
     {
       "idx": 10,
       "version": "7",
-      "when": 1797670766960,
-      "tag": "0010_quote_history_diff",
+      "when": 1797696878347,
+      "tag": "0010_credentials",
       "breakpoints": true
     },
     {
       "idx": 11,
       "version": "7",
-      "when": 1797671065886,
-      "tag": "0011_entity_history",
+      "when": 1797696879495,
+      "tag": "0011_quotes",
       "breakpoints": true
     },
     {
       "idx": 12,
       "version": "7",
-      "when": 1797675645322,
-      "tag": "0012_quote_rate_alternatives",
+      "when": 1797696880780,
+      "tag": "0012_geodata",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797701636581,
+      "tag": "0013_documents",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797702000000,
+      "tag": "0014_bookings",
       "breakpoints": true
     }
   ]

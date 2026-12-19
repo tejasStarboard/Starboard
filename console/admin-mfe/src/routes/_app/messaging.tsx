@@ -90,10 +90,7 @@ function MessagingPage() {
   useQueryErrorToast(bannerQuery.error)
   useQueryErrorToast(announcementsQuery.error)
 
-  const columns = useMemo(
-    () => createAnnouncementColumns(setDeleteId),
-    []
-  )
+  const columns = useMemo(() => createAnnouncementColumns(setDeleteId), [])
 
   const confirmDelete = () => {
     if (!deleteId) return

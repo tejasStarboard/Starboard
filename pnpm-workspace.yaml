@@ -1,12 +1,13 @@
 packages:
-  - "product/*"
+  - "projects/*/product/*"
+  - "projects/*/services/*"
+  - "projects/*/workers/*"
+  - "projects/*/domains/*"
   - "console/*"
   - "internals/*"
   - "modules/*"
   - "domains/*"
   - "platform/*"
-  - "services/*"
-  - "workers/*"
 
 allowBuilds:
   esbuild: true

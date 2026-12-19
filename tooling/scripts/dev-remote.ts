@@ -5,6 +5,7 @@
  *
  * Usage:
  *   pnpm dev:remote quotes-mfe
+ *   pnpm dev:remote starboard/quotes-mfe
  *   pnpm dev:remote quotes
  *   pnpm dev:remote quotes-mfe --dry-run
  *   pnpm dev:remote quotes-mfe --extra @workspace/email-sync-svc
@@ -16,6 +17,7 @@ import { spawn } from "node:child_process"
 import { fileURLToPath } from "node:url"
 
 const ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "../..")
+const DEFAULT_PROJECT = "starboard"
 
 const PLATFORM_FILTERS = [
   "@workspace/gateway",
@@ -23,7 +25,7 @@ const PLATFORM_FILTERS = [
   "@workspace/platform-feature-flags",
 ] as const
 
-/** Gateway `/api/v1/<segment>` → `services/<name>` when the names differ. */
+/** Gateway `/api/v1/<segment>` → service dir when the names differ. */
 const API_SEGMENT_TO_SERVICE: Record<string, string | null> = {
   admin: null, // handled by platform-auth
   emails: "email-sync-svc",
@@ -39,6 +41,7 @@ type ResolvedRemote = {
   packageName: string
   host: HostKind
   hostPackage: string
+  project: string | null
 }
 
 function usage(message?: string): never {
@@ -53,6 +56,7 @@ Starts the named remote plus:
 
 Examples:
   pnpm dev:remote quotes-mfe
+  pnpm dev:remote starboard/quotes-mfe
   pnpm dev:remote quotes
   pnpm dev:remote admin-mfe
   pnpm dev:remote quotes-mfe --dry-run
@@ -76,14 +80,27 @@ function listDirs(abs: string): string[] {
   })
 }
 
+function listProjects(): string[] {
+  return listDirs(join(ROOT, "projects")).sort()
+}
+
+function isProductRemote(name: string) {
+  return name.endsWith("-mfe") || name === "companion-ui"
+}
+
 function listRemoteNames(): string[] {
-  const product = listDirs(join(ROOT, "product")).filter(
-    (n) => n.endsWith("-mfe") || n === "companion-ui"
-  )
-  const consoleRemotes = listDirs(join(ROOT, "console")).filter((n) =>
-    n.endsWith("-mfe")
-  )
-  return [...product, ...consoleRemotes].sort()
+  const names: string[] = []
+  for (const project of listProjects()) {
+    for (const remote of listDirs(join(ROOT, "projects", project, "product"))) {
+      if (!isProductRemote(remote)) continue
+      names.push(`${project}/${remote}`)
+      if (project === DEFAULT_PROJECT) names.push(remote)
+    }
+  }
+  for (const remote of listDirs(join(ROOT, "console"))) {
+    if (remote.endsWith("-mfe")) names.push(remote)
+  }
+  return [...new Set(names)].sort()
 }
 
 function readPackageName(dir: string): string {
@@ -98,45 +115,86 @@ function readPackageName(dir: string): string {
   return pkg.name
 }
 
-function servicePackageName(serviceDirName: string): string {
-  const dir = join(ROOT, "services", serviceDirName)
+function servicePackageName(project: string, serviceDirName: string): string {
+  const dir = join(ROOT, "projects", project, "services", serviceDirName)
   if (!existsSync(join(dir, "package.json"))) {
-    return `@workspace/${serviceDirName}`
+    return project === DEFAULT_PROJECT
+      ? `@workspace/${serviceDirName}`
+      : `@${project}/${serviceDirName}`
   }
   return readPackageName(dir)
 }
 
-function listServiceDirNames(): Set<string> {
+function listServiceDirNames(project: string): Set<string> {
   return new Set(
-    listDirs(join(ROOT, "services")).filter((n) => n.endsWith("-svc"))
+    listDirs(join(ROOT, "projects", project, "services")).filter((n) =>
+      n.endsWith("-svc")
+    )
   )
 }
 
-function normalizeRemoteArg(raw: string): string {
+function parseRemoteArg(raw: string): { project: string | null; name: string } {
   const trimmed = raw.replace(/\/+$/, "")
-  const base = trimmed.includes("/")
-    ? trimmed.split("/").filter(Boolean).at(-1)!
-    : trimmed
+  const parts = trimmed.split("/").filter(Boolean)
+  if (parts.length === 2) {
+    return { project: parts[0]!, name: normalizeRemoteName(parts[1]!) }
+  }
+  const base = parts.at(-1) ?? trimmed
+  return { project: null, name: normalizeRemoteName(base) }
+}
+
+function normalizeRemoteName(base: string): string {
   if (base.endsWith("-mfe") || base === "companion-ui" || base === "shell") {
     return base
   }
   return `${base}-mfe`
 }
 
+function resolveProductRemote(
+  project: string,
+  name: string
+): ResolvedRemote | null {
+  const productDir = join(ROOT, "projects", project, "product", name)
+  if (!existsSync(join(productDir, "package.json"))) return null
+  const hostDir = join(ROOT, "projects", project, "product", "shell")
+  return {
+    name,
+    dir: productDir,
+    packageName: readPackageName(productDir),
+    host: "product",
+    hostPackage: existsSync(join(hostDir, "package.json"))
+      ? readPackageName(hostDir)
+      : "shell",
+    project,
+  }
+}
+
 function resolveRemote(raw: string): ResolvedRemote {
-  const name = normalizeRemoteArg(raw)
-  const productDir = join(ROOT, "product", name)
+  const { project, name } = parseRemoteArg(raw)
   const consoleDir = join(ROOT, "console", name)
 
-  if (existsSync(join(productDir, "package.json"))) {
-    return {
-      name,
-      dir: productDir,
-      packageName: readPackageName(productDir),
-      host: "product",
-      hostPackage: "shell",
-    }
+  if (project) {
+    const resolved = resolveProductRemote(project, name)
+    if (resolved) return resolved
+    usage(
+      `Unknown remote "${raw}". Expected projects/${project}/product/${name}.`
+    )
   }
+
+  const starboard = resolveProductRemote(DEFAULT_PROJECT, name)
+  if (starboard) return starboard
+
+  const matches = listProjects()
+    .filter((candidate) => candidate !== DEFAULT_PROJECT)
+    .map((candidate) => resolveProductRemote(candidate, name))
+    .filter((value): value is ResolvedRemote => value !== null)
+  if (matches.length === 1) return matches[0]!
+  if (matches.length > 1) {
+    usage(
+      `Remote "${name}" exists in multiple projects. Pass <project>/${name}.`
+    )
+  }
+
   if (existsSync(join(consoleDir, "package.json"))) {
     return {
       name,
@@ -144,11 +202,12 @@ function resolveRemote(raw: string): ResolvedRemote {
       packageName: readPackageName(consoleDir),
       host: "console",
       hostPackage: "control-panel",
+      project: null,
     }
   }
 
   usage(
-    `Unknown remote "${raw}". Expected a package under product/ or console/.`
+    `Unknown remote "${raw}". Expected a package under projects/<project>/product/ or console/.`
   )
 }
 
@@ -193,14 +252,20 @@ function serviceFromApiSegment(
 }
 
 /** Peer domain service: quotes-mfe → quotes-svc when that package exists. */
-function peerServiceName(remoteName: string, services: Set<string>): string | null {
+function peerServiceName(
+  remoteName: string,
+  services: Set<string>
+): string | null {
   if (!remoteName.endsWith("-mfe")) return null
   const peer = `${remoteName.slice(0, -"-mfe".length)}-svc`
   return services.has(peer) ? peer : null
 }
 
-function discoverConsumedServices(remoteDir: string): string[] {
-  const services = listServiceDirNames()
+function discoverConsumedServices(
+  project: string,
+  remoteDir: string
+): string[] {
+  const services = listServiceDirNames(project)
   const found = new Set<string>()
 
   const apiPathRe = /\/api\/v1\/([a-z][a-z0-9-]*)/g
@@ -247,28 +312,33 @@ function parseArgs(argv: string[]) {
   }
 
   if (positional.length !== 1) {
-    usage(positional.length === 0 ? "Missing remote name" : "Too many arguments")
+    usage(
+      positional.length === 0 ? "Missing remote name" : "Too many arguments"
+    )
   }
 
   return { remoteArg: positional[0]!, dryRun, extra }
 }
 
 function buildFilters(remote: ResolvedRemote, extra: string[]): string[] {
-  const services = listServiceDirNames()
+  const project = remote.project ?? DEFAULT_PROJECT
+  const services = listServiceDirNames(project)
   const serviceDirs = new Set<string>()
 
-  const peer = peerServiceName(remote.name, services)
-  if (peer) serviceDirs.add(peer)
+  if (remote.host === "product") {
+    const peer = peerServiceName(remote.name, services)
+    if (peer) serviceDirs.add(peer)
 
-  for (const dirName of discoverConsumedServices(remote.dir)) {
-    serviceDirs.add(dirName)
+    for (const dirName of discoverConsumedServices(project, remote.dir)) {
+      serviceDirs.add(dirName)
+    }
   }
 
   const filters = new Set<string>([
     remote.hostPackage,
     remote.packageName,
     ...PLATFORM_FILTERS,
-    ...[...serviceDirs].map(servicePackageName),
+    ...[...serviceDirs].map((dirName) => servicePackageName(project, dirName)),
     ...extra,
   ])
 
@@ -282,7 +352,10 @@ function main() {
 
   const turboArgs = ["dev", ...filters.map((f) => `--filter=${f}`)]
 
-  console.log(`[dev:remote] ${remote.packageName} (${remote.host} host)`)
+  const hostLabel = remote.project
+    ? `${remote.project} ${remote.host}`
+    : remote.host
+  console.log(`[dev:remote] ${remote.packageName} (${hostLabel} host)`)
   console.log(`[dev:remote] filters:`)
   for (const f of filters) console.log(`  • ${f}`)
 

@@ -12,9 +12,7 @@ import { adminFetch, type InviteRow, type MemberRow } from "@/lib/admin-api"
 import { useAdminOrg } from "@/lib/admin-org"
 
 const orgTabSchema = z.object({
-  tab: z
-    .enum(["members", "invites", "billing", "keys", "webhooks"])
-    .optional(),
+  tab: z.enum(["members", "invites", "billing", "keys", "webhooks"]).optional(),
 })
 
 export const Route = createFileRoute("/_app/orgs/$orgId")({

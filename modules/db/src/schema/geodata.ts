@@ -1,9 +1,12 @@
+import type { JsonObject } from "@workspace/module-kit"
 import { relations, sql } from "drizzle-orm"
 import {
   boolean,
+  check,
   doublePrecision,
   index,
   integer,
+  jsonb,
   numeric,
   pgSchema,
   text,
@@ -13,6 +16,13 @@ import {
 } from "drizzle-orm/pg-core"
 
 import { organizations } from "./auth"
+
+function detailsColumn() {
+  return jsonb("details")
+    .$type<JsonObject>()
+    .notNull()
+    .default(sql`'{}'::jsonb`)
+}
 
 /** Trade/transport locations, places, aliases, network, and trucking areas. */
 export const geodata = pgSchema("geodata")
@@ -85,19 +95,8 @@ export const locations = geodata.table(
     lat: doublePrecision("lat"),
     lng: doublePrecision("lng"),
     placeId: uuid("place_id"),
-    placeRole: text("place_role"),
-    teuMillions: numeric("teu_millions", { precision: 10, scale: 3 }),
-    cargoTonnesMillions: numeric("cargo_tonnes_millions", {
-      precision: 10,
-      scale: 3,
-    }),
-    airportClass: text("airport_class"),
-    scheduledService: boolean("scheduled_service"),
     isActive: boolean("is_active").notNull().default(true),
-    registrySource: text("registry_source").notNull(),
-    registryRelease: text("registry_release"),
-    registryStatus: text("registry_status"),
-    registryFunction: text("registry_function"),
+    details: detailsColumn(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -115,6 +114,14 @@ export const locations = geodata.table(
     index("geodata_locations_city_idx").on(table.city),
     index("geodata_locations_place_id_idx").on(table.placeId),
     index("geodata_locations_active_idx").on(table.isActive),
+    index("geodata_locations_details_gin_idx").using(
+      "gin",
+      sql`${table.details} jsonb_path_ops`
+    ),
+    check(
+      "geodata_locations_details_object_chk",
+      sql`jsonb_typeof(${table.details}) = 'object'`
+    ),
   ]
 )
 
@@ -132,8 +139,7 @@ export const places = geodata.table(
     mainLocationId: uuid("main_location_id")
       .notNull()
       .references(() => locations.id, { onDelete: "restrict" }),
-    kind: text("kind").notNull().default("port_city"),
-    teuMillions: numeric("teu_millions", { precision: 10, scale: 3 }),
+    details: detailsColumn(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -144,6 +150,14 @@ export const places = geodata.table(
   (table) => [
     uniqueIndex("geodata_places_main_location_uidx").on(table.mainLocationId),
     index("geodata_places_country_name_idx").on(table.countryCode, table.name),
+    index("geodata_places_details_gin_idx").using(
+      "gin",
+      sql`${table.details} jsonb_path_ops`
+    ),
+    check(
+      "geodata_places_details_object_chk",
+      sql`jsonb_typeof(${table.details}) = 'object'`
+    ),
   ]
 )
 

@@ -65,6 +65,8 @@ export class FeatureFlagsApplication {
           "http://localhost:5100",
           "http://localhost:5108",
           "http://localhost:5109",
+          "http://localhost:5120",
+          "http://localhost:5124",
           "http://localhost:5200",
         ],
         credentials: true,

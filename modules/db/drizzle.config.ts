@@ -38,16 +38,35 @@ const databaseUrl =
   "postgres://starboard:starboard@localhost:5432/starboard"
 
 /**
- * Domain schemas live under `src/schema/` (auth, carriers, …).
+ * Domain schemas live under `src/schema/` (auth, api, quotes, …).
  * Generate a named migration phase:
  *   pnpm --filter @workspace/db db:generate -- --name auth
- *   pnpm --filter @workspace/db db:generate -- --name carriers
+ *   pnpm --filter @workspace/db db:generate -- --name api
  * Custom SQL (seeds):
- *   pnpm --filter @workspace/db exec drizzle-kit generate --custom --name carriers_seed
+ *   pnpm --filter @workspace/db exec drizzle-kit generate --custom --name <seed>
  */
 export default defineConfig({
   dialect: "postgresql",
-  schema: "./src/schema/*.ts",
+  schema: [
+    "./src/schema/auth.ts",
+    "./src/schema/audit.ts",
+    "./src/schema/api.ts",
+    "./src/schema/usage.ts",
+    "./src/schema/billing.ts",
+    "./src/schema/webhooks.ts",
+    "./src/schema/flags.ts",
+    "./src/schema/notifications.ts",
+    "./src/schema/admin.ts",
+    "./src/schema/email-sync.ts",
+    "./src/schema/credentials.ts",
+    "./src/schema/quotes-schema.ts",
+    "./src/schema/quotes-details.ts",
+    "./src/schema/quotes.ts",
+    "./src/schema/quotes-packs.ts",
+    "./src/schema/geodata.ts",
+    "./src/schema/documents.ts",
+    "./src/schema/bookings.ts",
+  ],
   out: "./drizzle",
   dbCredentials: {
     url: databaseUrl,
@@ -55,7 +74,6 @@ export default defineConfig({
   schemaFilter: [
     "auth",
     "audit",
-    "carriers",
     "api",
     "usage",
     "billing",
@@ -63,9 +81,12 @@ export default defineConfig({
     "flags",
     "notifications",
     "admin",
-    "quotes",
     "email_sync",
+    "credentials",
+    "quotes",
     "geodata",
+    "documents",
+    "bookings",
   ],
   breakpoints: true,
 })

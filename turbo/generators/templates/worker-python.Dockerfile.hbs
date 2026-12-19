@@ -1,14 +1,14 @@
 FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim AS deps
-WORKDIR /app/workers/{{name}}
-COPY workers/{{name}}/pyproject.toml workers/{{name}}/README.md ./
-COPY workers/{{name}}/app ./app
+WORKDIR /app/projects/{{project}}/workers/{{name}}
+COPY projects/{{project}}/workers/{{name}}/pyproject.toml projects/{{project}}/workers/{{name}}/README.md ./
+COPY projects/{{project}}/workers/{{name}}/app ./app
 RUN uv sync --no-dev
 
 FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim AS runner
-WORKDIR /app/workers/{{name}}
-COPY --from=deps /app/workers/{{name}}/.venv ./.venv
-COPY workers/{{name}} ./
-ENV PATH="/app/workers/{{name}}/.venv/bin:$PATH"
+WORKDIR /app/projects/{{project}}/workers/{{name}}
+COPY --from=deps /app/projects/{{project}}/workers/{{name}}/.venv ./.venv
+COPY projects/{{project}}/workers/{{name}} ./
+ENV PATH="/app/projects/{{project}}/workers/{{name}}/.venv/bin:$PATH"
 ENV PORT={{port}}
 EXPOSE {{port}}
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "{{port}}"]

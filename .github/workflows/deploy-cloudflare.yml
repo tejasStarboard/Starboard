@@ -21,7 +21,7 @@ jobs:
       - run: pnpm install
       - run: pnpm exec tsx tooling/scripts/deploy-plan.ts cloudflare
       - name: Build frontends
-        run: pnpm --filter="./product/*" --filter="./console/*" build
+        run: pnpm --filter="./projects/starboard/product/*" --filter="./console/*" build
       - name: Apply Cloudflare Pages
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

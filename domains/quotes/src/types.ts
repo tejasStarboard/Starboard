@@ -128,59 +128,6 @@ export const OUTCOME_QUOTE_STATUSES: readonly QuoteStatus[] = [
   "expired",
 ]
 
-/** Stored on lanes/legs — aligned with Starboard qv2 service_type values. */
-export const SERVICE_TYPES = [
-  "fcl",
-  "lcl",
-  "air",
-  "ftl",
-  "ltl",
-  "origin_cartage",
-  "destination_cartage",
-  "origin_drayage",
-  "destination_drayage",
-  "cartage",
-  "rail",
-  "other",
-] as const
-
-export type ServiceType = (typeof SERVICE_TYPES)[number]
-
-/** Point-to-point trucking modes (door → door, no ports). */
-export const P2P_SERVICE_TYPES = ["ftl", "ltl"] as const
-
-export type P2pServiceType = (typeof P2P_SERVICE_TYPES)[number]
-
-export function isP2pServiceType(
-  value: string | null | undefined
-): value is P2pServiceType {
-  return value === "ftl" || value === "ltl"
-}
-
-/** Quotes list / filter dropdown — labels match product UI. */
-export const QUOTE_LIST_MODES = [
-  { value: "fcl", label: "FCL" },
-  { value: "lcl", label: "LCL" },
-  { value: "air", label: "Air" },
-  { value: "ltl", label: "LTL" },
-  { value: "ftl", label: "FTL" },
-  { value: "origin_cartage", label: "Cartage (Origin)" },
-  { value: "destination_cartage", label: "Cartage (Dest)" },
-  { value: "origin_drayage", label: "Drayage (Origin)" },
-  { value: "destination_drayage", label: "Drayage (Dest)" },
-] as const
-
-export type QuoteListMode = (typeof QUOTE_LIST_MODES)[number]["value"]
-
-/** Main freight modes shown on the lane mode selector (Starboard QGS). */
-export const LANE_MODE_OPTIONS = [
-  { value: "fcl", label: "FCL" },
-  { value: "lcl", label: "LCL" },
-  { value: "air", label: "Air" },
-  { value: "ltl", label: "LTL" },
-  { value: "ftl", label: "FTL" },
-] as const satisfies ReadonlyArray<{ value: QuoteListMode; label: string }>
-
 /** CRM company roles used on quote customer filters / snapshots. */
 export const COMPANY_TYPES = [
   { value: "customer", label: "Customer" },
@@ -201,33 +148,16 @@ export function optionValues<
   return [first.value, ...rest.map((item) => item.value)]
 }
 
-export const CHARGE_LINE_KINDS = [
-  "freight",
-  "surcharge",
-  "accessorial",
-  "fee",
-  "tax",
-  "other",
-] as const
-
-export type ChargeLineKind = (typeof CHARGE_LINE_KINDS)[number]
-
-export const CALC_METHODS = ["flat", "per_unit", "percent"] as const
-
-export type CalcMethod = (typeof CALC_METHODS)[number]
-
 export type MoneyAmount = {
   currency: string
   buy: number
   sell: number
 }
 
+/** Already-rated line amounts. Packs decide quantity and calc method before totaling. */
 export type ChargeLineInput = {
-  currency: string
   buyAmount: number | null
   sellAmount: number | null
-  quantity: number | null
-  calcMethod: string
   includedInTotal: boolean
 }
 

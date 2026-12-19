@@ -1,13 +1,15 @@
 import type { PlopTypes } from "@turbo/gen"
 
 import { runPnpmInstall } from "./lib/fs"
-import {
-  pascalCase,
-  toEnvName,
-  validateKebabName,
-  WORKER_ROOT,
-} from "./lib/names"
+import { pascalCase, toEnvName, validateKebabName } from "./lib/names"
 import { nextPort, readPorts, writePorts } from "./lib/ports"
+import {
+  DEFAULT_PROJECT,
+  listProjects,
+  portKey,
+  workerPackageName,
+  workerRoot,
+} from "./lib/projects"
 
 export function registerWorkerGenerator(
   plop: PlopTypes.NodePlopAPI,
@@ -15,14 +17,27 @@ export function registerWorkerGenerator(
 ) {
   plop.setGenerator("worker", {
     description:
-      "Scaffold a background worker under workers/ (Bun or Python; health host; no gateway proxy)",
+      "Scaffold a background worker under projects/<project>/workers (Bun or Python; health host; no gateway proxy)",
     prompts: [
+      {
+        type: "list",
+        name: "project",
+        message: "Project",
+        choices: listProjects(root).length > 0 ? listProjects(root) : [DEFAULT_PROJECT],
+        default: DEFAULT_PROJECT,
+      },
       {
         type: "input",
         name: "name",
-        message: "Worker name (kebab-case) → workers/<name>",
-        validate(value: string) {
-          return validateKebabName(value, root, "worker")
+        message:
+          "Worker name (kebab-case) → projects/<project>/workers/<name>",
+        validate(value: string, answers?: { project?: string }) {
+          return validateKebabName(
+            value,
+            root,
+            "worker",
+            answers?.project ?? DEFAULT_PROJECT
+          )
         },
       },
       {
@@ -38,6 +53,7 @@ export function registerWorkerGenerator(
     ],
     actions(answers) {
       if (!answers) return []
+      const project = String(answers.project ?? DEFAULT_PROJECT)
       const name = String(answers.name)
       const language =
         String(answers.language ?? "bun") === "python" ? "python" : "bun"
@@ -45,9 +61,10 @@ export function registerWorkerGenerator(
       const port = nextPort(ports, 5400)
       const envName = toEnvName(name)
       const Name = pascalCase(name)
-      const packageName = `@workspace/${name}-worker`
+      const packageName = workerPackageName(project, name)
+      const destRoot = workerRoot(project)
 
-      ports[name] = port
+      ports[portKey(project, name)] = port
       writePorts(root, ports)
 
       const data = {
@@ -57,6 +74,7 @@ export function registerWorkerGenerator(
         envName,
         packageName,
         language,
+        project,
       }
 
       const templateRoot =
@@ -69,14 +87,14 @@ export function registerWorkerGenerator(
       const actions: PlopTypes.ActionType[] = [
         {
           type: "addMany",
-          destination: `${WORKER_ROOT}/{{name}}`,
+          destination: `${destRoot}/{{name}}`,
           templateFiles: `${templateRoot}/**`,
           base: templateRoot,
           data,
         },
         {
           type: "add",
-          path: `${WORKER_ROOT}/{{name}}/Dockerfile`,
+          path: `${destRoot}/{{name}}/Dockerfile`,
           templateFile: dockerfile,
           data,
         },
@@ -85,7 +103,7 @@ export function registerWorkerGenerator(
       if (language === "python") {
         actions.push({
           type: "add",
-          path: `${WORKER_ROOT}/{{name}}/.python-version`,
+          path: `${destRoot}/{{name}}/.python-version`,
           templateFile: "templates/worker-python/.python-version.hbs",
           data,
         })
@@ -95,13 +113,12 @@ export function registerWorkerGenerator(
         runPnpmInstall(
           root,
           language === "python"
-            ? `Created workers/${name} (python) on :${port}. Install uv, then \`uv sync\` in workers/${name}. Run: pnpm --filter ${packageName} dev`
-            : `Created workers/${name} (bun) on :${port}. Run: pnpm --filter ${packageName} dev`
+            ? `Created ${destRoot}/${name} (python) on :${port}. Install uv, then \`uv sync\` in ${destRoot}/${name}. Run: pnpm --filter ${packageName} dev`
+            : `Created ${destRoot}/${name} (bun) on :${port}. Run: pnpm --filter ${packageName} dev`
         )
       )
 
       return actions
     },
   })
-
 }

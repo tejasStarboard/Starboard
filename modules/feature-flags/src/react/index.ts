@@ -1,8 +1,4 @@
-export type {
-  FlagAttributeRule,
-  FlagContext,
-  FlagDefinition,
-} from "../port"
+export type { FlagAttributeRule, FlagContext, FlagDefinition } from "../port"
 export {
   deleteFlag,
   deleteFlagOverride,

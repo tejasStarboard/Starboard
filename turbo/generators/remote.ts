@@ -1,11 +1,12 @@
+import { existsSync } from "node:fs"
+import { join } from "node:path"
+
 import type { PlopTypes } from "@turbo/gen"
 
 import { runPnpmInstall } from "./lib/fs"
 import {
   camelCase,
   pascalCase,
-  PRODUCT_HOST,
-  PRODUCT_REMOTE_ROOT,
   REMOTE_SUFFIX,
   stripSuffix,
   titleCase,
@@ -13,6 +14,14 @@ import {
   validateKebabName,
 } from "./lib/names"
 import { nextPort, readPorts, writePorts } from "./lib/ports"
+import {
+  DEFAULT_PROJECT,
+  listProjects,
+  portKey,
+  productHost,
+  productRoot,
+  remotePackageName,
+} from "./lib/projects"
 import { clearOtherDefaultEntries } from "./reset"
 
 export function registerRemoteGenerator(
@@ -21,14 +30,26 @@ export function registerRemoteGenerator(
 ) {
   plop.setGenerator("remote", {
     description:
-      "Scaffold a Vite Module Federation remote under product/ and wire product/shell",
+      "Scaffold a Vite Module Federation remote under projects/<project>/product and wire that project's shell",
     prompts: [
+      {
+        type: "list",
+        name: "project",
+        message: "Project",
+        choices: listProjects(root).length > 0 ? listProjects(root) : [DEFAULT_PROJECT],
+        default: DEFAULT_PROJECT,
+      },
       {
         type: "input",
         name: "name",
-        message: `Remote name (kebab-case, must end with ${REMOTE_SUFFIX}) → product/<name>`,
-        validate(value: string) {
-          return validateKebabName(value, root, "remote")
+        message: `Remote name (kebab-case, must end with ${REMOTE_SUFFIX}) → projects/<project>/product/<name>`,
+        validate(value: string, answers?: { project?: string }) {
+          return validateKebabName(
+            value,
+            root,
+            "remote",
+            answers?.project ?? DEFAULT_PROJECT
+          )
         },
       },
       {
@@ -71,7 +92,15 @@ export function registerRemoteGenerator(
     ],
     actions(answers) {
       if (!answers) return []
+      const project = String(answers.project ?? DEFAULT_PROJECT)
       const name = String(answers.name)
+      const host = productHost(project)
+      if (!existsSync(join(root, host, "package.json"))) {
+        return [
+          () =>
+            `${host} is missing. Add a shell host for projects/${project} before scaffolding remotes.`,
+        ]
+      }
       const basepath = String(answers.basepath)
       const navLabel = String(answers.navLabel)
       const placement = String(answers.placement ?? "primary")
@@ -81,13 +110,16 @@ export function registerRemoteGenerator(
       const port = nextPort(ports, 5101)
       const envName = toEnvName(name)
       const varName = `VITE_REMOTE_${envName}_URL`
+      const packageName = remotePackageName(project, name)
 
-      ports[name] = port
+      ports[portKey(project, name)] = port
       writePorts(root, ports)
 
       const routeDir = basepath.replace(/^\//, "")
       const data = {
         name,
+        packageName,
+        project,
         basepath,
         routeDir,
         navLabel,
@@ -104,7 +136,7 @@ export function registerRemoteGenerator(
 
       if (defaultEntry) {
         actions.push(() => {
-          clearOtherDefaultEntries(root)
+          clearOtherDefaultEntries(root, project)
           return "Cleared defaultEntry on existing remotes"
         })
       }
@@ -112,21 +144,21 @@ export function registerRemoteGenerator(
       actions.push(
         {
           type: "addMany",
-          destination: `${PRODUCT_REMOTE_ROOT}/{{name}}`,
+          destination: `${productRoot(project)}/{{name}}`,
           templateFiles: "templates/remote/**",
           base: "templates/remote",
           data,
         },
         {
           type: "addMany",
-          destination: `${PRODUCT_HOST}/src/routes/_app/{{routeDir}}`,
+          destination: `${host}/src/routes/_app/{{routeDir}}`,
           templateFiles: "templates/shell-remote-route/**",
           base: "templates/shell-remote-route",
           data,
         },
         {
           type: "modify",
-          path: `${PRODUCT_HOST}/src/remotes.manifest.ts`,
+          path: `${host}/src/remotes.manifest.ts`,
           pattern: /(\/\/ <turbo-gen:remotes>)/,
           template: defaultEntry
             ? `{
@@ -146,13 +178,13 @@ export function registerRemoteGenerator(
         },
         {
           type: "append",
-          path: `${PRODUCT_HOST}/.env.example`,
+          path: `${host}/.env.example`,
           template: `{{varName}}=http://localhost:{{port}}/remoteEntry.js\n`,
           data,
         },
         {
           type: "modify",
-          path: `${PRODUCT_HOST}/vite.config.ts`,
+          path: `${host}/vite.config.ts`,
           pattern: /(\/\/ <turbo-gen:remote-entries>)/,
           template: `const {{camelName}}Entry =
     env.{{varName}} ?? remoteEntryUrl({{port}})
@@ -161,7 +193,7 @@ export function registerRemoteGenerator(
         },
         {
           type: "modify",
-          path: `${PRODUCT_HOST}/vite.config.ts`,
+          path: `${host}/vite.config.ts`,
           pattern: /(\/\/ <turbo-gen:remote-remotes>)/,
           template: `"{{name}}": {
             type: "module",
@@ -173,7 +205,7 @@ export function registerRemoteGenerator(
         },
         {
           type: "append",
-          path: `${PRODUCT_HOST}/src/remotes.d.ts`,
+          path: `${host}/src/remotes.d.ts`,
           template: `
 declare module "{{name}}/App" {
   import type { ComponentType } from "react"
@@ -194,7 +226,7 @@ declare module "{{name}}/contributions" {
         },
         {
           type: "modify",
-          path: `${PRODUCT_HOST}/src/lib/load-remote.ts`,
+          path: `${host}/src/lib/load-remote.ts`,
           pattern: /(\/\/ <turbo-gen:contribution-loaders>)/,
           template: `"{{name}}": () => import("{{name}}/contributions"),
   $1`,
@@ -202,7 +234,7 @@ declare module "{{name}}/contributions" {
         },
         {
           type: "modify",
-          path: `${PRODUCT_HOST}/src/lib/load-remote.ts`,
+          path: `${host}/src/lib/load-remote.ts`,
           pattern: /(\/\/ <turbo-gen:route-tree-loaders>)/,
           template: `"{{name}}": () => import("{{name}}/routeTree"),
   $1`,
@@ -211,7 +243,7 @@ declare module "{{name}}/contributions" {
         () =>
           runPnpmInstall(
             root,
-            `Created product/${name} on :${port} (placement=${placement}${defaultEntry ? ", defaultEntry" : ""}). Run: pnpm dev:web`
+            `Created ${productRoot(project)}/${name} on :${port} (placement=${placement}${defaultEntry ? ", defaultEntry" : ""}). Run: pnpm --filter ${packageName} dev`
           )
       )
 

@@ -11,7 +11,11 @@ function calendarDate(year: number, monthIndex: number, day: number): Date {
 }
 
 function calendarDaysBetween(from: Date, to: Date): number {
-  const start = calendarDate(from.getFullYear(), from.getMonth(), from.getDate())
+  const start = calendarDate(
+    from.getFullYear(),
+    from.getMonth(),
+    from.getDate()
+  )
   const end = calendarDate(to.getFullYear(), to.getMonth(), to.getDate())
   return Math.round((end.getTime() - start.getTime()) / 86_400_000)
 }

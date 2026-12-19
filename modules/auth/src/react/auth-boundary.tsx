@@ -16,13 +16,11 @@ import { useContext, type ReactNode } from "react"
 
 import { AuthContext, useAuth } from "./context"
 import { HostAuthProvider } from "./host-auth-provider"
-
-const SHELL_LOGIN = "http://localhost:5100/login"
+import { shellHref } from "./shell-origin"
 
 function defaultLoginHref(): string {
-  if (typeof window === "undefined") return "/login"
-  // Standalone remotes use the shell login UI; cookies are shared on localhost.
-  return window.location.port === "5100" ? "/login" : SHELL_LOGIN
+  // Standalone remotes use their product shell login; cookies stay on localhost.
+  return shellHref("/login")
 }
 
 export type AuthBoundaryProps = {

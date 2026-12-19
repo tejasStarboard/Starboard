@@ -5,8 +5,9 @@ export default defineConfig({
     include: [
       "tooling/tests/**/*.test.ts",
       "domains/**/src/**/*.test.ts",
+      "projects/**/domains/**/src/**/*.test.ts",
       "modules/**/src/**/*.test.ts",
-      "services/**/src/**/*.test.ts",
+      "projects/**/services/**/src/**/*.test.ts",
     ],
     environment: "node",
   },
@@ -59,7 +60,7 @@ export default defineConfig({
     overrides: [
       {
         files: [
-          "product/**/*.{ts,tsx}",
+          "projects/**/product/**/*.{ts,tsx}",
           "console/**/*.{ts,tsx}",
           "internals/ui/**/*.{ts,tsx}",
           "internals/shell-kit/**/*.{ts,tsx}",
@@ -75,7 +76,10 @@ export default defineConfig({
       {
         files: [
           "platform/**/*.{ts,tsx}",
-          "services/**/*.{ts,tsx}",
+          "projects/**/services/**/*.{ts,tsx}",
+          "projects/**/workers/**/*.{ts,tsx}",
+          "projects/**/domains/**/*.{ts,tsx}",
+          "domains/**/*.{ts,tsx}",
           "modules/**/*.{ts,tsx}",
           "internals/api-client/**/*.{ts,tsx}",
           "internals/deploy-kit/**/*.{ts,tsx}",

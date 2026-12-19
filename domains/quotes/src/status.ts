@@ -19,7 +19,7 @@ const SET_OUTCOME_STATUSES: readonly QuoteStatus[] = [
   "expired",
 ]
 
-const BOOKING_STATUSES: readonly QuoteStatus[] = ["sent", "won"]
+const BOOKING_STATUSES: readonly QuoteStatus[] = ["won"]
 
 function includesStatus(list: readonly QuoteStatus[], status: string): boolean {
   return (list as readonly string[]).includes(status)

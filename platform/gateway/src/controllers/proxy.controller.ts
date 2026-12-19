@@ -85,10 +85,11 @@ export class ProxyController {
     app.all("/flags", (c) => this.proxyFlags(c))
     app.all("/flags/*", (c) => this.proxyFlags(c))
 
+    this.mountAuthedService(app, "/api/v1/quotes", quotesServiceUrl())
     this.mountAuthedService(
       app,
-      "/api/v1/quotes",
-      process.env.QUOTES_SVC_SERVICE_URL ?? "http://localhost:5300"
+      "/api/v1/bookings",
+      process.env.BOOKINGS_SVC_SERVICE_URL ?? "http://localhost:5312"
     )
     this.mountAuthedService(
       app,
@@ -221,4 +222,14 @@ export class ProxyController {
       })
     })
   }
+}
+
+function quotesServiceUrl(): string {
+  if (process.env.QUOTES_SVC_SERVICE_URL) {
+    return process.env.QUOTES_SVC_SERVICE_URL
+  }
+  if (process.env.PRODUCT === "pathology-lab") {
+    return "http://localhost:5320"
+  }
+  return "http://localhost:5300"
 }

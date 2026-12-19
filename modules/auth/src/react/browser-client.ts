@@ -13,7 +13,12 @@ function resolveAuthBaseURL(): string {
     if (typeof window !== "undefined") {
       return new URL(configured, window.location.origin).href.replace(/\/$/, "")
     }
-    return `http://localhost:5100${configured.startsWith("/") ? "" : "/"}${configured}`.replace(
+    const shellOrigin =
+      (import.meta.env.VITE_SHELL_ORIGIN as string | undefined)?.replace(
+        /\/$/,
+        ""
+      ) ?? "http://localhost:5100"
+    return `${shellOrigin}${configured.startsWith("/") ? "" : "/"}${configured}`.replace(
       /\/$/,
       ""
     )
@@ -22,7 +27,12 @@ function resolveAuthBaseURL(): string {
   if (typeof window !== "undefined") {
     return `${window.location.origin}/auth`
   }
-  return "http://localhost:5100/auth"
+  const shellOrigin =
+    (import.meta.env.VITE_SHELL_ORIGIN as string | undefined)?.replace(
+      /\/$/,
+      ""
+    ) ?? "http://localhost:5100"
+  return `${shellOrigin}/auth`
 }
 
 export const authClient = createAuthClient({

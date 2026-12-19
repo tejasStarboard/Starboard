@@ -1,5 +1,5 @@
 {
-  "name": "@workspace/quotes",
+  "name": "@workspace/quotes-kernel",
   "version": "0.0.0",
   "type": "module",
   "private": true,

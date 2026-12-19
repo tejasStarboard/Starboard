@@ -28,7 +28,7 @@ export class CloudflareDeployAdapter extends BaseDeployAdapter {
         {
           kind: "pages",
           name: "shell",
-          dir: `${ctx.rootDir}/product/shell/dist`,
+          dir: `${ctx.rootDir}/projects/starboard/product/shell/dist`,
         },
         {
           kind: "pages",

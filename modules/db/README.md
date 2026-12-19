@@ -2,18 +2,23 @@
 
 Drizzle schemas and migrations. **One PostgreSQL schema per domain** — do not dump product tables into `auth`.
 
-| PostgreSQL schema                                  | Source                                                       | Contents                                                   |
-| -------------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------- |
-| `auth`                                             | [`src/schema/auth.ts`](src/schema/auth.ts)                   | Better Auth tables, orgs, RBAC, invites, audit             |
-| `carriers`                                         | [`src/schema/carriers.ts`](src/schema/carriers.ts)           | Carrier catalog + org credential metadata                  |
-| `api` / `usage` / `billing` / `webhooks` / `flags` | platform domain files                                        | API keys, usage, entitlements, webhooks, flags             |
-| `notifications`                                    | [`src/schema/notifications.ts`](src/schema/notifications.ts) | In-app notifications                                       |
-| `admin`                                            | [`src/schema/admin.ts`](src/schema/admin.ts)                 | Console banners / announcements                            |
-| `quotes`                                           | [`src/schema/quotes.ts`](src/schema/quotes.ts)               | RFQs, quotes, lanes/legs, charge lines, pricing, lifecycle |
-| `email_sync`                                       | [`src/schema/email-sync.ts`](src/schema/email-sync.ts)       | Mailboxes + Graph inbound notifications                    |
-| `geodata`                                          | [`src/schema/geodata.ts`](src/schema/geodata.ts)             | Locations, places, aliases, registry snapshot, trucking areas |
+Platform/template schemas migrate first. Product schemas follow.
 
-Cross-schema FKs are fine (e.g. `carriers.organization_carrier_credentials.organization_id` → `auth.organizations`).
+| PostgreSQL schema                                  | Source                                                                                                              | Contents                                                                                                            |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `auth`                                             | [`src/schema/auth.ts`](src/schema/auth.ts)                                                                          | Better Auth tables, orgs, RBAC, invites, audit                                                                      |
+| `audit`                                            | [`src/schema/audit.ts`](src/schema/audit.ts)                                                                        | Rebuildable entity history                                                                                          |
+| `api` / `usage` / `billing` / `webhooks` / `flags` | platform domain files                                                                                               | API keys, usage, entitlements, webhooks, flags                                                                      |
+| `notifications`                                    | [`src/schema/notifications.ts`](src/schema/notifications.ts)                                                        | In-app notifications                                                                                                |
+| `admin`                                            | [`src/schema/admin.ts`](src/schema/admin.ts)                                                                        | Console banners / announcements                                                                                     |
+| `email_sync`                                       | [`src/schema/email-sync.ts`](src/schema/email-sync.ts)                                                              | Mailboxes + Graph inbound notifications                                                                             |
+| `credentials`                                      | [`src/schema/credentials.ts`](src/schema/credentials.ts)                                                            | Org integration credential metadata (Vault path only)                                                               |
+| `quotes`                                           | [`src/schema/quotes.ts`](src/schema/quotes.ts) (+ details helpers, [`quotes-packs.ts`](src/schema/quotes-packs.ts)) | RFQs, quotes, charge lines, pricing, lifecycle, pack metadata. Product structure lives in `details` JSONB.          |
+| `geodata`                                          | [`src/schema/geodata.ts`](src/schema/geodata.ts)                                                                    | Locations, places, aliases, registry snapshot, trucking areas. Ranking and registry extras live in `details` JSONB. |
+
+Cross-schema FKs are fine (e.g. `credentials.organization_credentials.organization_id` → `auth.organizations`).
+
+The Starboard carrier catalog lives in product code. Carrier portal logins store a Vault path on `credentials.organization_credentials` and put product identity in `metadata` (`{ kind: "carrier", slug }`).
 
 ## Named migration phases
 
@@ -22,30 +27,31 @@ Always generate with Drizzle Kit and a **custom `--name`** so files read as phas
 ```bash
 # From repo root (or modules/db)
 pnpm --filter @workspace/db db:generate -- --name auth
-pnpm --filter @workspace/db db:generate -- --name carriers
-
-# Empty file for seeds / one-off SQL
-pnpm --filter @workspace/db db:generate:custom -- --name carriers_seed
+pnpm --filter @workspace/db db:generate -- --name api
 ```
 
 Current greenfield phases:
 
-| File                        | Domain                               |
-| --------------------------- | ------------------------------------ |
-| `0000_auth.sql`             | identity / tenancy / RBAC            |
-| `0001_carriers.sql`         | carriers schema DDL                  |
-| `0002_carriers_seed.sql`    | catalog seed (custom)                |
-| `0003_platform_domains.sql` | api, usage, billing, webhooks, flags |
-| `0004_notifications.sql`    | notifications                        |
-| `0005_admin.sql`            | admin messaging                      |
-| `0006_quotes.sql`           | quotes domain (incl. short_id, labels) |
-| `0007_email_sync.sql`       | email sync                           |
-| `0008_geodata.sql`          | geodata (locations registry)         |
+| File                     | Domain                                                        |
+| ------------------------ | ------------------------------------------------------------- |
+| `0000_auth.sql`          | identity / tenancy / RBAC                                     |
+| `0001_audit.sql`         | audit entity history                                          |
+| `0002_api.sql`           | API keys                                                      |
+| `0003_usage.sql`         | usage metering                                                |
+| `0004_billing.sql`       | billing entitlements                                          |
+| `0005_webhooks.sql`      | outbound webhooks                                             |
+| `0006_flags.sql`         | feature flags                                                 |
+| `0007_notifications.sql` | notifications                                                 |
+| `0008_admin.sql`         | admin messaging                                               |
+| `0009_email_sync.sql`    | email sync                                                    |
+| `0010_credentials.sql`   | org integration credentials                                   |
+| `0011_quotes.sql`        | quotes kernel, pack metadata; product tree in `details` JSONB |
+| `0012_geodata.sql`       | geodata catalog + `details` JSONB                             |
 
 To **rebuild all phases from TypeScript schemas** (local greenfield only):
 
 ```bash
-pnpm --filter @workspace/db exec node scripts/regenerate-phases.mjs
+pnpm --filter @workspace/db db:generate:phases
 # then reset DB and:
 pnpm db:migrate
 ```
@@ -67,5 +73,5 @@ pnpm db:migrate
 ## Imports
 
 - Full schema / `createDrizzleDb`: `@workspace/db`
-- Domain only: `@workspace/db/schema/auth`, `@workspace/db/schema/carriers`, `@workspace/db/schema/quotes`
+- Domain only: `@workspace/db/schema/auth`, `@workspace/db/schema/credentials`, `@workspace/db/schema/quotes`
 - Legacy: `@workspace/db/auth-schema` → re-exports auth only (Better Auth adapter)

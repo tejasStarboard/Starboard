@@ -34,7 +34,9 @@ export function useCreateApiKey(orgId: string | null) {
         body: JSON.stringify({ tenantId: orgId, name }),
       }),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: adminKeys.apiKeys(orgId) })
+      await queryClient.invalidateQueries({
+        queryKey: adminKeys.apiKeys(orgId),
+      })
     },
   })
 }
@@ -45,7 +47,9 @@ export function useRevokeApiKey(orgId: string | null) {
     mutationFn: (id: string) =>
       adminFetch(`/admin/api-keys/${id}`, { method: "DELETE" }),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: adminKeys.apiKeys(orgId) })
+      await queryClient.invalidateQueries({
+        queryKey: adminKeys.apiKeys(orgId),
+      })
     },
   })
 }

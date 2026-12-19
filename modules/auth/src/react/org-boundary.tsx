@@ -1,18 +1,14 @@
 import { useEffect, type ReactNode } from "react"
 
 import { useAuth } from "./context"
-
-const SHELL_LOGIN = "http://localhost:5100/login"
-const SHELL_SELECT_ORG = "http://localhost:5100/select-org"
+import { shellHref } from "./shell-origin"
 
 function defaultLoginHref(): string {
-  if (typeof window === "undefined") return "/login"
-  return window.location.port === "5100" ? "/login" : SHELL_LOGIN
+  return shellHref("/login")
 }
 
 function defaultSelectOrgHref(): string {
-  if (typeof window === "undefined") return "/select-org"
-  return window.location.port === "5100" ? "/select-org" : SHELL_SELECT_ORG
+  return shellHref("/select-org")
 }
 
 export type OrgBoundaryProps = {

@@ -8,10 +8,12 @@
     "./schema": "./src/schema/index.ts",
     "./schema/auth": "./src/schema/auth.ts",
     "./schema/audit": "./src/schema/audit.ts",
-    "./schema/carriers": "./src/schema/carriers.ts",
-    "./schema/quotes": "./src/schema/quotes.ts",
+    "./schema/credentials": "./src/schema/credentials.ts",
+    "./schema/quotes": "./src/schema/quotes-api.ts",
     "./schema/email-sync": "./src/schema/email-sync.ts",
     "./schema/geodata": "./src/schema/geodata.ts",
+    "./schema/documents": "./src/schema/documents.ts",
+    "./schema/bookings": "./src/schema/bookings.ts",
     "./auth-schema": "./src/auth-schema.ts"
   },
   "scripts": {

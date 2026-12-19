@@ -5,31 +5,14 @@ function toNumber(value: number | null | undefined): number {
   return value
 }
 
-/** Line contribution using flat sell/buy amounts (Phase 0). */
-export function lineAmounts(line: ChargeLineInput): {
-  buy: number
-  sell: number
-} {
-  if (!line.includedInTotal) {
-    return { buy: 0, sell: 0 }
-  }
-
-  const qty =
-    line.calcMethod === "per_unit" ? Math.max(toNumber(line.quantity), 0) : 1
-
-  return {
-    buy: toNumber(line.buyAmount) * qty,
-    sell: toNumber(line.sellAmount) * qty,
-  }
-}
-
+/** Sum already-rated line amounts. Packs rate lines before calling this. */
 export function sumChargeLines(lines: ChargeLineInput[]): QuoteTotals {
   let buy = 0
   let sell = 0
   for (const line of lines) {
-    const amounts = lineAmounts(line)
-    buy += amounts.buy
-    sell += amounts.sell
+    if (!line.includedInTotal) continue
+    buy += toNumber(line.buyAmount)
+    sell += toNumber(line.sellAmount)
   }
   const margin = sell - buy
   const marginPct = sell === 0 ? null : margin / sell

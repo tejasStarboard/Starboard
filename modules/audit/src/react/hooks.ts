@@ -1,10 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
 
-import {
-  listAuditEvents,
-  listAuditFilters,
-  type AuditListFilters,
-} from "./api"
+import { listAuditEvents, listAuditFilters, type AuditListFilters } from "./api"
 
 export const auditKeys = {
   all: ["audit"] as const,

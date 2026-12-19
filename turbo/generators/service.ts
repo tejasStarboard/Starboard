@@ -6,13 +6,20 @@ import type { PlopTypes } from "@turbo/gen"
 import { runPnpmInstall } from "./lib/fs"
 import {
   pascalCase,
-  PRODUCT_HOST,
   SERVICE_SUFFIX,
   stripSuffix,
   toEnvName,
   validateKebabName,
 } from "./lib/names"
 import { nextPort, readPorts, writePorts } from "./lib/ports"
+import {
+  DEFAULT_PROJECT,
+  listProjects,
+  portKey,
+  productHost,
+  serviceRoot,
+  workspacePackageName,
+} from "./lib/projects"
 
 export function registerServiceGenerator(
   plop: PlopTypes.NodePlopAPI,
@@ -20,14 +27,26 @@ export function registerServiceGenerator(
 ) {
   plop.setGenerator("service", {
     description:
-      "Scaffold a domain API under services/ (Bun/Hono or Python/FastAPI; optional gateway proxy)",
+      "Scaffold a domain API under projects/<project>/services (Bun/Hono or Python/FastAPI; optional gateway proxy)",
     prompts: [
+      {
+        type: "list",
+        name: "project",
+        message: "Project",
+        choices: listProjects(root).length > 0 ? listProjects(root) : [DEFAULT_PROJECT],
+        default: DEFAULT_PROJECT,
+      },
       {
         type: "input",
         name: "name",
-        message: `Service name (kebab-case, must end with ${SERVICE_SUFFIX}) → services/<name>`,
-        validate(value: string) {
-          return validateKebabName(value, root, "service")
+        message: `Service name (kebab-case, must end with ${SERVICE_SUFFIX}) → projects/<project>/services/<name>`,
+        validate(value: string, answers?: { project?: string }) {
+          return validateKebabName(
+            value,
+            root,
+            "service",
+            answers?.project ?? DEFAULT_PROJECT
+          )
         },
       },
       {
@@ -75,6 +94,7 @@ export function registerServiceGenerator(
     ],
     actions(answers) {
       if (!answers) return []
+      const project = String(answers.project ?? DEFAULT_PROJECT)
       const name = String(answers.name)
       const language =
         String(answers.language ?? "bun") === "python" ? "python" : "bun"
@@ -90,8 +110,11 @@ export function registerServiceGenerator(
       const envName = toEnvName(name)
       const urlVar = `${envName}_SERVICE_URL`
       const Name = pascalCase(name)
+      const packageName = workspacePackageName(project, name)
+      const host = productHost(project)
+      const destRoot = serviceRoot(project)
 
-      ports[name] = port
+      ports[portKey(project, name)] = port
       writePorts(root, ports)
 
       const data = {
@@ -101,8 +124,9 @@ export function registerServiceGenerator(
         envName,
         urlVar,
         mountPath,
-        packageName: `@workspace/${name}`,
+        packageName,
         language,
+        project,
       }
 
       const templateRoot =
@@ -115,14 +139,14 @@ export function registerServiceGenerator(
       const actions: PlopTypes.ActionType[] = [
         {
           type: "addMany",
-          destination: "services/{{name}}",
+          destination: `${destRoot}/{{name}}`,
           templateFiles: `${templateRoot}/**`,
           base: templateRoot,
           data,
         },
         {
           type: "add",
-          path: "services/{{name}}/Dockerfile",
+          path: `${destRoot}/{{name}}/Dockerfile`,
           templateFile: dockerfile,
           data,
         },
@@ -131,7 +155,7 @@ export function registerServiceGenerator(
       if (language === "python") {
         actions.push({
           type: "add",
-          path: "services/{{name}}/.python-version",
+          path: `${destRoot}/{{name}}/.python-version`,
           templateFile: "templates/service-python/.python-version.hbs",
           data,
         })
@@ -153,12 +177,16 @@ export function registerServiceGenerator(
             data,
           },
           () => {
-            const vitePath = join(root, `${PRODUCT_HOST}/vite.config.ts`)
-            const source = readFileSync(vitePath, "utf8")
-            if (!source.includes('"/api/v1"')) {
-              return `${PRODUCT_HOST}/vite.config.ts missing /api/v1 gateway proxy`
+            const vitePath = join(root, `${host}/vite.config.ts`)
+            try {
+              const source = readFileSync(vitePath, "utf8")
+              if (!source.includes('"/api/v1"')) {
+                return `${host}/vite.config.ts missing /api/v1 gateway proxy`
+              }
+              return `Gateway mount ${mountPath} (product shell already proxies /api/v1 → gateway)`
+            } catch {
+              return `${host} is missing; gateway mount ${mountPath} still registered`
             }
-            return `Gateway mount ${mountPath} (product shell already proxies /api/v1 → gateway)`
           },
           {
             type: "append",
@@ -177,8 +205,8 @@ export function registerServiceGenerator(
         runPnpmInstall(
           root,
           proxyFromGateway
-            ? `Created services/${name} (${language}) on :${port}, proxied at gateway ${mountPath}.${langHint} Run: pnpm --filter @workspace/${name} dev`
-            : `Created services/${name} (${language}) on :${port}.${langHint} Run: pnpm --filter @workspace/${name} dev`
+            ? `Created ${destRoot}/${name} (${language}) on :${port}, proxied at gateway ${mountPath}.${langHint} Run: pnpm --filter ${packageName} dev`
+            : `Created ${destRoot}/${name} (${language}) on :${port}.${langHint} Run: pnpm --filter ${packageName} dev`
         )
       )
 

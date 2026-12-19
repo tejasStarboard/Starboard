@@ -48,7 +48,8 @@ export function useAdminOrgDetail(orgId: string) {
     org: (results[0].data as OrgDetail | undefined) ?? null,
     members: (results[1].data as MemberRow[] | undefined) ?? [],
     invites: (results[2].data as InviteRow[] | undefined) ?? [],
-    entitlements: (results[3].data as BillingEntitlements | null | undefined) ?? null,
+    entitlements:
+      (results[3].data as BillingEntitlements | null | undefined) ?? null,
     error: results[0].error ?? results[1].error ?? results[2].error,
     loading: results[0].isPending,
   }

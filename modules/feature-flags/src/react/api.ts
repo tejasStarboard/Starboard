@@ -59,10 +59,13 @@ export async function upsertFlagOverride(input: {
   orgId: string
   enabled: boolean
 }): Promise<void> {
-  await apiRequest(`${FLAGS_BASE}/flags/${encodeURIComponent(input.key)}/overrides`, {
-    method: "PUT",
-    body: JSON.stringify({ orgId: input.orgId, enabled: input.enabled }),
-  })
+  await apiRequest(
+    `${FLAGS_BASE}/flags/${encodeURIComponent(input.key)}/overrides`,
+    {
+      method: "PUT",
+      body: JSON.stringify({ orgId: input.orgId, enabled: input.enabled }),
+    }
+  )
 }
 
 export async function deleteFlagOverride(
@@ -79,9 +82,12 @@ export async function evaluateFlag(
   key: string,
   context: FlagContext = {}
 ): Promise<boolean> {
-  const body = await apiRequest<{ enabled: boolean }>(`${FLAGS_BASE}/evaluate`, {
-    method: "POST",
-    body: JSON.stringify({ key, context }),
-  })
+  const body = await apiRequest<{ enabled: boolean }>(
+    `${FLAGS_BASE}/evaluate`,
+    {
+      method: "POST",
+      body: JSON.stringify({ key, context }),
+    }
+  )
   return body.enabled
 }
