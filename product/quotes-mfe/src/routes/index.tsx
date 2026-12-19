@@ -1,6 +1,4 @@
 import {
-  CaretDownIcon,
-  MagnifyingGlassIcon,
   PlusIcon,
   RowsIcon,
   SquaresFourIcon,
@@ -9,22 +7,12 @@ import { useForm } from "@tanstack/react-form"
 import { createFileRoute, useNavigate } from "@tanstack/react-router"
 import type { PaginationState } from "@tanstack/react-table"
 import {
-  COMPANY_TYPES,
   FINAL_QUOTE_STATUSES,
-  formatQuoteStatusLabel,
   PENDING_QUOTE_STATUSES,
-  QUOTE_LIST_MODES,
   type QuoteStatus,
 } from "@workspace/quotes"
-import { toast } from "@workspace/shell-kit"
+import { useQueryErrorToast } from "@workspace/shell-kit"
 import { Button } from "@workspace/ui/components/button"
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@workspace/ui/components/collapsible"
-import { Input } from "@workspace/ui/components/input"
-import { Label } from "@workspace/ui/components/label"
 import {
   Tabs,
   TabsList,
@@ -34,55 +22,37 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from "@workspace/ui/components/toggle-group"
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 
-import { DateRangePickerInput } from "@/components/shared/date-range-picker-input"
-import { FilterCombobox } from "@/components/shared/filter-combobox"
-import { LocationCombobox } from "@/components/lanes/location-combobox"
-import { MultiSelectFilter } from "@/components/shared/multi-select-filter"
 import { QuoteBoard } from "@/components/browse/quote-board"
 import { QuoteBrowsePagination } from "@/components/browse/quote-browse-pagination"
 import { QuoteIssueList } from "@/components/browse/quote-issue-list"
-import type { QuoteOwnerOption } from "@/components/shared/quote-owner-select"
+import { QuoteListFiltersForm } from "@/components/browse/quote-list-filters-form"
 import { QuotesTopBar } from "@/components/detail/quotes-topbar"
+import { useQuoteListMutations } from "@/hooks/use-quote-list-mutations"
+import { useQuoteListQuery } from "@/hooks/use-quote-list-query"
 import {
   countActiveFilters,
   createEmptyQuoteListFilters,
-  defaultQuoteListFilters,
   quoteListFiltersSchema,
   type QuoteListFilterValues,
 } from "@/lib/quote-list-schema"
+import {
+  filtersFromSearch,
+  quoteListSearchSchema,
+  searchFromFilters,
+} from "@/lib/quote-list-search"
 import {
   type BrowseLayout,
   type BrowseView,
   readBrowseLayout,
   writeBrowseLayout,
 } from "@/lib/quote-display"
-import {
-  createBookingRequest,
-  createQuote,
-  listQuotes,
-  reviseQuote,
-  sendQuote,
-  setQuoteOutcome,
-  updateQuoteOwner,
-  updateQuoteStatus,
-  type QuoteListItem,
-} from "@/lib/quotes-api"
 
 export const Route = createFileRoute("/")({
+  validateSearch: quoteListSearchSchema,
   component: QuotesListPage,
 })
-
-const modeOptions = QUOTE_LIST_MODES.map((mode) => ({
-  value: mode.value,
-  label: mode.label,
-}))
-
-const companyTypeOptions = COMPANY_TYPES.map((type) => ({
-  value: type.value,
-  label: type.label,
-}))
 
 const LIST_PAGE_SIZE = 20
 const BOARD_PAGE_SIZE = 100
@@ -115,35 +85,43 @@ function inferView(status: string[]): BrowseView {
 
 function QuotesListPage() {
   const navigate = useNavigate()
-  const [items, setItems] = useState<QuoteListItem[]>([])
-  const [total, setTotal] = useState(0)
-  const [statusCounts, setStatusCounts] = useState<Record<string, number>>({})
-  const [owners, setOwners] = useState<QuoteOwnerOption[]>([])
-  const [pending, setPending] = useState(false)
-  const [loading, setLoading] = useState(true)
+  const search = Route.useSearch()
+  const applied = useMemo(() => filtersFromSearch(search), [search])
   const [advancedOpen, setAdvancedOpen] = useState(false)
-  const [layout, setLayout] = useState<BrowseLayout>(() => readBrowseLayout())
-  const [formDefaults, setFormDefaults] = useState(() =>
-    defaultQuoteListFilters()
-  )
-  const [applied, setApplied] = useState<QuoteListFilterValues>(formDefaults)
-  const [pagination, setPagination] = useState<PaginationState>({
-    pageIndex: 0,
-    pageSize: layout === "board" ? BOARD_PAGE_SIZE : LIST_PAGE_SIZE,
-  })
+  const layout: BrowseLayout = search.layout ?? readBrowseLayout()
+  const pageSize = layout === "board" ? BOARD_PAGE_SIZE : LIST_PAGE_SIZE
+  const pageIndex = search.page ?? 0
+
+  const filters = {
+    ...applied,
+    limit: pageSize,
+    offset: pageIndex * pageSize,
+  }
+  const listQuery = useQuoteListQuery(filters)
+  const items = listQuery.data?.items ?? []
+  const total = listQuery.data?.total ?? 0
+  const statusCounts = listQuery.data?.statusCounts ?? {}
+  const owners = listQuery.data?.owners ?? []
+  const loading = listQuery.isLoading
+  const mutations = useQuoteListMutations(filters, owners)
 
   const browseView = inferView(applied.status)
 
   const form = useForm({
-    defaultValues: formDefaults,
+    defaultValues: applied,
     validators: {
       onSubmit: quoteListFiltersSchema,
     },
     onSubmit: ({ value }) => {
-      setApplied(value)
-      setPagination((prev) => ({ ...prev, pageIndex: 0 }))
+      applyNow(value)
     },
   })
+
+  useEffect(() => {
+    form.reset(applied)
+  }, [applied, form])
+
+  useQueryErrorToast(listQuery.error)
 
   const ownerOptions = useMemo(
     () =>
@@ -153,220 +131,6 @@ function QuotesListPage() {
       })),
     [owners]
   )
-
-  const handleStatusChange = useCallback(
-    async (quoteId: string, status: QuoteStatus) => {
-      let previous: string | undefined
-      setItems((current) => {
-        previous = current.find((item) => item.id === quoteId)?.status
-        return current.map((item) =>
-          item.id === quoteId ? { ...item, status } : item
-        )
-      })
-      setStatusCounts((counts) => {
-        if (!previous || previous === status) return counts
-        return {
-          ...counts,
-          [previous]: Math.max(0, (counts[previous] ?? 0) - 1),
-          [status]: (counts[status] ?? 0) + 1,
-        }
-      })
-      try {
-        await updateQuoteStatus(quoteId, status)
-        toast.success(`Marked ${formatQuoteStatusLabel(status)}`)
-      } catch (err) {
-        const revertTo = previous
-        if (revertTo) {
-          setItems((current) =>
-            current.map((item) =>
-              item.id === quoteId ? { ...item, status: revertTo } : item
-            )
-          )
-          setStatusCounts((counts) => ({
-            ...counts,
-            [status]: Math.max(0, (counts[status] ?? 0) - 1),
-            [revertTo]: (counts[revertTo] ?? 0) + 1,
-          }))
-        }
-        toast.error(
-          err instanceof Error ? err.message : "Failed to update status"
-        )
-        throw err
-      }
-    },
-    []
-  )
-
-  const handleOwnerChange = useCallback(
-    async (quoteId: string, ownerUserId: string | null) => {
-      let previous: Pick<QuoteListItem, "ownerUserId" | "ownerName"> | undefined
-      const nextName =
-        ownerUserId == null
-          ? null
-          : (owners.find((owner) => owner.id === ownerUserId)?.name.trim() ??
-            ownerUserId)
-      setItems((current) => {
-        const row = current.find((item) => item.id === quoteId)
-        if (row) {
-          previous = {
-            ownerUserId: row.ownerUserId,
-            ownerName: row.ownerName,
-          }
-        }
-        return current.map((item) =>
-          item.id === quoteId
-            ? { ...item, ownerUserId, ownerName: nextName }
-            : item
-        )
-      })
-      try {
-        await updateQuoteOwner(quoteId, ownerUserId)
-        toast.success(
-          ownerUserId == null
-            ? "Owner cleared"
-            : `Assigned to ${nextName ?? "owner"}`
-        )
-      } catch (err) {
-        if (previous) {
-          const revertTo = previous
-          setItems((current) =>
-            current.map((item) =>
-              item.id === quoteId
-                ? {
-                    ...item,
-                    ownerUserId: revertTo.ownerUserId,
-                    ownerName: revertTo.ownerName,
-                  }
-                : item
-            )
-          )
-        }
-        toast.error(
-          err instanceof Error ? err.message : "Failed to update owner"
-        )
-        throw err
-      }
-    },
-    [owners]
-  )
-
-  const applyLocalStatus = useCallback(
-    (quoteId: string, status: string, previous?: string) => {
-      setItems((current) =>
-        current.map((item) =>
-          item.id === quoteId ? { ...item, status } : item
-        )
-      )
-      if (!previous || previous === status) return
-      setStatusCounts((counts) => ({
-        ...counts,
-        [previous]: Math.max(0, (counts[previous] ?? 0) - 1),
-        [status]: (counts[status] ?? 0) + 1,
-      }))
-    },
-    []
-  )
-
-  const handleSend = useCallback(
-    async (quoteId: string) => {
-      const previous = items.find((item) => item.id === quoteId)?.status
-      try {
-        const next = await sendQuote(quoteId)
-        applyLocalStatus(quoteId, next.quote.status, previous)
-        toast.success("Quote sent")
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Failed to send quote")
-        throw err
-      }
-    },
-    [applyLocalStatus, items]
-  )
-
-  const handleMarkOutcome = useCallback(
-    async (quoteId: string, status: "won" | "loss" | "expired") => {
-      const previous = items.find((item) => item.id === quoteId)?.status
-      try {
-        const next = await setQuoteOutcome(quoteId, status)
-        applyLocalStatus(quoteId, next.quote.status, previous)
-        toast.success(`Marked ${formatQuoteStatusLabel(status)}`)
-      } catch (err) {
-        toast.error(
-          err instanceof Error ? err.message : "Failed to update outcome"
-        )
-        throw err
-      }
-    },
-    [applyLocalStatus, items]
-  )
-
-  const handleRevise = useCallback(
-    async (quoteId: string) => {
-      try {
-        const next = await reviseQuote(quoteId)
-        toast.success(`Revision ${next.quote.shortId} created`)
-        void navigate({
-          to: "/$quoteId",
-          params: { quoteId: next.quote.id },
-        })
-      } catch (err) {
-        toast.error(
-          err instanceof Error ? err.message : "Failed to revise quote"
-        )
-        throw err
-      }
-    },
-    [navigate]
-  )
-
-  const handleCreateBooking = useCallback(async (quoteId: string) => {
-    try {
-      await createBookingRequest(quoteId)
-      toast.success("Booking request created")
-    } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : "Failed to create booking"
-      )
-      throw err
-    }
-  }, [])
-
-  useEffect(() => {
-    let cancelled = false
-    setLoading(true)
-    void listQuotes({
-      ...applied,
-      limit: pagination.pageSize,
-      offset: pagination.pageIndex * pagination.pageSize,
-    })
-      .then((body) => {
-        if (cancelled) return
-        setItems(body.items)
-        setTotal(body.total)
-        setStatusCounts(body.statusCounts ?? {})
-        setOwners(body.owners)
-        const maxPage = Math.max(
-          0,
-          Math.ceil(body.total / pagination.pageSize) - 1
-        )
-        if (pagination.pageIndex > maxPage) {
-          setPagination((prev) => ({ ...prev, pageIndex: maxPage }))
-        }
-      })
-      .catch((err: Error) => {
-        if (!cancelled) {
-          setItems([])
-          setTotal(0)
-          setStatusCounts({})
-          toast.error(err.message)
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false)
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [applied, pagination.pageIndex, pagination.pageSize])
 
   const activeFilterCount = useMemo(
     () => countActiveFilters(applied),
@@ -398,22 +162,34 @@ function QuotesListPage() {
     [statusCounts, total]
   )
 
+  function goSearch(
+    nextFilters: QuoteListFilterValues,
+    extras: { page?: number; layout?: BrowseLayout; cleared?: boolean } = {}
+  ) {
+    void navigate({
+      to: "/",
+      search: searchFromFilters(nextFilters, {
+        page: extras.page ?? 0,
+        layout: extras.layout ?? layout,
+        cleared: extras.cleared,
+      }),
+      replace: true,
+    })
+  }
+
   function applyNow(values: QuoteListFilterValues) {
     const parsed = quoteListFiltersSchema.safeParse(values)
     if (!parsed.success) {
       void form.handleSubmit()
       return
     }
-    setApplied(parsed.data)
-    setPagination((prev) => ({ ...prev, pageIndex: 0 }))
+    goSearch(parsed.data, { page: 0 })
   }
 
   function clearFilters() {
     const cleared = createEmptyQuoteListFilters()
-    setFormDefaults(cleared)
     form.reset(cleared)
-    setApplied(cleared)
-    setPagination((prev) => ({ ...prev, pageIndex: 0 }))
+    goSearch(cleared, { page: 0, cleared: true })
   }
 
   function setBrowseView(view: BrowseView) {
@@ -423,12 +199,8 @@ function QuotesListPage() {
   }
 
   function setBrowseLayout(next: BrowseLayout) {
-    setLayout(next)
     writeBrowseLayout(next)
-    setPagination({
-      pageIndex: 0,
-      pageSize: next === "board" ? BOARD_PAGE_SIZE : LIST_PAGE_SIZE,
-    })
+    goSearch(applied, { page: 0, layout: next })
   }
 
   function openQuote(quoteId: string) {
@@ -437,6 +209,16 @@ function QuotesListPage() {
       params: { quoteId },
     })
   }
+
+  const pagination: PaginationState = { pageIndex, pageSize }
+
+  useEffect(() => {
+    if (!listQuery.data) return
+    const maxPage = Math.max(0, Math.ceil(total / pageSize) - 1)
+    if (pageIndex > maxPage) {
+      goSearch(applied, { page: maxPage })
+    }
+  }, [applied, listQuery.data, pageIndex, pageSize, total])
 
   const emptyMessage =
     activeFilterCount > 0
@@ -449,22 +231,18 @@ function QuotesListPage() {
         trailing={
           <Button
             size="sm"
-            disabled={pending}
+            disabled={mutations.create.isPending}
             onClick={() => {
-              setPending(true)
-              void createQuote()
-                .then((detail) => {
-                  void navigate({
-                    to: "/$quoteId",
-                    params: { quoteId: detail.quote.id },
-                  })
+              void mutations.create.mutateAsync().then((detail) => {
+                void navigate({
+                  to: "/$quoteId",
+                  params: { quoteId: detail.quote.id },
                 })
-                .catch((err: Error) => toast.error(err.message))
-                .finally(() => setPending(false))
+              })
             }}
           >
             <PlusIcon className="size-4" />
-            {pending ? "Creating…" : "New quote"}
+            {mutations.create.isPending ? "Creating…" : "New quote"}
           </Button>
         }
       />
@@ -520,280 +298,15 @@ function QuotesListPage() {
         </ToggleGroup>
       </div>
 
-      <form
-        className="flex flex-col gap-3"
-        onSubmit={(event) => {
-          event.preventDefault()
-          event.stopPropagation()
-          void form.handleSubmit()
-        }}
-      >
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <form.Field name="ownerUserId">
-            {(field) => (
-              <FilterCombobox
-                value={field.state.value}
-                options={ownerOptions}
-                emptyLabel="All owners"
-                placeholder="All owners"
-                aria-label="Owner"
-                onValueChange={(value) => {
-                  field.handleChange(value)
-                  applyNow({ ...form.state.values, ownerUserId: value })
-                }}
-              />
-            )}
-          </form.Field>
-
-          <form.Field name="mode">
-            {(field) => (
-              <MultiSelectFilter
-                label="Mode"
-                showLabel={false}
-                options={modeOptions}
-                value={field.state.value}
-                emptyLabel="All modes"
-                onValueChange={(value) => {
-                  field.handleChange(value)
-                  applyNow({ ...form.state.values, mode: value })
-                }}
-              />
-            )}
-          </form.Field>
-
-          <form.Field name="customer">
-            {(field) => (
-              <div className="relative">
-                <MagnifyingGlassIcon className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  className="pl-8"
-                  placeholder="Search customer"
-                  aria-label="Customer"
-                  value={field.state.value}
-                  onBlur={() => {
-                    field.handleBlur()
-                    applyNow({
-                      ...form.state.values,
-                      customer: field.state.value,
-                    })
-                  }}
-                  onChange={(e) => field.handleChange(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault()
-                      applyNow({
-                        ...form.state.values,
-                        customer: field.state.value,
-                      })
-                    }
-                  }}
-                />
-              </div>
-            )}
-          </form.Field>
-
-          <form.Field name="q">
-            {(field) => (
-              <div className="relative">
-                <MagnifyingGlassIcon className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  className="pl-8 font-mono"
-                  placeholder="Search ID"
-                  aria-label="Quote ID"
-                  value={field.state.value}
-                  onBlur={() => {
-                    field.handleBlur()
-                    applyNow({ ...form.state.values, q: field.state.value })
-                  }}
-                  onChange={(e) => field.handleChange(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault()
-                      applyNow({ ...form.state.values, q: field.state.value })
-                    }
-                  }}
-                />
-              </div>
-            )}
-          </form.Field>
-        </div>
-
-        <Collapsible open={advancedOpen} onOpenChange={setAdvancedOpen}>
-          <div className="flex flex-wrap items-center gap-3">
-            <CollapsibleTrigger
-              render={
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="gap-1.5 px-0 text-muted-foreground hover:bg-transparent hover:text-foreground aria-expanded:bg-transparent aria-expanded:text-muted-foreground dark:hover:bg-transparent dark:aria-expanded:bg-transparent"
-                />
-              }
-            >
-              More filters
-              <CaretDownIcon
-                className={`size-3.5 transition-transform ${advancedOpen ? "rotate-180" : ""}`}
-              />
-            </CollapsibleTrigger>
-            {activeFilterCount > 0 ? (
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                className="text-muted-foreground"
-                onClick={clearFilters}
-              >
-                Clear all
-              </Button>
-            ) : null}
-          </div>
-
-          <CollapsibleContent className="flex flex-col gap-3 pt-3">
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              <form.Field name="companyType">
-                {(field) => (
-                  <MultiSelectFilter
-                    label="Company type"
-                    options={companyTypeOptions}
-                    value={field.state.value}
-                    emptyLabel="All types"
-                    onValueChange={(value) => {
-                      field.handleChange(value)
-                      applyNow({ ...form.state.values, companyType: value })
-                    }}
-                  />
-                )}
-              </form.Field>
-
-              <div className="flex flex-col gap-1.5">
-                <Label>Created within date range</Label>
-                <form.Subscribe
-                  selector={(state) =>
-                    [state.values.createdFrom, state.values.createdTo] as const
-                  }
-                >
-                  {([createdFrom, createdTo]) => (
-                    <DateRangePickerInput
-                      startDate={createdFrom}
-                      endDate={createdTo}
-                      opens="right"
-                      placeholder="Select created range"
-                      aria-label="Created within date range"
-                      onRangeChange={({ startDate, endDate }) => {
-                        form.setFieldValue("createdFrom", startDate)
-                        form.setFieldValue("createdTo", endDate)
-                        applyNow({
-                          ...form.state.values,
-                          createdFrom: startDate,
-                          createdTo: endDate,
-                        })
-                      }}
-                    />
-                  )}
-                </form.Subscribe>
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <Label>Expiring within date range</Label>
-                <form.Subscribe
-                  selector={(state) =>
-                    [state.values.expiringFrom, state.values.expiringTo] as const
-                  }
-                >
-                  {([expiringFrom, expiringTo]) => (
-                    <DateRangePickerInput
-                      startDate={expiringFrom}
-                      endDate={expiringTo}
-                      opens="right"
-                      placeholder="Select expiring range"
-                      aria-label="Expiring within date range"
-                      onRangeChange={({ startDate, endDate }) => {
-                        form.setFieldValue("expiringFrom", startDate)
-                        form.setFieldValue("expiringTo", endDate)
-                        applyNow({
-                          ...form.state.values,
-                          expiringFrom: startDate,
-                          expiringTo: endDate,
-                        })
-                      }}
-                    />
-                  )}
-                </form.Subscribe>
-              </div>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <form.Field name="origin">
-                {(field) => (
-                  <div className="flex flex-col gap-1.5">
-                    <Label>Origin</Label>
-                    <LocationCombobox
-                      value={field.state.value}
-                      aria-label="Origin"
-                      placeholder="Name or UNLOCODE"
-                      onValueChange={(value) => {
-                        field.handleChange(value)
-                        applyNow({ ...form.state.values, origin: value })
-                      }}
-                    />
-                  </div>
-                )}
-              </form.Field>
-
-              <form.Field name="pol">
-                {(field) => (
-                  <div className="flex flex-col gap-1.5">
-                    <Label>POL</Label>
-                    <LocationCombobox
-                      value={field.state.value}
-                      aria-label="POL"
-                      placeholder="Name or UNLOCODE"
-                      onValueChange={(value) => {
-                        field.handleChange(value)
-                        applyNow({ ...form.state.values, pol: value })
-                      }}
-                    />
-                  </div>
-                )}
-              </form.Field>
-
-              <form.Field name="pod">
-                {(field) => (
-                  <div className="flex flex-col gap-1.5">
-                    <Label>POD</Label>
-                    <LocationCombobox
-                      value={field.state.value}
-                      aria-label="POD"
-                      placeholder="Name or UNLOCODE"
-                      onValueChange={(value) => {
-                        field.handleChange(value)
-                        applyNow({ ...form.state.values, pod: value })
-                      }}
-                    />
-                  </div>
-                )}
-              </form.Field>
-
-              <form.Field name="destination">
-                {(field) => (
-                  <div className="flex flex-col gap-1.5">
-                    <Label>Destination</Label>
-                    <LocationCombobox
-                      value={field.state.value}
-                      aria-label="Destination"
-                      placeholder="Name or UNLOCODE"
-                      onValueChange={(value) => {
-                        field.handleChange(value)
-                        applyNow({ ...form.state.values, destination: value })
-                      }}
-                    />
-                  </div>
-                )}
-              </form.Field>
-            </div>
-          </CollapsibleContent>
-        </Collapsible>
-      </form>
+      <QuoteListFiltersForm
+        form={form}
+        ownerOptions={ownerOptions}
+        advancedOpen={advancedOpen}
+        onAdvancedOpenChange={setAdvancedOpen}
+        activeFilterCount={activeFilterCount}
+        onApplyNow={applyNow}
+        onClearFilters={clearFilters}
+      />
       </div>
 
       <div className="min-h-0 flex-1 overflow-hidden">
@@ -806,12 +319,26 @@ function QuotesListPage() {
             loading={loading}
             emptyMessage={emptyMessage}
             onOpen={openQuote}
-            onStatusChange={handleStatusChange}
-            onOwnerChange={handleOwnerChange}
-            onSend={handleSend}
-            onMarkOutcome={handleMarkOutcome}
-            onRevise={handleRevise}
-            onCreateBooking={handleCreateBooking}
+            onStatusChange={(quoteId, status) =>
+              mutations.status.mutateAsync({ quoteId, status })
+            }
+            onOwnerChange={(quoteId, ownerUserId) =>
+              mutations.owner.mutateAsync({ quoteId, ownerUserId })
+            }
+            onSend={(quoteId) => mutations.send.mutateAsync(quoteId)}
+            onMarkOutcome={(quoteId, status) =>
+              mutations.outcome.mutateAsync({ quoteId, status })
+            }
+            onRevise={async (quoteId) => {
+              const next = await mutations.revise.mutateAsync(quoteId)
+              void navigate({
+                to: "/$quoteId",
+                params: { quoteId: next.quote.id },
+              })
+            }}
+            onCreateBooking={(quoteId) =>
+              mutations.booking.mutateAsync(quoteId)
+            }
           />
         ) : (
           <QuoteIssueList
@@ -821,12 +348,26 @@ function QuotesListPage() {
             loading={loading}
             emptyMessage={emptyMessage}
             onOpen={openQuote}
-            onStatusChange={handleStatusChange}
-            onOwnerChange={handleOwnerChange}
-            onSend={handleSend}
-            onMarkOutcome={handleMarkOutcome}
-            onRevise={handleRevise}
-            onCreateBooking={handleCreateBooking}
+            onStatusChange={(quoteId, status) =>
+              mutations.status.mutateAsync({ quoteId, status })
+            }
+            onOwnerChange={(quoteId, ownerUserId) =>
+              mutations.owner.mutateAsync({ quoteId, ownerUserId })
+            }
+            onSend={(quoteId) => mutations.send.mutateAsync(quoteId)}
+            onMarkOutcome={(quoteId, status) =>
+              mutations.outcome.mutateAsync({ quoteId, status })
+            }
+            onRevise={async (quoteId) => {
+              const next = await mutations.revise.mutateAsync(quoteId)
+              void navigate({
+                to: "/$quoteId",
+                params: { quoteId: next.quote.id },
+              })
+            }}
+            onCreateBooking={(quoteId) =>
+              mutations.booking.mutateAsync(quoteId)
+            }
           />
         )}
       </div>
@@ -836,7 +377,9 @@ function QuotesListPage() {
           total={total}
           pagination={pagination}
           disabled={loading}
-          onPaginationChange={setPagination}
+          onPaginationChange={(next) => {
+            goSearch(applied, { page: next.pageIndex, layout })
+          }}
         />
       </div>
       </div>

@@ -31,3 +31,7 @@ export const notifications = notificationsSchema.table(
     index("notifications_created_at_idx").on(table.createdAt),
   ]
 )
+
+export type NotificationsSchema = typeof notificationsSchema
+export type NotificationRow = typeof notifications.$inferSelect
+export type NotificationInsert = typeof notifications.$inferInsert

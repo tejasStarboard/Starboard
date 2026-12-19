@@ -11,6 +11,7 @@ export {
   QUOTE_EVENT_TYPE_LABELS,
   formatQuoteEventType,
   QUOTE_LIST_MODES,
+  optionValues,
   LANE_MODE_OPTIONS,
   P2P_SERVICE_TYPES,
   isP2pServiceType,

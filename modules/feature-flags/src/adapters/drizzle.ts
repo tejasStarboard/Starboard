@@ -1,4 +1,4 @@
-import { flagOverrides, flags, type Db } from "@workspace/db"
+import { flagOverrides, flags, type Db, type FlagRow } from "@workspace/db"
 import type { JsonObject } from "@workspace/module-kit"
 import { and, eq } from "drizzle-orm"
 
@@ -24,7 +24,7 @@ function rulesFromJson(
   return { allowUserIds, attributeRules }
 }
 
-function toDefinition(row: typeof flags.$inferSelect): FlagDefinition {
+function toDefinition(row: FlagRow): FlagDefinition {
   return {
     key: row.key,
     enabled: row.enabled,

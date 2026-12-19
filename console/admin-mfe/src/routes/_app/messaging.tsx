@@ -1,27 +1,37 @@
 import { useForm } from "@tanstack/react-form"
 import { createColumnHelper } from "@tanstack/react-table"
 import { createFileRoute } from "@tanstack/react-router"
-import { toast } from "@workspace/shell-kit"
+import { toast, useQueryErrorToast } from "@workspace/shell-kit"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@workspace/ui/components/alert-dialog"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { Switch } from "@workspace/ui/components/switch"
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useMemo, useState } from "react"
 
 import { DataTable, type DataTableFeatures } from "@/components/data-table"
-import { adminFetch } from "@/lib/admin-api"
+import {
+  useAnnouncements,
+  useDeleteAnnouncement,
+  useMessagingBanner,
+  usePublishAnnouncement,
+  useSaveBanner,
+  type Announcement,
+  type MessagingBanner,
+} from "@/hooks/use-admin-messaging"
 import { announcementSchema, bannerSchema } from "@/lib/admin-schemas"
 
 export const Route = createFileRoute("/_app/messaging")({
   component: MessagingPage,
 })
-
-type Banner = { message: string; enabled: boolean }
-type Announcement = {
-  id: string
-  title: string
-  body: string
-  publishedAt: string | null
-}
 
 const columnHelper = createColumnHelper<DataTableFeatures, Announcement>()
 
@@ -67,55 +77,35 @@ function createAnnouncementColumns(onRemove: (id: string) => void) {
 }
 
 function MessagingPage() {
-  const [bannerDefaults, setBannerDefaults] = useState<Banner>({
-    message: "",
-    enabled: false,
-  })
-  const [bannerKey, setBannerKey] = useState(0)
-  const [items, setItems] = useState<Announcement[]>([])
+  const bannerQuery = useMessagingBanner()
+  const announcementsQuery = useAnnouncements()
+  const remove = useDeleteAnnouncement()
+  const items = announcementsQuery.data ?? []
+  const [deleteId, setDeleteId] = useState<string | null>(null)
+  const bannerDefaults = {
+    message: bannerQuery.data?.message ?? "",
+    enabled: Boolean(bannerQuery.data?.enabled),
+  }
 
-  const refresh = useCallback(async () => {
-    try {
-      const [b, a] = await Promise.all([
-        adminFetch<Banner>("/admin/messaging/banner"),
-        adminFetch<{ items: Announcement[] }>("/admin/messaging/announcements"),
-      ])
-      setBannerDefaults({
-        message: b.message ?? "",
-        enabled: Boolean(b.enabled),
-      })
-      setBannerKey((k) => k + 1)
-      setItems(a.items ?? [])
-    } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : "Failed to load messaging"
-      )
-    }
-  }, [])
-
-  useEffect(() => {
-    void refresh()
-  }, [refresh])
-
-  const remove = useCallback(
-    async (id: string) => {
-      try {
-        await adminFetch(`/admin/messaging/announcements/${id}`, {
-          method: "DELETE",
-        })
-        toast.success("Announcement deleted")
-        await refresh()
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Delete failed")
-      }
-    },
-    [refresh]
-  )
+  useQueryErrorToast(bannerQuery.error)
+  useQueryErrorToast(announcementsQuery.error)
 
   const columns = useMemo(
-    () => createAnnouncementColumns((id) => void remove(id)),
-    [remove]
+    () => createAnnouncementColumns(setDeleteId),
+    []
   )
+
+  const confirmDelete = () => {
+    if (!deleteId) return
+    const id = deleteId
+    setDeleteId(null)
+    void remove
+      .mutateAsync(id)
+      .then(() => toast.success("Announcement deleted"))
+      .catch((err: unknown) =>
+        toast.error(err instanceof Error ? err.message : "Delete failed")
+      )
+  }
 
   return (
     <div className="flex flex-col gap-8 p-6">
@@ -127,29 +117,51 @@ function MessagingPage() {
       </div>
 
       <BannerForm
-        key={bannerKey}
+        key={`${bannerDefaults.message}:${String(bannerDefaults.enabled)}`}
         defaults={bannerDefaults}
-        onSaved={() => void refresh()}
       />
 
-      <AnnouncementForm onPublished={() => void refresh()} />
+      <AnnouncementForm />
 
       <DataTable
         columns={columns}
         data={items}
-        emptyMessage="No announcements yet."
+        emptyMessage={
+          announcementsQuery.isPending ? "Loading…" : "No announcements yet."
+        }
       />
+
+      <AlertDialog
+        open={deleteId != null}
+        onOpenChange={(open) => {
+          if (!open) setDeleteId(null)
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this announcement?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This removes the announcement from the product. This cannot be
+              undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={remove.isPending || deleteId == null}
+              onClick={confirmDelete}
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }
 
-function BannerForm({
-  defaults,
-  onSaved,
-}: {
-  defaults: Banner
-  onSaved: () => void
-}) {
+function BannerForm({ defaults }: { defaults: MessagingBanner }) {
+  const save = useSaveBanner()
   const form = useForm({
     defaultValues: defaults,
     validators: {
@@ -157,12 +169,8 @@ function BannerForm({
     },
     onSubmit: async ({ value }) => {
       try {
-        await adminFetch("/admin/messaging/banner", {
-          method: "PUT",
-          body: JSON.stringify(value),
-        })
+        await save.mutateAsync(value)
         toast.success("Banner saved")
-        onSaved()
       } catch (err) {
         toast.error(err instanceof Error ? err.message : "Banner save failed")
       }
@@ -212,7 +220,8 @@ function BannerForm({
   )
 }
 
-function AnnouncementForm({ onPublished }: { onPublished: () => void }) {
+function AnnouncementForm() {
+  const publish = usePublishAnnouncement()
   const form = useForm({
     defaultValues: { title: "", body: "" },
     validators: {
@@ -220,17 +229,9 @@ function AnnouncementForm({ onPublished }: { onPublished: () => void }) {
     },
     onSubmit: async ({ value, formApi }) => {
       try {
-        await adminFetch("/admin/messaging/announcements", {
-          method: "POST",
-          body: JSON.stringify({
-            title: value.title,
-            body: value.body,
-            publishedAt: new Date().toISOString(),
-          }),
-        })
+        await publish.mutateAsync({ title: value.title, body: value.body })
         formApi.reset()
         toast.success("Announcement published")
-        onPublished()
       } catch (err) {
         toast.error(err instanceof Error ? err.message : "Publish failed")
       }

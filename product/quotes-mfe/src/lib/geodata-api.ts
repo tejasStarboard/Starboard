@@ -1,3 +1,5 @@
+import { ApiHttpError, apiRequest } from "@workspace/api-client"
+
 export type GeodataLocationHit = {
   id: string
   code: string
@@ -57,12 +59,8 @@ export type GatewayCandidate = {
   score: number
 }
 
-async function parseJson<T>(res: Response): Promise<T> {
-  if (!res.ok) {
-    const text = await res.text().catch(() => "")
-    throw new Error(text || `Request failed (${res.status})`)
-  }
-  return (await res.json()) as T
+function isStatus(err: unknown, status: number): boolean {
+  return err instanceof ApiHttpError && err.status === status
 }
 
 export function toQuoteLocationKind(
@@ -85,23 +83,24 @@ export async function searchGeodataLocations(
   params.set("limit", String(limit))
   if (opts?.kinds?.length) params.set("kinds", opts.kinds.join(","))
   if (opts?.countryCode) params.set("countryCode", opts.countryCode)
-  const res = await fetch(`/api/v1/geodata/locations/search?${params}`, {
-    credentials: "include",
-  })
-  const body = await parseJson<{ hits: GeodataLocationHit[] }>(res)
+  const body = await apiRequest<{ hits: GeodataLocationHit[] }>(
+    `/api/v1/geodata/locations/search?${params}`
+  )
   return body.hits
 }
 
 export async function getGeodataLocation(
   code: string
 ): Promise<GeodataLocationHit | null> {
-  const res = await fetch(
-    `/api/v1/geodata/locations/${encodeURIComponent(code)}`,
-    { credentials: "include" }
-  )
-  if (res.status === 404) return null
-  const body = await parseJson<{ location: GeodataLocationHit }>(res)
-  return body.location
+  try {
+    const body = await apiRequest<{ location: GeodataLocationHit }>(
+      `/api/v1/geodata/locations/${encodeURIComponent(code)}`
+    )
+    return body.location
+  } catch (err) {
+    if (isStatus(err, 404)) return null
+    throw err
+  }
 }
 
 export async function resolveGeodataLocation(input: {
@@ -110,19 +109,16 @@ export async function resolveGeodataLocation(input: {
   preferKinds?: string[]
   limit?: number
 }): Promise<Array<{ location: GeodataLocationHit; reason: string; score: number }>> {
-  const res = await fetch("/api/v1/geodata/locations/resolve", {
-    method: "POST",
-    credentials: "include",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(input),
-  })
-  const body = await parseJson<{
+  const body = await apiRequest<{
     candidates: Array<{
       location: GeodataLocationHit
       reason: string
       score: number
     }>
-  }>(res)
+  }>("/api/v1/geodata/locations/resolve", {
+    method: "POST",
+    body: JSON.stringify(input),
+  })
   return body.candidates
 }
 
@@ -134,13 +130,13 @@ export async function findGateways(input: {
   radiusKm?: number
   limit?: number
 }): Promise<GatewayCandidate[]> {
-  const res = await fetch("/api/v1/geodata/locations/gateways", {
-    method: "POST",
-    credentials: "include",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(input),
-  })
-  const body = await parseJson<{ gateways: GatewayCandidate[] }>(res)
+  const body = await apiRequest<{ gateways: GatewayCandidate[] }>(
+    "/api/v1/geodata/locations/gateways",
+    {
+      method: "POST",
+      body: JSON.stringify(input),
+    }
+  )
   return body.gateways
 }
 
@@ -151,37 +147,47 @@ export async function autocompletePlaces(
   const params = new URLSearchParams({ input })
   if (opts?.types) params.set("types", opts.types)
   if (opts?.limit) params.set("limit", String(opts.limit))
-  const res = await fetch(`/api/v1/geodata/places/autocomplete?${params}`, {
-    credentials: "include",
-  })
-  if (res.status === 503) return []
-  const body = await parseJson<{ predictions: PlacePrediction[] }>(res)
-  return body.predictions
+  try {
+    const body = await apiRequest<{ predictions: PlacePrediction[] }>(
+      `/api/v1/geodata/places/autocomplete?${params}`
+    )
+    return body.predictions
+  } catch (err) {
+    if (isStatus(err, 503)) return []
+    throw err
+  }
 }
 
 export async function getPlaceDetails(
   placeId: string
 ): Promise<PlaceAddress | null> {
   const params = new URLSearchParams({ place_id: placeId })
-  const res = await fetch(`/api/v1/geodata/places/details?${params}`, {
-    credentials: "include",
-  })
-  if (res.status === 404 || res.status === 503) return null
-  const body = await parseJson<{ address: PlaceAddress }>(res)
-  return body.address
+  try {
+    const body = await apiRequest<{ address: PlaceAddress }>(
+      `/api/v1/geodata/places/details?${params}`
+    )
+    return body.address
+  } catch (err) {
+    if (isStatus(err, 404) || isStatus(err, 503)) return null
+    throw err
+  }
 }
 
 export async function geocodeAddress(input: {
   address: string
   countryHint?: string
 }): Promise<GeocodeResult | null> {
-  const res = await fetch("/api/v1/geodata/places/geocode", {
-    method: "POST",
-    credentials: "include",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(input),
-  })
-  if (res.status === 404 || res.status === 503) return null
-  const body = await parseJson<{ result: GeocodeResult }>(res)
-  return body.result
+  try {
+    const body = await apiRequest<{ result: GeocodeResult }>(
+      "/api/v1/geodata/places/geocode",
+      {
+        method: "POST",
+        body: JSON.stringify(input),
+      }
+    )
+    return body.result
+  } catch (err) {
+    if (isStatus(err, 404) || isStatus(err, 503)) return null
+    throw err
+  }
 }

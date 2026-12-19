@@ -1,28 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router"
-import { toast } from "@workspace/shell-kit"
+import { useQueryErrorToast } from "@workspace/shell-kit"
 import { Button } from "@workspace/ui/components/button"
-import { useCallback, useEffect, useState } from "react"
 
-import { adminFetch } from "@/lib/admin-api"
+import { useAdminHealth } from "@/hooks/use-admin-health"
 
 export const Route = createFileRoute("/_app/health")({
   component: HealthPage,
 })
 
 function HealthPage() {
-  const [data, setData] = useState<unknown>(null)
-
-  const refresh = useCallback(async () => {
-    try {
-      setData(await adminFetch("/admin/health"))
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Health check failed")
-    }
-  }, [])
-
-  useEffect(() => {
-    void refresh()
-  }, [refresh])
+  const query = useAdminHealth()
+  useQueryErrorToast(query.error)
 
   return (
     <div className="flex flex-col gap-6 p-6">
@@ -37,13 +25,13 @@ function HealthPage() {
           type="button"
           variant="outline"
           size="sm"
-          onClick={() => void refresh()}
+          onClick={() => void query.refetch()}
         >
           Refresh
         </Button>
       </div>
       <pre className="overflow-auto border border-border bg-muted/30 p-4 text-xs">
-        {data ? JSON.stringify(data, null, 2) : "Loading…"}
+        {query.data ? JSON.stringify(query.data, null, 2) : "Loading…"}
       </pre>
     </div>
   )

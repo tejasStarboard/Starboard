@@ -14,9 +14,10 @@ import {
   PopoverTrigger,
 } from "@workspace/ui/components/popover"
 import { cn } from "@workspace/ui/lib/utils"
-import { useMemo, useState } from "react"
+import { useMemo } from "react"
 
 import { QuoteOwnerAvatar } from "@/components/shared/quote-owner-avatar"
+import { useAsyncSelectAction } from "@/hooks/use-async-select-action"
 
 export type QuoteOwnerOption = {
   id: string
@@ -46,8 +47,7 @@ export function QuoteOwnerSelect({
   variant = "icon",
   onOwnerChange,
 }: QuoteOwnerSelectProps) {
-  const [open, setOpen] = useState(false)
-  const [pending, setPending] = useState(false)
+  const { open, setOpen, pending, run } = useAsyncSelectAction()
 
   const options = useMemo(() => {
     const list = owners.map((owner) => ({
@@ -75,9 +75,7 @@ export function QuoteOwnerSelect({
       setOpen(false)
       return
     }
-    setPending(true)
-    setOpen(false)
-    void Promise.resolve(onOwnerChange(next)).finally(() => setPending(false))
+    run(() => onOwnerChange(next))
   }
 
   return (

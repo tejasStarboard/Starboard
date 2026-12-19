@@ -1,0 +1,35 @@
+---
+description: Cap authored source files at 500 lines
+alwaysApply: true
+---
+
+# File size cap: 500 lines
+
+Keep each authored source file at **500 lines or fewer**. 500 is a hard tripwire, not a target. Split earlier when a file mixes two jobs.
+
+## Required
+
+- Count physical lines, including blanks and comments.
+- New files must stay at or under 500 lines.
+- When editing a file that is already over 500 lines, split it in the same change. Do not add more code to it.
+- Split along real seams: DAO vs mapping, route vs components, schemas vs handlers, list vs detail, types vs fetch.
+- Prefer extracting shared helpers over copying the same block into several files.
+
+## Do not
+
+- Grow oversized files “just this once”.
+- Split into tiny one-function files with no independent concern.
+- Apply the cap to generated or vendored files: `**/routeTree.gen.ts`, `modules/db/drizzle/**`, `**/*.hbs`, lockfiles, and `internals/ui/src/components/**` (shadcn copies).
+
+## Examples
+
+```text
+# BAD — one 2700-line DAO that lists, maps, saves, restores, and books
+services/quotes-svc/src/dao/quote.dao.ts
+
+# GOOD — same behavior, files under the cap
+dao/quote-list.dao.ts
+dao/quote-write.dao.ts
+dao/quote-history.dao.ts
+dao/quote-map.ts
+```

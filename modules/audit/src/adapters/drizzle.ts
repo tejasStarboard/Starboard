@@ -1,14 +1,26 @@
 import type { Db } from "@workspace/db"
-import { auditEvents, user } from "@workspace/db/schema"
+import { auditEvents, user, type AuditEventRow } from "@workspace/db/schema"
 import { and, asc, desc, eq, gte, isNotNull, lte, or, sql } from "drizzle-orm"
 
 import type {
+  AuditEvent,
   AuditEventInput,
   AuditFacets,
   AuditListInput,
   AuditListResult,
   AuditPort,
 } from "../port"
+
+function mapAuditEvent(row: AuditEventRow): AuditEvent {
+  return {
+    id: row.id,
+    actor: row.actor,
+    action: row.action,
+    resource: row.resource,
+    metadata: row.metadata ?? undefined,
+    createdAt: row.createdAt,
+  }
+}
 
 function actorEmail(value: string): string {
   const trimmed = value.trim()
@@ -72,14 +84,7 @@ export class DrizzleAuditAdapter implements AuditPort {
         : null
 
     return {
-      items: page.map((r) => ({
-        id: r.id,
-        actor: r.actor,
-        action: r.action,
-        resource: r.resource,
-        metadata: r.metadata ?? undefined,
-        createdAt: r.createdAt,
-      })),
+      items: page.map(mapAuditEvent),
       nextCursor,
     }
   }

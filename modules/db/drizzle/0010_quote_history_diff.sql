@@ -1,0 +1,1 @@
+ALTER TABLE "quotes"."quote_history" ADD COLUMN "diff" jsonb;

@@ -1,7 +1,7 @@
 import { useForm } from "@tanstack/react-form"
 import { createFileRoute, useNavigate } from "@tanstack/react-router"
-import { useAuth } from "@workspace/auth/react"
-import { toast } from "@workspace/shell-kit"
+import { useAuth, useOrgs } from "@workspace/auth/react"
+import { toast, useQueryErrorToast } from "@workspace/shell-kit"
 import { Button } from "@workspace/ui/components/button"
 import {
   Empty,
@@ -32,13 +32,6 @@ export const Route = createFileRoute("/select-org")({
   component: SelectOrgPage,
 })
 
-type OrgItem = {
-  id: string
-  name: string
-  slug: string
-  memberId: string
-}
-
 const createSchema = z.object({
   name: z.string().trim().min(1, "Organization name is required").max(120),
 })
@@ -48,26 +41,19 @@ function SelectOrgPage() {
   const navigate = useNavigate()
   const { next: nextRaw } = Route.useSearch()
   const next = sanitizeNextParam(nextRaw)
-  const [orgs, setOrgs] = useState<OrgItem[]>([])
-  const [loadingOrgs, setLoadingOrgs] = useState(true)
+  const shouldLoadOrgs = Boolean(
+    session && !session.isSuperAdmin && !session.activeOrganizationId
+  )
+  const orgsQuery = useOrgs(shouldLoadOrgs)
+  const orgs = orgsQuery.data ?? []
   const [selectingId, setSelectingId] = useState<string | null>(null)
+
+  useQueryErrorToast(orgsQuery.error)
 
   const finish = useCallback(() => {
     if (assignNextUrl(next)) return
     void navigate({ to: "/" })
   }, [navigate, next])
-
-  const loadOrgs = useCallback(async () => {
-    setLoadingOrgs(true)
-    try {
-      const data = await apiFetch<{ items: OrgItem[] }>("/orgs")
-      setOrgs(data.items)
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to load orgs")
-    } finally {
-      setLoadingOrgs(false)
-    }
-  }, [])
 
   useEffect(() => {
     if (isPending) return
@@ -80,10 +66,8 @@ function SelectOrgPage() {
     }
     if (session.isSuperAdmin || session.activeOrganizationId) {
       finish()
-      return
     }
-    void loadOrgs()
-  }, [isPending, session, navigate, loadOrgs, next, finish])
+  }, [isPending, session, navigate, next, finish])
 
   const selectOrg = async (organizationId: string) => {
     setSelectingId(organizationId)
@@ -135,7 +119,7 @@ function SelectOrgPage() {
 
       <section className="space-y-3">
         <h2 className="text-sm font-medium">Your organizations</h2>
-        {loadingOrgs ? (
+        {orgsQuery.isPending ? (
           <div className="flex flex-col gap-2">
             <Skeleton className="h-14 w-full" />
             <Skeleton className="h-14 w-full" />

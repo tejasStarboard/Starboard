@@ -30,3 +30,7 @@ export const usageEvents = usage.table(
     ),
   ]
 )
+
+export type UsageSchema = typeof usage
+export type UsageEventRow = typeof usageEvents.$inferSelect
+export type UsageEventInsert = typeof usageEvents.$inferInsert

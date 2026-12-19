@@ -1,3 +1,4 @@
+import { DrizzleEntityHistoryAdapter } from "@workspace/audit"
 import type { PermissionChecker } from "@workspace/auth"
 import type { Db } from "@workspace/db"
 import type { JobsPort } from "@workspace/jobs"
@@ -10,8 +11,8 @@ import { HealthController } from "./controllers/health.controller"
 import { InternalController } from "./controllers/internal.controller"
 import { PricingTierController } from "./controllers/pricing-tier.controller"
 import { QuoteController } from "./controllers/quote.controller"
-import { DrizzlePricingTierDao } from "./dao/drizzle-pricing-tier.dao"
-import { DrizzleQuoteDao } from "./dao/drizzle-quote.dao"
+import { PricingTierDao } from "./dao/pricing-tier.dao"
+import { QuoteDao } from "./dao/quote.dao"
 import { PricingTierManager } from "./managers/pricing-tier.manager"
 import { QuoteManager } from "./managers/quote.manager"
 import { PricingTierService } from "./services/pricing-tier.service"
@@ -35,9 +36,12 @@ export type QuotesSvcOptions = {
 
 /** Composition root: Controller → Manager → Service → DAO. */
 export function createQuotesSvcDeps(options: QuotesSvcOptions): QuotesSvcDeps {
-  const pricingTierDao = new DrizzlePricingTierDao(options.db)
+  const pricingTierDao = new PricingTierDao(options.db)
   const quoteService = new QuoteService(
-    new DrizzleQuoteDao(options.db),
+    new QuoteDao(
+      options.db,
+      new DrizzleEntityHistoryAdapter(options.db)
+    ),
     pricingTierDao,
     {
       jobs: options.jobs ?? null,

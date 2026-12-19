@@ -43,3 +43,9 @@ export const webhookEvents = billing.table(
   },
   (table) => [index("webhook_events_type_idx").on(table.type)]
 )
+
+export type BillingSchema = typeof billing
+export type EntitlementRow = typeof entitlements.$inferSelect
+export type EntitlementInsert = typeof entitlements.$inferInsert
+export type BillingWebhookEventRow = typeof webhookEvents.$inferSelect
+export type BillingWebhookEventInsert = typeof webhookEvents.$inferInsert

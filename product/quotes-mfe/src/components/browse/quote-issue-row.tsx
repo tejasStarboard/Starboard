@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router"
 import { Badge } from "@workspace/ui/components/badge"
 import { cn } from "@workspace/ui/lib/utils"
 import type { QuoteStatus } from "@workspace/quotes"
@@ -91,9 +92,15 @@ export function QuoteIssueRow({
       </span>
 
       <div className="flex min-w-0 flex-1 items-center gap-2">
-        <span className="truncate text-sm font-medium">
+        <Link
+          to="/$quoteId"
+          params={{ quoteId: item.id }}
+          className="truncate text-sm font-medium hover:underline focus-visible:underline focus-visible:outline-none"
+          onClick={stopRowNav}
+          onKeyDown={stopRowNav}
+        >
           {quoteIssueTitle(item)}
-        </span>
+        </Link>
         {mode ? (
           <Badge variant="outline" className="hidden shrink-0 sm:inline-flex">
             {mode}

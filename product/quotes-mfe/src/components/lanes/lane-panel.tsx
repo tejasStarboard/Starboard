@@ -18,14 +18,26 @@ import { FclLoadDetails } from "@/components/lanes/fcl-load-details"
 import { LocationCombobox } from "@/components/lanes/location-combobox"
 import { createEmptyLane, type LaneDraftValues } from "@/lib/quote-form-schema"
 
+type LaneDraftForm = {
+  Field: (props: {
+    name: string
+    children: (field: {
+      state: { value: unknown }
+      handleChange: (value: never) => void
+    }) => React.ReactNode
+  }) => React.ReactNode
+}
+
 type LanePanelProps = {
   lane: LaneDraftValues
+  form?: LaneDraftForm
   disabled?: boolean
   onChange: (lane: LaneDraftValues) => void
 }
 
 export function LanePanel({
   lane,
+  form,
   disabled = false,
   onChange,
 }: LanePanelProps) {
@@ -65,7 +77,7 @@ export function LanePanel({
       <div className="flex flex-col gap-4 border p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="text-sm font-medium">Route</h3>
+            <h3 className="text-base font-medium text-balance">Route</h3>
             <p className="text-xs text-muted-foreground">
               Plan lane mode, route, and load
             </p>
@@ -97,30 +109,62 @@ export function LanePanel({
           <div className="grid items-end gap-3 md:grid-cols-[1fr_auto_1fr]">
             <div className="flex flex-col gap-1.5">
               <Label>Pickup address</Label>
-              <AddressCombobox
-                value={lane.origin}
-                aria-label="Pickup address"
-                placeholder="Enter address, city, or zipcode"
-                disabled={disabled}
-                onValueChange={(_address, display) =>
-                  onChange({ ...lane, origin: display })
-                }
-              />
+              {form ? (
+                <form.Field name="lanes">
+                  {() => (
+                    <AddressCombobox
+                      value={lane.origin}
+                      aria-label="Pickup address"
+                      placeholder="Enter address, city, or zipcode"
+                      disabled={disabled}
+                      onValueChange={(_address, display) =>
+                        onChange({ ...lane, origin: display })
+                      }
+                    />
+                  )}
+                </form.Field>
+              ) : (
+                <AddressCombobox
+                  value={lane.origin}
+                  aria-label="Pickup address"
+                  placeholder="Enter address, city, or zipcode"
+                  disabled={disabled}
+                  onValueChange={(_address, display) =>
+                    onChange({ ...lane, origin: display })
+                  }
+                />
+              )}
             </div>
             <div className="hidden h-9 items-center justify-center text-muted-foreground md:flex">
               <TruckIcon className="size-4" aria-hidden />
             </div>
             <div className="flex flex-col gap-1.5">
               <Label>Delivery address</Label>
-              <AddressCombobox
-                value={lane.destination}
-                aria-label="Delivery address"
-                placeholder="Enter address, city, or zipcode"
-                disabled={disabled}
-                onValueChange={(_address, display) =>
-                  onChange({ ...lane, destination: display })
-                }
-              />
+              {form ? (
+                <form.Field name="lanes">
+                  {() => (
+                    <AddressCombobox
+                      value={lane.destination}
+                      aria-label="Delivery address"
+                      placeholder="Enter address, city, or zipcode"
+                      disabled={disabled}
+                      onValueChange={(_address, display) =>
+                        onChange({ ...lane, destination: display })
+                      }
+                    />
+                  )}
+                </form.Field>
+              ) : (
+                <AddressCombobox
+                  value={lane.destination}
+                  aria-label="Delivery address"
+                  placeholder="Enter address, city, or zipcode"
+                  disabled={disabled}
+                  onValueChange={(_address, display) =>
+                    onChange({ ...lane, destination: display })
+                  }
+                />
+              )}
             </div>
           </div>
         ) : (
@@ -128,25 +172,57 @@ export function LanePanel({
             <div className="grid gap-3 md:grid-cols-2">
               <div className="flex flex-col gap-1.5">
                 <Label>{isAir ? "From" : "Origin"}</Label>
-                <LocationCombobox
-                  value={lane.origin}
-                  aria-label={isAir ? "From" : "Origin"}
-                  placeholder={isAir ? "Airport" : "Port or place"}
-                  disabled={disabled}
-                  onValueChange={(origin) => onChange({ ...lane, origin })}
-                />
+                {form ? (
+                  <form.Field name="lanes">
+                    {() => (
+                      <LocationCombobox
+                        value={lane.origin}
+                        aria-label={isAir ? "From" : "Origin"}
+                        placeholder={isAir ? "Airport" : "Port or place"}
+                        disabled={disabled}
+                        onValueChange={(origin) =>
+                          onChange({ ...lane, origin })
+                        }
+                      />
+                    )}
+                  </form.Field>
+                ) : (
+                  <LocationCombobox
+                    value={lane.origin}
+                    aria-label={isAir ? "From" : "Origin"}
+                    placeholder={isAir ? "Airport" : "Port or place"}
+                    disabled={disabled}
+                    onValueChange={(origin) => onChange({ ...lane, origin })}
+                  />
+                )}
               </div>
               <div className="flex flex-col gap-1.5">
                 <Label>{isAir ? "To" : "Destination"}</Label>
-                <LocationCombobox
-                  value={lane.destination}
-                  aria-label={isAir ? "To" : "Destination"}
-                  placeholder={isAir ? "Airport" : "Port or place"}
-                  disabled={disabled}
-                  onValueChange={(destination) =>
-                    onChange({ ...lane, destination })
-                  }
-                />
+                {form ? (
+                  <form.Field name="lanes">
+                    {() => (
+                      <LocationCombobox
+                        value={lane.destination}
+                        aria-label={isAir ? "To" : "Destination"}
+                        placeholder={isAir ? "Airport" : "Port or place"}
+                        disabled={disabled}
+                        onValueChange={(destination) =>
+                          onChange({ ...lane, destination })
+                        }
+                      />
+                    )}
+                  </form.Field>
+                ) : (
+                  <LocationCombobox
+                    value={lane.destination}
+                    aria-label={isAir ? "To" : "Destination"}
+                    placeholder={isAir ? "Airport" : "Port or place"}
+                    disabled={disabled}
+                    onValueChange={(destination) =>
+                      onChange({ ...lane, destination })
+                    }
+                  />
+                )}
               </div>
             </div>
 

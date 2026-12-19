@@ -21,7 +21,8 @@ const endpointSchema = z.object({
   secret: z.string().min(8),
 })
 
-type MemoryEndpoint = z.infer<typeof endpointSchema> & { id: string }
+type EndpointInput = z.infer<typeof endpointSchema>
+type MemoryEndpoint = EndpointInput & { id: string }
 
 /** Admin registry for outbound webhook endpoints + test deliver. */
 export class AdminWebhooksController {

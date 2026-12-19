@@ -64,6 +64,34 @@
       "when": 1797590074920,
       "tag": "0008_geodata",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797670363956,
+      "tag": "0009_quote_history",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797670766960,
+      "tag": "0010_quote_history_diff",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797671065886,
+      "tag": "0011_entity_history",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797675645322,
+      "tag": "0012_quote_rate_alternatives",
+      "breakpoints": true
     }
   ]
 }

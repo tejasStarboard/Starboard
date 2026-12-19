@@ -37,3 +37,9 @@ export const announcements = admin.table(
   },
   (table) => [index("announcements_published_at_idx").on(table.publishedAt)]
 )
+
+export type AdminSchema = typeof admin
+export type BannerRow = typeof banners.$inferSelect
+export type BannerInsert = typeof banners.$inferInsert
+export type AnnouncementRow = typeof announcements.$inferSelect
+export type AnnouncementInsert = typeof announcements.$inferInsert

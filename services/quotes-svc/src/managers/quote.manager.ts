@@ -6,9 +6,12 @@ import type {
   ExportPdfResult,
   QuoteDetail,
   QuoteEventRecord,
+  QuoteHistoryRecord,
   QuoteListFilters,
   QuoteListResult,
+  QuoteMeta,
   QuoteOwnerOption,
+  RestoreHistoryInput,
   ReviseQuoteInput,
   SaveDraftInput,
   SendQuoteInput,
@@ -27,6 +30,10 @@ export class QuoteManager {
 
   listOwners(orgId: string): Promise<QuoteOwnerOption[]> {
     return this.service.listOwners(orgId)
+  }
+
+  listMeta(orgId: string): Promise<QuoteMeta> {
+    return this.service.listMeta(orgId)
   }
 
   get(orgId: string, quoteId: string): Promise<QuoteDetail> {
@@ -73,6 +80,22 @@ export class QuoteManager {
 
   listEvents(orgId: string, quoteId: string): Promise<QuoteEventRecord[]> {
     return this.service.listEvents(orgId, quoteId)
+  }
+
+  listHistory(orgId: string, quoteId: string): Promise<QuoteHistoryRecord[]> {
+    return this.service.listHistory(orgId, quoteId)
+  }
+
+  getHistoryAt(
+    orgId: string,
+    quoteId: string,
+    historyId: string
+  ): Promise<QuoteDetail> {
+    return this.service.getHistoryAt(orgId, quoteId, historyId)
+  }
+
+  restoreHistory(input: RestoreHistoryInput): Promise<QuoteDetail> {
+    return this.service.restoreHistory(input)
   }
 
   createBookingRequest(

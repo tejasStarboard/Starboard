@@ -1,26 +1,43 @@
+import { NetworkIcon } from "@phosphor-icons/react"
 import { createFileRoute } from "@tanstack/react-router"
-import { useSession } from "@workspace/auth/react"
+import { Button } from "@workspace/ui/components/button"
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@workspace/ui/components/empty"
 
 export const Route = createFileRoute("/")({
   component: HomePage,
 })
 
 function HomePage() {
-  const { session } = useSession()
-
   return (
-    <div className="flex flex-col gap-2 p-6">
-      <h1 className="text-lg font-medium">Network</h1>
-      <p className="text-sm text-muted-foreground">
-        Remote app mounted at <code>/network</code>
-        {session ? (
-          <>
-            {" "}
-            · signed in as <code>{session.user.email}</code>
-          </>
-        ) : null}
-        .
-      </p>
+    <div className="flex min-h-full flex-1 items-center justify-center p-6">
+      <Empty className="max-w-md border-0">
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <NetworkIcon weight="duotone" />
+          </EmptyMedia>
+          <EmptyTitle>Network is not ready yet</EmptyTitle>
+          <EmptyDescription>
+            Partner rates and network search are not available in this
+            workspace yet. Continue quoting from Quotes, or manage carriers
+            from Settings.
+          </EmptyDescription>
+        </EmptyHeader>
+        <EmptyContent className="flex-row flex-wrap justify-center gap-2">
+          <Button size="sm" render={<a href="/quotes" />}>
+            Open Quotes
+          </Button>
+          <Button size="sm" variant="outline" render={<a href="/settings" />}>
+            Open Settings
+          </Button>
+        </EmptyContent>
+      </Empty>
     </div>
   )
 }

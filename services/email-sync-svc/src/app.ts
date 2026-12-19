@@ -7,7 +7,7 @@ import { logger } from "hono/logger"
 import { HealthController } from "./controllers/health.controller"
 import { MailboxController } from "./controllers/mailbox.controller"
 import { WebhookController } from "./controllers/webhook.controller"
-import { DrizzleMailboxDao } from "./dao/drizzle-mailbox.dao"
+import { MailboxDao } from "./dao/mailbox.dao"
 import { WebhookManager } from "./managers/webhook.manager"
 import { ExtractService } from "./services/extract.service"
 import { WebhookService } from "./services/webhook.service"
@@ -32,7 +32,7 @@ export type EmailSyncSvcOptions = {
 export function createEmailSyncSvcDeps(
   options: EmailSyncSvcOptions
 ): EmailSyncSvcDeps {
-  const dao = new DrizzleMailboxDao(options.db)
+  const dao = new MailboxDao(options.db)
   const extractService = new ExtractService(dao, {
     quotesSvcUrl: options.quotesSvcUrl ?? "http://localhost:5300",
     internalToken: options.internalToken ?? null,

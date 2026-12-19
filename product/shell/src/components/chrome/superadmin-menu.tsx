@@ -172,7 +172,7 @@ export function SuperadminMenu() {
     <>
       <Badge
         variant={session?.impersonating ? "destructive" : "outline"}
-        className="hidden text-[10px] sm:inline-flex"
+        className="hidden text-xs sm:inline-flex"
       >
         {status}
       </Badge>

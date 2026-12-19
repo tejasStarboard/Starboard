@@ -12,3 +12,9 @@ export const createBookingRequestSchema = z.object({
 export type CreateBookingRequestBody = z.infer<
   typeof createBookingRequestSchema
 >
+
+export const restoreHistorySchema = z.object({
+  mode: z.enum(["copy", "replace"]).optional(),
+})
+
+export type RestoreHistoryBody = z.infer<typeof restoreHistorySchema>

@@ -15,7 +15,7 @@ import {
 import { HealthController } from "./controllers/health.controller"
 import { LocationController } from "./controllers/location.controller"
 import { PlacesController } from "./controllers/places.controller"
-import { DrizzleLocationDao } from "./dao/drizzle-location.dao"
+import { LocationDao } from "./dao/location.dao"
 import { LocationManager } from "./managers/location.manager"
 import { PlacesManager } from "./managers/places.manager"
 import { LocationService } from "./services/location.service"
@@ -53,7 +53,7 @@ export function createGeodataSvcDeps(
       : resolveGoogleApiKey()
   const placesClient = apiKey ? new GooglePlacesClient({ apiKey }) : null
 
-  const locationService = new LocationService(new DrizzleLocationDao(options.db))
+  const locationService = new LocationService(new LocationDao(options.db))
   const placesService = new PlacesService(placesClient, cache)
 
   return {

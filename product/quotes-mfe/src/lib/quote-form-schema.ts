@@ -2,24 +2,21 @@ import {
   COMPANY_TYPES,
   INCOTERMS,
   isP2pServiceType,
+  optionValues,
   QUOTE_LIST_MODES,
   type QuoteListMode,
 } from "@workspace/quotes"
 import { z } from "zod"
 
+import { legsForLaneSave, type RateLaneSave } from "@/lib/quote-rate-save"
+import { primaryLeg } from "@/lib/quote-legs"
 import type { QuoteDetail } from "@/lib/quotes-api"
 
-const companyTypeValues = COMPANY_TYPES.map((t) => t.value) as [
-  (typeof COMPANY_TYPES)[number]["value"],
-  ...(typeof COMPANY_TYPES)[number]["value"][],
-]
+const companyTypeValues = optionValues(COMPANY_TYPES)
 
-const serviceTypeValues = QUOTE_LIST_MODES.map((m) => m.value) as [
-  QuoteListMode,
-  ...QuoteListMode[],
-]
+const serviceTypeValues = optionValues(QUOTE_LIST_MODES)
 
-const incotermValues = INCOTERMS as unknown as [string, ...string[]]
+const incotermValues = INCOTERMS
 
 const amountString = z
   .string()
@@ -244,7 +241,7 @@ export function quoteDetailToFormValues(
   const lanes =
     detail.lanes.length > 0
       ? detail.lanes.map((lane) => {
-          const leg = lane.legs[0]
+          const leg = primaryLeg(lane.legs)
           const freight =
             leg?.chargeLines.find((line) => line.isBaseFreight) ??
             leg?.chargeLines[0]
@@ -333,7 +330,8 @@ export function quoteDetailToFormValues(
 
 export function buildSavePayload(
   detail: QuoteDetail,
-  value: QuoteDraftFormValues
+  value: QuoteDraftFormValues,
+  rates: Record<string, RateLaneSave> = {}
 ) {
   return {
     subject: detail.rfq.subject,
@@ -353,6 +351,7 @@ export function buildSavePayload(
         isAir || isP2p ? null : lane.originVia || null
       const destinationViaName =
         isAir || isP2p ? null : lane.destinationVia || null
+      const rateSave = rates[lane.key]
       return {
         sortOrder: laneIndex,
         primaryServiceType: lane.primaryServiceType,
@@ -379,14 +378,16 @@ export function buildSavePayload(
               isHazmat: cargo.isHazmat,
               notes: null,
             })),
-        legs: [
-          {
-            sortOrder: 0,
+        legs: legsForLaneSave({
+          detail,
+          lane,
+          currency: value.displayCurrency,
+          rateSave,
+          modes: {
             serviceType: lane.primaryServiceType,
-            inScope: lane.inScope,
-            scopeReason: lane.inScope ? null : "Excluded from scope",
             originName: lane.origin || null,
             destinationName: lane.destination || null,
+            inScope: lane.inScope,
             fcl: isFcl
               ? {
                   containerType: primaryContainer?.containerType ?? null,
@@ -413,21 +414,8 @@ export function buildSavePayload(
                   pickupWindow: null,
                 }
               : null,
-            chargeLines: [
-              {
-                sortOrder: 0,
-                name: "Base freight",
-                kind: "freight",
-                currency: value.displayCurrency,
-                buyAmount: lane.freightBuy,
-                sellAmount: lane.freightSell,
-                calcMethod: "flat",
-                isBaseFreight: true,
-                includedInTotal: lane.inScope,
-              },
-            ],
           },
-        ],
+        }),
       }
     }),
     chargeLines: [],

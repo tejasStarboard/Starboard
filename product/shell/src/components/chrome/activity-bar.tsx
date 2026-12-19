@@ -52,6 +52,7 @@ export function ActivityBar() {
                       type="button"
                       isActive={active}
                       tooltip={item.title}
+                      aria-label={item.title}
                       className="size-9! justify-center p-0!"
                       onClick={() => {
                         void navigate({ to: item.to })
@@ -81,6 +82,7 @@ export function ActivityBar() {
                       type="button"
                       isActive={active}
                       tooltip={item.title}
+                      aria-label={item.title}
                       className="size-9! justify-center p-0!"
                       onClick={() => {
                         void navigate({ to: item.to })

@@ -50,7 +50,7 @@ function StatusGroup({
   return (
     <Card size="sm" className="min-w-0 flex-1 gap-2">
       <CardHeader className="pb-0">
-        <CardTitle className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
+        <CardTitle className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
           {title}
         </CardTitle>
       </CardHeader>

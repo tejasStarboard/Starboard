@@ -1,6 +1,11 @@
 import { createColumnHelper } from "@tanstack/react-table"
 import { createFileRoute } from "@tanstack/react-router"
-import { toast } from "@workspace/shell-kit"
+import {
+  useAuditEvents,
+  useAuditFilters,
+  type AuditEvent,
+} from "@workspace/audit/react"
+import { useQueryErrorToast } from "@workspace/shell-kit"
 import { Button } from "@workspace/ui/components/button"
 import {
   Combobox,
@@ -24,27 +29,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/select"
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useMemo, useState } from "react"
 
 import { DataTable, type DataTableFeatures } from "@/components/data-table"
-import { adminFetch } from "@/lib/admin-api"
 
 export const Route = createFileRoute("/_app/audit")({
   component: AuditPage,
 })
-
-type AuditEvent = {
-  id: string
-  actor?: string | null
-  action: string
-  resource?: string | null
-  createdAt: string
-}
-
-type AuditFilters = {
-  actions: string[]
-  actors: string[]
-}
 
 type ActorOption = {
   value: string
@@ -101,13 +92,25 @@ const columns = columnHelper.columns([
 function AuditPage() {
   const [action, setAction] = useState("")
   const [actor, setActor] = useState("")
-  const [actions, setActions] = useState<string[]>([])
-  const [actors, setActors] = useState<string[]>([])
-  const [items, setItems] = useState<AuditEvent[]>([])
+  const [applied, setApplied] = useState({ action: "", actor: "" })
   const [page, setPage] = useState(0)
   const [cursorStack, setCursorStack] = useState<(string | null)[]>([null])
-  const [nextCursor, setNextCursor] = useState<string | null>(null)
-  const [loading, setLoading] = useState(false)
+  const filtersQuery = useAuditFilters()
+  const eventsQuery = useAuditEvents({
+    action: applied.action,
+    actor: applied.actor,
+    cursor: cursorStack[page] ?? null,
+    limit: 50,
+  })
+
+  useQueryErrorToast(filtersQuery.error)
+  useQueryErrorToast(eventsQuery.error)
+
+  const actions = filtersQuery.data?.actions ?? []
+  const actors = filtersQuery.data?.actors ?? []
+  const items = eventsQuery.data?.items ?? []
+  const nextCursor = eventsQuery.data?.nextCursor ?? null
+  const loading = eventsQuery.isFetching
 
   const actionItems = useMemo(
     () => [ALL_ACTIONS, ...actions.map((value) => ({ value, label: value }))],
@@ -129,58 +132,29 @@ function AuditPage() {
     [actionItems, action]
   )
 
-  const loadFilters = useCallback(async () => {
-    try {
-      const data = await adminFetch<AuditFilters>("/admin/audit/filters")
-      setActions(data.actions ?? [])
-      setActors(data.actors ?? [])
-    } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : "Failed to load audit filters"
-      )
-    }
-  }, [])
-
-  const loadPage = useCallback(
-    async (pageIndex: number, cursor: string | null) => {
-      setLoading(true)
-      try {
-        const params = new URLSearchParams()
-        if (action.trim()) params.set("action", action.trim())
-        if (actor.trim()) params.set("actor", actor.trim())
-        if (cursor) params.set("cursor", cursor)
-        params.set("limit", "50")
-        const data = await adminFetch<{
-          items: AuditEvent[]
-          nextCursor: string | null
-        }>(`/admin/audit?${params}`)
-        setItems(data.items ?? [])
-        setNextCursor(data.nextCursor)
-        setPage(pageIndex)
-        setCursorStack((prev) => {
-          const next = prev.slice(0, pageIndex)
-          next[pageIndex] = cursor
-          return next
-        })
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Failed to load audit")
-      } finally {
-        setLoading(false)
-      }
-    },
-    [action, actor]
-  )
-
-  useEffect(() => {
-    void loadFilters()
-  }, [loadFilters])
-
-  useEffect(() => {
-    void loadPage(0, null)
-  }, [loadPage])
-
   const canPrev = page > 0 && !loading
   const canNext = Boolean(nextCursor) && !loading
+
+  function applyFilters() {
+    setApplied({ action, actor })
+    setPage(0)
+    setCursorStack([null])
+  }
+
+  function goPrev() {
+    if (!canPrev) return
+    setPage((current) => current - 1)
+  }
+
+  function goNext() {
+    if (!canNext || !nextCursor) return
+    setCursorStack((prev) => {
+      const next = prev.slice(0, page + 1)
+      next[page + 1] = nextCursor
+      return next
+    })
+    setPage((current) => current + 1)
+  }
 
   return (
     <div className="flex flex-col gap-6 p-6">
@@ -243,11 +217,7 @@ function AuditPage() {
             </ComboboxContent>
           </Combobox>
         </label>
-        <Button
-          type="button"
-          disabled={loading}
-          onClick={() => void loadPage(0, null)}
-        >
+        <Button type="button" disabled={loading} onClick={applyFilters}>
           Filter
         </Button>
       </div>
@@ -269,8 +239,7 @@ function AuditPage() {
                 }
                 onClick={(event) => {
                   event.preventDefault()
-                  if (!canPrev) return
-                  void loadPage(page - 1, cursorStack[page - 1] ?? null)
+                  goPrev()
                 }}
               />
             </PaginationItem>
@@ -289,8 +258,7 @@ function AuditPage() {
                 }
                 onClick={(event) => {
                   event.preventDefault()
-                  if (!canNext || !nextCursor) return
-                  void loadPage(page + 1, nextCursor)
+                  goNext()
                 }}
               />
             </PaginationItem>

@@ -1,0 +1,249 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-19T10:20:00.000Z",
+  "title": "Design System: Starboard",
+  "extensions": {
+    "colorMeta": {
+      "background": {
+        "role": "neutral",
+        "displayName": "Background",
+        "canonical": "oklch(1 0 0)",
+        "tonalRamp": [
+          "oklch(0.150 0.000 0)",
+          "oklch(0.264 0.000 0)",
+          "oklch(0.379 0.000 0)",
+          "oklch(0.493 0.000 0)",
+          "oklch(0.607 0.000 0)",
+          "oklch(0.721 0.000 0)",
+          "oklch(0.836 0.000 0)",
+          "oklch(0.950 0.000 0)"
+        ]
+      },
+      "foreground": {
+        "role": "primary",
+        "displayName": "Foreground",
+        "canonical": "oklch(0.145 0 0)",
+        "tonalRamp": [
+          "oklch(0.150 0.000 0)",
+          "oklch(0.264 0.000 0)",
+          "oklch(0.379 0.000 0)",
+          "oklch(0.493 0.000 0)",
+          "oklch(0.607 0.000 0)",
+          "oklch(0.721 0.000 0)",
+          "oklch(0.836 0.000 0)",
+          "oklch(0.950 0.000 0)"
+        ]
+      },
+      "primary": {
+        "role": "primary",
+        "displayName": "Primary",
+        "canonical": "oklch(0.205 0 0)",
+        "tonalRamp": [
+          "oklch(0.150 0.000 0)",
+          "oklch(0.264 0.000 0)",
+          "oklch(0.379 0.000 0)",
+          "oklch(0.493 0.000 0)",
+          "oklch(0.607 0.000 0)",
+          "oklch(0.721 0.000 0)",
+          "oklch(0.836 0.000 0)",
+          "oklch(0.950 0.000 0)"
+        ]
+      },
+      "destructive": {
+        "role": "tertiary",
+        "displayName": "Destructive",
+        "canonical": "oklch(0.577 0.245 27.325)",
+        "tonalRamp": [
+          "oklch(0.150 0.086 27.325)",
+          "oklch(0.264 0.131 27.325)",
+          "oklch(0.379 0.177 27.325)",
+          "oklch(0.493 0.222 27.325)",
+          "oklch(0.607 0.222 27.325)",
+          "oklch(0.721 0.177 27.325)",
+          "oklch(0.836 0.131 27.325)",
+          "oklch(0.950 0.086 27.325)"
+        ]
+      },
+      "ring": {
+        "role": "neutral",
+        "displayName": "Ring",
+        "canonical": "oklch(0.52 0 0)",
+        "tonalRamp": [
+          "oklch(0.150 0.000 0)",
+          "oklch(0.264 0.000 0)",
+          "oklch(0.379 0.000 0)",
+          "oklch(0.493 0.000 0)",
+          "oklch(0.607 0.000 0)",
+          "oklch(0.721 0.000 0)",
+          "oklch(0.836 0.000 0)",
+          "oklch(0.950 0.000 0)"
+        ]
+      },
+      "sidebar-primary": {
+        "role": "secondary",
+        "displayName": "Sidebar Primary",
+        "canonical": "oklch(0.205 0 0)",
+        "tonalRamp": [
+          "oklch(0.150 0.000 0)",
+          "oklch(0.264 0.000 0)",
+          "oklch(0.379 0.000 0)",
+          "oklch(0.493 0.000 0)",
+          "oklch(0.607 0.000 0)",
+          "oklch(0.721 0.000 0)",
+          "oklch(0.836 0.000 0)",
+          "oklch(0.950 0.000 0)"
+        ]
+      },
+      "dark-sidebar-primary": {
+        "role": "secondary",
+        "displayName": "Sidebar Primary",
+        "canonical": "oklch(0.488 0.243 264.376)",
+        "tonalRamp": [
+          "oklch(0.150 0.085 264.376)",
+          "oklch(0.264 0.130 264.376)",
+          "oklch(0.379 0.175 264.376)",
+          "oklch(0.493 0.220 264.376)",
+          "oklch(0.607 0.220 264.376)",
+          "oklch(0.721 0.175 264.376)",
+          "oklch(0.836 0.130 264.376)",
+          "oklch(0.950 0.085 264.376)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "body": { "displayName": "Body", "purpose": "Default document text." },
+      "title": { "displayName": "Title", "purpose": "Settings and console page headings." },
+      "heading": { "displayName": "Heading", "purpose": "Dialog, card, sheet, and empty titles." },
+      "label": { "displayName": "Label", "purpose": "Buttons, inputs, badges, and table cells." },
+      "mono": { "displayName": "Mono", "purpose": "Quote IDs, vault paths, and the status bar." }
+    },
+    "shadows": [
+      {
+        "name": "menu",
+        "value": "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",
+        "purpose": "Dropdown, select, combobox, and context menus."
+      },
+      {
+        "name": "sheet",
+        "value": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
+        "purpose": "Sheets and toasts."
+      }
+    ],
+    "motion": [
+      {
+        "name": "overlay-fast",
+        "value": "100ms",
+        "purpose": "Dialog, menu, and select enter/exit. Reduced motion keeps fades and drops zoom/slide."
+      }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Default filled action on the quote desk.",
+      "html": "<button class=\"ds-btn-primary\">Save</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 10px;border:1px solid transparent;border-radius:0;background:oklch(0.205 0 0);color:oklch(0.985 0 0);font:500 12px/1.3 ui-sans-serif,system-ui,sans-serif} .ds-btn-primary:hover{background:oklch(0.205 0 0 / 0.8)} .ds-btn-primary:focus-visible{outline:none;border-color:oklch(0.52 0 0);box-shadow:0 0 0 1px oklch(0.52 0 0 / 0.5)} .ds-btn-primary:active{transform:translateY(1px)}"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary action with a border.",
+      "html": "<button class=\"ds-btn-outline\">Cancel</button>",
+      "css": ".ds-btn-outline{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 10px;border:1px solid oklch(0.922 0 0);border-radius:0;background:oklch(1 0 0);color:oklch(0.145 0 0);font:500 12px/1.3 ui-sans-serif,system-ui,sans-serif} .ds-btn-outline:hover{background:oklch(0.97 0 0)} .ds-btn-outline:focus-visible{outline:none;border-color:oklch(0.52 0 0);box-shadow:0 0 0 1px oklch(0.52 0 0 / 0.5)}"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Default 32px field.",
+      "html": "<input class=\"ds-input\" placeholder=\"Search customer\" />",
+      "css": ".ds-input{height:32px;width:100%;padding:4px 10px;border:1px solid oklch(0.922 0 0);border-radius:0;background:transparent;color:oklch(0.145 0 0);font:400 12px/1.3 ui-sans-serif,system-ui,sans-serif} .ds-input:focus-visible{outline:none;border-color:oklch(0.52 0 0);box-shadow:0 0 0 1px oklch(0.52 0 0 / 0.5)}"
+    },
+    {
+      "name": "Default Badge",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "Compact status or mode chip.",
+      "html": "<span class=\"ds-badge\">FCL</span>",
+      "css": ".ds-badge{display:inline-flex;align-items:center;height:20px;padding:2px 8px;border-radius:0;background:oklch(0.205 0 0);color:oklch(0.985 0 0);font:500 12px/1.3 ui-sans-serif,system-ui,sans-serif}"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Square card with a hairline ring.",
+      "html": "<article class=\"ds-card\"><h3>MSC</h3><p>Not connected</p></article>",
+      "css": ".ds-card{padding:16px;border-radius:0;background:oklch(1 0 0);color:oklch(0.145 0 0);box-shadow:0 0 0 1px oklch(0.145 0 0 / 0.1);font:400 12px/1.4 ui-sans-serif,system-ui,sans-serif} .ds-card h3{margin:0 0 8px;font:500 14px/1.3 'JetBrains Mono Variable',monospace}"
+    },
+    {
+      "name": "Activity Rail Button",
+      "kind": "nav",
+      "refersTo": "button-outline",
+      "description": "48px shell rail icon button.",
+      "html": "<button class=\"ds-nav\" aria-label=\"Quotes\">Q</button>",
+      "css": ".ds-nav{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border:0;border-radius:0;background:transparent;color:oklch(0.145 0 0);font:500 12px/1 ui-sans-serif,system-ui,sans-serif} .ds-nav:hover,.ds-nav:focus-visible{background:oklch(0.97 0 0);outline:none}"
+    },
+    {
+      "name": "Carrier Card",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "Settings carrier card with token swatch.",
+      "html": "<article class=\"ds-carrier\"><span class=\"ds-swatch\"></span><h3>Maersk</h3><p>Connected</p></article>",
+      "css": ".ds-carrier{display:flex;gap:8px;align-items:flex-start;padding:16px;border-radius:0;background:oklch(1 0 0);color:oklch(0.145 0 0);box-shadow:0 0 0 1px oklch(0.145 0 0 / 0.1);font:400 12px/1.4 ui-sans-serif,system-ui,sans-serif} .ds-swatch{width:12px;height:12px;background:oklch(0.72 0.1 220)} .ds-carrier h3{margin:0;font:500 14px/1.3 'JetBrains Mono Variable',monospace}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Quote Desk",
+    "overview": "Starboard is an operator desk. The product shell keeps a 48px icon rail, a main work surface, and a 24px status bar so quoting stays in view. Console chrome follows the same compact layout. Page titles are usually system sans; dialog, card, sheet, and empty titles use JetBrains Mono. Quote IDs, vault paths, and the status bar also use mono.\n\nConfirmed color language uses Background, Foreground, Destructive, and Sidebar Primary. The palette is near-neutral. Destructive is the only strong chroma in light mode. Dark Sidebar Primary is the blue console accent. Confirmed elevation language is lifted overlays. Cards and dialogs currently separate with a hairline ring at 10% of Foreground, while menus, sheets, and toasts use compact shadows.",
+    "keyCharacteristics": [
+      "Square controls, even though the radius token remains 0.625rem",
+      "Compact 32px default buttons and inputs, with 12px control type",
+      "Neutral surfaces, with dark mode as a first-class theme",
+      "Dense quote browsing: list rows, board cards, and a detail editor",
+      "Carrier identity shown as a token swatch beside the carrier name"
+    ],
+    "rules": [
+      {
+        "name": "The Token Name Rule",
+        "body": "Use Background, Foreground, Destructive, and Sidebar Primary as the confirmed color names. Ordinary chrome stays neutral.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ring Contrast Rule",
+        "body": "Keep Ring at or above 3:1 against Background in both themes.",
+        "section": "colors"
+      },
+      {
+        "name": "The Mono Label Rule",
+        "body": "Use JetBrains Mono for identifiers and overlay titles. Heading type stays JetBrains Mono until a dedicated typeset pass.",
+        "section": "typography"
+      },
+      {
+        "name": "The Overlay Lift Rule",
+        "body": "Separate menus, sheets, and toasts from the desk with compact shadows. Keep cards and confirm dialogs on hairline rings.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep controls, cards, badges, and dialogs square (0px radius).",
+      "Do keep JetBrains Mono on overlay titles, card titles, quote IDs, and the status bar.",
+      "Do keep Ring at or above 3:1 against Background in light and dark themes.",
+      "Do separate menus, sheets, and toasts with the menu and sheet shadows above.",
+      "Do show carrier identity with `--carrier-*` tokens and a color swatch."
+    ],
+    "donts": [
+      "Don't invent a second accent for ordinary chrome; stay on Background, Foreground, Destructive, and Sidebar Primary.",
+      "Don't swap heading type away from JetBrains Mono until a dedicated typeset pass.",
+      "Don't restore hex accent bars on carrier cards.",
+      "Don't drop visible keyboard focus rings.",
+      "Don't round the shared buttons, inputs, or cards to the unused 0.625rem radius token."
+    ]
+  }
+}

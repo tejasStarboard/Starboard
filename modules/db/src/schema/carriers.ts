@@ -88,3 +88,11 @@ export const organizationCarrierCredentialsRelations = relations(
     }),
   })
 )
+
+export type CarriersSchema = typeof carriersSchema
+export type CarrierRow = typeof carriers.$inferSelect
+export type CarrierInsert = typeof carriers.$inferInsert
+export type OrganizationCarrierCredentialRow =
+  typeof organizationCarrierCredentials.$inferSelect
+export type OrganizationCarrierCredentialInsert =
+  typeof organizationCarrierCredentials.$inferInsert

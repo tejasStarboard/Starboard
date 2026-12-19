@@ -19,7 +19,9 @@ const updateProfileSchema = z
     message: "No changes to save",
   })
 
-function toPatch(body: z.infer<typeof updateProfileSchema>): ProfileUpdate {
+type UpdateProfileBody = z.infer<typeof updateProfileSchema>
+
+function toPatch(body: UpdateProfileBody): ProfileUpdate {
   const patch: ProfileUpdate = {}
   if (body.name !== undefined) patch.name = body.name
   if (body.timezone !== undefined) patch.timezone = body.timezone

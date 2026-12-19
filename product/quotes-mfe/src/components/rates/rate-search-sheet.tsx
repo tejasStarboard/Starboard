@@ -25,11 +25,8 @@ import {
 import { Switch } from "@workspace/ui/components/switch"
 import { useEffect, useMemo, useState } from "react"
 
-import {
-  searchNetworkOffers,
-  searchRates,
-  type RateOffer,
-} from "@/lib/quotes-api"
+import { useRateOffers } from "@/hooks/use-rate-offers"
+import type { RateOffer } from "@/lib/quotes-api"
 
 export type SelectableRateKind = "contract" | "spot"
 
@@ -73,48 +70,23 @@ export function RateSearchSheet({
   const [carrierFilter, setCarrierFilter] = useState("")
   const [query, setQuery] = useState("")
   const [maxTransit, setMaxTransit] = useState("")
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [offers, setOffers] = useState<RateOffer[]>([])
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
+  const offersQuery = useRateOffers({
+    enabled: open,
+    origin,
+    destination,
+    spot: spotRates,
+  })
+  const offers = offersQuery.data ?? []
+  const loading = offersQuery.isFetching
+  const error =
+    offersQuery.error instanceof Error
+      ? offersQuery.error.message || "Could not load rates"
+      : null
 
   useEffect(() => {
     if (!open) return
-    let cancelled = false
-    setLoading(true)
-    setError(null)
     setSelectedIds(new Set())
-
-    const search = spotRates
-      ? searchNetworkOffers({
-          origin: origin || undefined,
-          destination: destination || undefined,
-        }).catch(() => searchRates({
-          origin: origin || undefined,
-          destination: destination || undefined,
-        }))
-      : searchRates({
-          origin: origin || undefined,
-          destination: destination || undefined,
-        })
-
-    void search
-      .then((items) => {
-        if (cancelled) return
-        setOffers(items)
-      })
-      .catch((err: Error) => {
-        if (cancelled) return
-        setOffers([])
-        setError(err.message || "Could not load rates")
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false)
-      })
-
-    return () => {
-      cancelled = true
-    }
   }, [destination, open, origin, spotRates])
 
   const filtered = useMemo(() => {
@@ -217,7 +189,7 @@ export function RateSearchSheet({
               <div className="flex items-end justify-between gap-3 pb-1">
                 <div className="flex flex-col gap-0.5">
                   <span className="text-xs font-medium">Spot Rates</span>
-                  <span className="text-[11px] text-muted-foreground">
+                  <span className="text-xs text-muted-foreground">
                     {spotRates ? "Showing spot / network" : "Showing contracts"}
                   </span>
                 </div>
@@ -283,7 +255,7 @@ export function RateSearchSheet({
                         ) : null}
                         <Badge
                           variant="secondary"
-                          className="text-[10px] font-normal uppercase"
+                          className="text-xs font-normal uppercase"
                         >
                           {kind}
                         </Badge>

@@ -7,6 +7,34 @@ export type ApiRequestOptions = {
   credentials?: RequestCredentials
 }
 
+export class ApiHttpError extends Error {
+  readonly status: number
+
+  constructor(status: number, message: string) {
+    super(message)
+    this.name = "ApiHttpError"
+    this.status = status
+  }
+}
+
+async function errorMessage(res: Response, path: string): Promise<string> {
+  const text = await res.text().catch(() => "")
+  if (!text) return `Request failed (${res.status})`
+  try {
+    const body = JSON.parse(text) as { message?: string; error?: string }
+    return body.message ?? body.error ?? text
+  } catch {
+    return text || `API ${res.status} ${path}`
+  }
+}
+
+async function parseBody<T>(res: Response): Promise<T> {
+  if (res.status === 204) return undefined as T
+  const text = await res.text()
+  if (!text) return undefined as T
+  return JSON.parse(text) as T
+}
+
 /**
  * Shared HTTP transport — adapters depend on this abstraction, not global fetch.
  */
@@ -25,7 +53,11 @@ export class ApiHttpTransport {
 
   async request<T>(path: string, init?: RequestInit): Promise<T> {
     const headers = new Headers(await this.#getHeaders?.())
-    if (init?.body && !headers.has("content-type")) {
+    if (
+      init?.body &&
+      !headers.has("content-type") &&
+      !(init.body instanceof FormData)
+    ) {
       headers.set("content-type", "application/json")
     }
 
@@ -36,9 +68,16 @@ export class ApiHttpTransport {
     })
 
     if (!res.ok) {
-      throw new Error(`API ${res.status} ${path}`)
+      throw new ApiHttpError(res.status, await errorMessage(res, path))
     }
 
-    return (await res.json()) as T
+    return parseBody<T>(res)
   }
+}
+
+const browserTransport = new ApiHttpTransport({ baseUrl: "" })
+
+/** Same-origin browser fetch with JSON error bodies and cookie credentials. */
+export function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
+  return browserTransport.request<T>(path, init)
 }

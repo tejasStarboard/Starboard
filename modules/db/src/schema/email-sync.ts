@@ -102,3 +102,11 @@ export const emailMessages = emailSync.table(
     ),
   ]
 )
+
+export type EmailSyncSchema = typeof emailSync
+export type MailboxRow = typeof mailboxes.$inferSelect
+export type MailboxInsert = typeof mailboxes.$inferInsert
+export type InboundNotificationRow = typeof inboundNotifications.$inferSelect
+export type InboundNotificationInsert = typeof inboundNotifications.$inferInsert
+export type EmailMessageRow = typeof emailMessages.$inferSelect
+export type EmailMessageInsert = typeof emailMessages.$inferInsert

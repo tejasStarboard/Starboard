@@ -305,3 +305,29 @@ export const invitations = auth.table(
     index("invitations_email_idx").on(table.email),
   ]
 )
+
+export type AuthSchema = typeof auth
+export type UserRow = typeof user.$inferSelect
+export type UserInsert = typeof user.$inferInsert
+export type SessionRow = typeof session.$inferSelect
+export type SessionInsert = typeof session.$inferInsert
+export type AccountRow = typeof account.$inferSelect
+export type AccountInsert = typeof account.$inferInsert
+export type VerificationRow = typeof verification.$inferSelect
+export type VerificationInsert = typeof verification.$inferInsert
+export type UsersRow = typeof users.$inferSelect
+export type UsersInsert = typeof users.$inferInsert
+export type AuditEventRow = typeof auditEvents.$inferSelect
+export type AuditEventInsert = typeof auditEvents.$inferInsert
+export type OrganizationRow = typeof organizations.$inferSelect
+export type OrganizationInsert = typeof organizations.$inferInsert
+export type RoleRow = typeof roles.$inferSelect
+export type RoleInsert = typeof roles.$inferInsert
+export type PermissionGroupRow = typeof permissionGroups.$inferSelect
+export type PermissionGroupInsert = typeof permissionGroups.$inferInsert
+export type RolePermissionGroupRow = typeof rolePermissionGroups.$inferSelect
+export type RolePermissionGroupInsert = typeof rolePermissionGroups.$inferInsert
+export type MemberRow = typeof members.$inferSelect
+export type MemberInsert = typeof members.$inferInsert
+export type InvitationRow = typeof invitations.$inferSelect
+export type InvitationInsert = typeof invitations.$inferInsert

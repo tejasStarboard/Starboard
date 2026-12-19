@@ -1,7 +1,7 @@
 import { BuildingsIcon, DotsThreeIcon } from "@phosphor-icons/react"
 import { createColumnHelper } from "@tanstack/react-table"
-import { useSession } from "@workspace/auth/react"
-import { toast } from "@workspace/shell-kit"
+import { usePermissions, useSession } from "@workspace/auth/react"
+import { useQueryErrorToast } from "@workspace/shell-kit"
 import {
   Avatar,
   AvatarFallback,
@@ -24,37 +24,17 @@ import {
   EmptyTitle,
 } from "@workspace/ui/components/empty"
 import { Skeleton } from "@workspace/ui/components/skeleton"
-import { useEffect, useMemo, useState } from "react"
+import { useMemo, useState } from "react"
 
 import { DataTable, type DataTableFeatures } from "@/components/data-table"
+import {
+  TeamMemberRemoveDialog,
+  TeamMemberRoleDialog,
+  TeamMemberViewDialog,
+} from "@/components/team-member-dialogs"
+import { useMembersQuery } from "@/hooks/use-settings-queries"
+import { initialsFrom } from "@/lib/image-upload"
 import type { TeamMember } from "@/lib/settings-schemas"
-
-type MembersResponse = {
-  members: TeamMember[]
-}
-
-async function fetchMembers(): Promise<TeamMember[]> {
-  const res = await fetch("/api/v1/settings/members", {
-    credentials: "include",
-  })
-  if (!res.ok) {
-    const body = (await res.json().catch(() => null)) as {
-      message?: string
-    } | null
-    throw new Error(body?.message ?? `Failed to load members (${res.status})`)
-  }
-  const data = (await res.json()) as MembersResponse
-  return data.members
-}
-
-function initialsFrom(name: string, email: string) {
-  const source = name.trim() || email.split("@")[0] || email
-  const parts = source.split(/[\s._-]+/).filter(Boolean)
-  if (parts.length >= 2) {
-    return `${parts[0]![0] ?? ""}${parts[1]![0] ?? ""}`.toUpperCase()
-  }
-  return source.slice(0, 2).toUpperCase()
-}
 
 function formatJoinedDate(value: string) {
   return new Intl.DateTimeFormat(undefined, {
@@ -66,125 +46,134 @@ function formatJoinedDate(value: string) {
 
 const columnHelper = createColumnHelper<DataTableFeatures, TeamMember>()
 
-const columns = columnHelper.columns([
-  columnHelper.accessor((row) => `${row.name} ${row.email}`, {
-    id: "member",
-    header: "Name",
-    cell: ({ row }) => {
-      const member = row.original
-      const initials = initialsFrom(member.name, member.email)
-
-      return (
-        <div className="flex items-center gap-3">
-          <Avatar size="sm">
-            {member.imageUrl ? (
-              <AvatarImage src={member.imageUrl} alt={member.name} />
-            ) : null}
-            <AvatarFallback>{initials}</AvatarFallback>
-          </Avatar>
-          <div className="min-w-0">
-            <p className="truncate font-medium text-foreground">
-              {member.name}
-            </p>
-            <p className="truncate text-muted-foreground">{member.email}</p>
-          </div>
-        </div>
-      )
-    },
-  }),
-  columnHelper.accessor("role", {
-    header: "Role",
-    cell: ({ row }) => <Badge variant="secondary">{row.original.role}</Badge>,
-  }),
-  columnHelper.accessor("joinedAt", {
-    header: "Date joined",
-    cell: ({ row }) => (
-      <span className="text-muted-foreground">
-        {formatJoinedDate(row.original.joinedAt)}
-      </span>
-    ),
-  }),
-  columnHelper.display({
-    id: "actions",
-    header: () => <span className="sr-only">Actions</span>,
-    cell: ({ row }) => {
-      const member = row.original
-
-      return (
-        <div className="flex justify-end">
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  className="text-muted-foreground"
-                />
-              }
-            >
-              <span className="sr-only">Open menu for {member.name}</span>
-              <DotsThreeIcon weight="bold" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="min-w-40">
-              <DropdownMenuItem
-                onClick={() => toast.info(`View ${member.name}`)}
-              >
-                View
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={() => toast.info(`Manage role for ${member.name}`)}
-              >
-                Manage role
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                variant="destructive"
-                onClick={() => toast.info(`Remove ${member.name}`)}
-              >
-                Remove
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-      )
-    },
-  }),
-])
+type TeamAction = "view" | "role" | "remove"
 
 export function TeamView() {
   const { session, isPending } = useSession()
-  const [members, setMembers] = useState<TeamMember[] | null | undefined>(
-    undefined
-  )
+  const { hasPermission } = usePermissions()
+  const orgId = session?.activeOrganizationId
+  const query = useMembersQuery(orgId)
+  const members = query.data
+  const canManage = hasPermission("members:manage")
+  const currentUserId = session?.user.id
+  const [action, setAction] = useState<TeamAction | null>(null)
+  const [selected, setSelected] = useState<TeamMember | null>(null)
 
-  useEffect(() => {
-    if (!session?.activeOrganizationId) {
-      setMembers(null)
-      return
-    }
-
-    let cancelled = false
-    setMembers(undefined)
-
-    void fetchMembers()
-      .then((items) => {
-        if (!cancelled) setMembers(items)
-      })
-      .catch((err: Error) => {
-        if (!cancelled) {
-          setMembers(null)
-          toast.error(err.message)
-        }
-      })
-
-    return () => {
-      cancelled = true
-    }
-  }, [session?.activeOrganizationId])
+  useQueryErrorToast(query.error)
 
   const tableData = useMemo(() => members ?? [], [members])
 
-  if (isPending || members === undefined) {
+  const columns = useMemo(
+    () =>
+      columnHelper.columns([
+        columnHelper.accessor((row) => `${row.name} ${row.email}`, {
+          id: "member",
+          header: "Name",
+          cell: ({ row }) => {
+            const member = row.original
+            const initials = initialsFrom(
+              member.name,
+              member.email.split("@")[0] || member.email
+            )
+
+            return (
+              <div className="flex items-center gap-3">
+                <Avatar size="sm">
+                  {member.imageUrl ? (
+                    <AvatarImage src={member.imageUrl} alt={member.name} />
+                  ) : null}
+                  <AvatarFallback>{initials}</AvatarFallback>
+                </Avatar>
+                <div className="min-w-0">
+                  <p className="truncate font-medium text-foreground">
+                    {member.name}
+                  </p>
+                  <p className="truncate text-muted-foreground">{member.email}</p>
+                </div>
+              </div>
+            )
+          },
+        }),
+        columnHelper.accessor("role", {
+          header: "Role",
+          cell: ({ row }) => (
+            <Badge variant="secondary">{row.original.role}</Badge>
+          ),
+        }),
+        columnHelper.accessor("joinedAt", {
+          header: "Date joined",
+          cell: ({ row }) => (
+            <span className="text-muted-foreground">
+              {formatJoinedDate(row.original.joinedAt)}
+            </span>
+          ),
+        }),
+        columnHelper.display({
+          id: "actions",
+          header: () => <span className="sr-only">Actions</span>,
+          cell: ({ row }) => {
+            const member = row.original
+            const isSelf = member.userId === currentUserId
+
+            return (
+              <div className="flex justify-end">
+                <DropdownMenu>
+                  <DropdownMenuTrigger
+                    render={
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        className="text-muted-foreground"
+                      />
+                    }
+                  >
+                    <span className="sr-only">Open menu for {member.name}</span>
+                    <DotsThreeIcon weight="bold" />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="min-w-40">
+                    <DropdownMenuItem
+                      onClick={() => {
+                        setSelected(member)
+                        setAction("view")
+                      }}
+                    >
+                      View
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      disabled={!canManage}
+                      onClick={() => {
+                        setSelected(member)
+                        setAction("role")
+                      }}
+                    >
+                      {canManage ? "Manage role" : "Manage role (no access)"}
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      disabled={!canManage || isSelf}
+                      variant="destructive"
+                      onClick={() => {
+                        setSelected(member)
+                        setAction("remove")
+                      }}
+                    >
+                      {!canManage
+                        ? "Remove (no access)"
+                        : isSelf
+                          ? "Remove (you)"
+                          : "Remove"}
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+            )
+          },
+        }),
+      ]),
+    [canManage, currentUserId]
+  )
+
+  if (isPending || (Boolean(orgId) && query.isPending)) {
     return (
       <div className="space-y-2">
         <Skeleton className="h-10 w-full" />
@@ -195,7 +184,7 @@ export function TeamView() {
     )
   }
 
-  if (!session?.activeOrganizationId) {
+  if (!orgId) {
     return (
       <Empty className="h-full bg-muted/30">
         <EmptyHeader>
@@ -211,7 +200,7 @@ export function TeamView() {
     )
   }
 
-  if (members === null) {
+  if (query.isError || !members) {
     return (
       <Empty className="h-full bg-muted/30">
         <EmptyHeader>
@@ -225,10 +214,36 @@ export function TeamView() {
   }
 
   return (
-    <DataTable
-      columns={columns}
-      data={tableData}
-      emptyMessage="No team members yet."
-    />
+    <>
+      <DataTable
+        columns={columns}
+        data={tableData}
+        emptyMessage="No team members yet."
+      />
+      <TeamMemberViewDialog
+        orgId={orgId}
+        memberId={selected?.id ?? null}
+        open={action === "view"}
+        onOpenChange={(open) => {
+          if (!open) setAction(null)
+        }}
+      />
+      <TeamMemberRoleDialog
+        orgId={orgId}
+        member={selected}
+        open={action === "role"}
+        onOpenChange={(open) => {
+          if (!open) setAction(null)
+        }}
+      />
+      <TeamMemberRemoveDialog
+        orgId={orgId}
+        member={selected}
+        open={action === "remove"}
+        onOpenChange={(open) => {
+          if (!open) setAction(null)
+        }}
+      />
+    </>
   )
 }

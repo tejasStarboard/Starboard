@@ -1,6 +1,8 @@
 import type { Icon } from "@phosphor-icons/react"
+import { Button } from "@workspace/ui/components/button"
 import {
   Empty,
+  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
@@ -27,7 +29,7 @@ export function SettingsPage({
           <Icon className="size-5" weight="duotone" />
         </div>
         <div className="min-w-0">
-          <h1 className="text-lg font-medium">{title}</h1>
+          <h1 className="text-lg font-medium text-balance">{title}</h1>
           <p className="text-sm text-muted-foreground">{description}</p>
         </div>
       </div>
@@ -39,11 +41,24 @@ export function SettingsPage({
               <EmptyMedia variant="icon">
                 <Icon weight="duotone" />
               </EmptyMedia>
-              <EmptyTitle>{title}</EmptyTitle>
+              <EmptyTitle>{title} is not ready yet</EmptyTitle>
               <EmptyDescription className="max-w-xs text-pretty">
-                Content for {title} goes here.
+                {description} This settings page is not connected yet. Continue
+                from Quotes, or keep working in Profile and Company.
               </EmptyDescription>
             </EmptyHeader>
+            <EmptyContent className="flex-row flex-wrap justify-center gap-2">
+              <Button size="sm" render={<a href="/quotes" />}>
+                Open Quotes
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                render={<a href="/settings/profile" />}
+              >
+                Open Profile
+              </Button>
+            </EmptyContent>
           </Empty>
         )}
       </div>

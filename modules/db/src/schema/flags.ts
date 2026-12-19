@@ -45,3 +45,9 @@ export const flagOverrides = flagsSchema.table(
     index("flag_overrides_org_id_idx").on(table.orgId),
   ]
 )
+
+export type FlagsSchema = typeof flagsSchema
+export type FlagRow = typeof flags.$inferSelect
+export type FlagInsert = typeof flags.$inferInsert
+export type FlagOverrideRow = typeof flagOverrides.$inferSelect
+export type FlagOverrideInsert = typeof flagOverrides.$inferInsert

@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client"
 
 import "@workspace/ui/globals.css"
 import { HostAuthProvider } from "@workspace/auth/react"
-import { provideToastHostFromManager } from "@workspace/shell-kit"
+import { AppQueryProvider, provideToastHostFromManager } from "@workspace/shell-kit"
 import { Toaster, toast as uiToast } from "@workspace/ui/components/toast"
 
 import { App } from "./App"
@@ -18,7 +18,9 @@ createRoot(document.getElementById("root")!).render(
     <ThemeProvider>
       <Toaster>
         <HostAuthProvider>
-          <App />
+          <AppQueryProvider>
+            <App />
+          </AppQueryProvider>
         </HostAuthProvider>
       </Toaster>
     </ThemeProvider>

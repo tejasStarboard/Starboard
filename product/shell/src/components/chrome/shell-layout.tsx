@@ -13,7 +13,7 @@ export function ShellLayout() {
       <SidebarProvider
         open={false}
         onOpenChange={() => {}}
-        className="flex h-svh min-h-0 flex-col overflow-hidden bg-background text-foreground"
+        className="relative flex h-svh min-h-0 flex-col overflow-hidden bg-background text-foreground print:h-auto print:overflow-visible"
         style={
           {
             "--sidebar-width": "3rem",
@@ -21,16 +21,31 @@ export function ShellLayout() {
           } as CSSProperties
         }
       >
-        <TopBar />
-        <div className="flex min-h-0 flex-1">
-          <ActivityBar />
-          <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-            <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
-              <div className="flex h-full min-h-0 flex-1 flex-col">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-background focus:px-3 focus:py-2 focus:text-sm focus:ring-2 focus:ring-ring"
+        >
+          Skip to content
+        </a>
+        <div className="print:hidden">
+          <TopBar />
+        </div>
+        <div className="flex min-h-0 flex-1 print:block">
+          <div className="print:hidden">
+            <ActivityBar />
+          </div>
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden print:overflow-visible">
+            <main
+              id="main"
+              className="relative flex min-h-0 flex-1 flex-col overflow-hidden print:overflow-visible"
+            >
+              <div className="flex h-full min-h-0 flex-1 flex-col print:h-auto">
                 <Outlet />
               </div>
+            </main>
+            <div className="print:hidden">
+              <StatusBar />
             </div>
-            <StatusBar />
           </div>
         </div>
       </SidebarProvider>

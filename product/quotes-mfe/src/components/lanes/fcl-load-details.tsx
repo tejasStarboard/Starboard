@@ -96,7 +96,7 @@ export function FclLoadDetails({
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="text-sm font-medium">Load details</h3>
+          <h3 className="text-base font-medium text-balance">Load details</h3>
           <p className="text-xs text-muted-foreground">
             Add container types and set quantities for this FCL lane.
           </p>
@@ -180,10 +180,14 @@ export function FclLoadDetails({
                 </div>
               </div>
               <div className="flex flex-col gap-1">
-                <Label className="text-xs text-muted-foreground">
+                <Label
+                  htmlFor={`weight-${container.containerType}`}
+                  className="text-xs text-muted-foreground"
+                >
                   Weight (kg)
                 </Label>
                 <Input
+                  id={`weight-${container.containerType}`}
                   value={container.weightKg}
                   disabled={disabled}
                   inputMode="decimal"

@@ -1,20 +1,24 @@
 import { createColumnHelper } from "@tanstack/react-table"
 import { createFileRoute, Link } from "@tanstack/react-router"
-import { toast } from "@workspace/shell-kit"
+import { toast, useQueryErrorToast } from "@workspace/shell-kit"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { useCallback, useEffect, useMemo, useState } from "react"
+import { z } from "zod"
 
 import { DataTable, type DataTableFeatures } from "@/components/data-table"
-import {
-  adminFetch,
-  type InviteRow,
-  type MemberRow,
-  type OrgDetail,
-} from "@/lib/admin-api"
+import { useAdminOrgDetail } from "@/hooks/use-admin-org-detail"
+import { adminFetch, type InviteRow, type MemberRow } from "@/lib/admin-api"
 import { useAdminOrg } from "@/lib/admin-org"
 
+const orgTabSchema = z.object({
+  tab: z
+    .enum(["members", "invites", "billing", "keys", "webhooks"])
+    .optional(),
+})
+
 export const Route = createFileRoute("/_app/orgs/$orgId")({
+  validateSearch: orgTabSchema,
   component: OrgDetailPage,
 })
 
@@ -99,43 +103,25 @@ const inviteColumns = inviteHelper.columns([
 
 function OrgDetailPage() {
   const { orgId } = Route.useParams()
+  const { tab: tabSearch } = Route.useSearch()
+  const navigate = Route.useNavigate()
   const { setOrgId } = useAdminOrg()
-  const [tab, setTab] = useState<Tab>("members")
-  const [org, setOrg] = useState<OrgDetail | null>(null)
-  const [members, setMembers] = useState<MemberRow[]>([])
-  const [invites, setInvites] = useState<InviteRow[]>([])
-  const [entitlements, setEntitlements] = useState<{
-    plan: string
-    seats?: number
-  } | null>(null)
+  const detail = useAdminOrgDetail(orgId)
+  const { org, members, invites, entitlements } = detail
+  const tab: Tab = tabSearch ?? "members"
   const [busy, setBusy] = useState<string | null>(null)
+
+  const setTab = (next: Tab) => {
+    void navigate({
+      search: (prev) => ({ ...prev, tab: next }),
+    })
+  }
+
+  useQueryErrorToast(detail.error)
 
   useEffect(() => {
     setOrgId(orgId)
   }, [orgId, setOrgId])
-
-  const load = useCallback(async () => {
-    try {
-      const [orgRes, membersRes, invitesRes, billingRes] = await Promise.all([
-        adminFetch<OrgDetail>(`/admin/orgs/${orgId}`),
-        adminFetch<{ items: MemberRow[] }>(`/admin/orgs/${orgId}/members`),
-        adminFetch<{ items: InviteRow[] }>(`/orgs/${orgId}/invites`),
-        adminFetch<{ plan: string; seats?: number }>(
-          `/admin/billing/entitlements?orgId=${encodeURIComponent(orgId)}`
-        ).catch(() => null),
-      ])
-      setOrg(orgRes)
-      setMembers(membersRes.items ?? [])
-      setInvites(invitesRes.items ?? [])
-      setEntitlements(billingRes)
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to load org")
-    }
-  }, [orgId])
-
-  useEffect(() => {
-    void load()
-  }, [load])
 
   const impersonate = useCallback(
     async (memberId: string) => {

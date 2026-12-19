@@ -178,7 +178,7 @@ export function ManualRateDialog({
               />
             </div>
           </div>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             Both validity dates required to save this rate for reuse on future
             quotes.
           </p>

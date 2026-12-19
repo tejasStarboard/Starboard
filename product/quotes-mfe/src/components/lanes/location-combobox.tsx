@@ -6,13 +6,13 @@ import {
   ComboboxItem,
   ComboboxList,
 } from "@workspace/ui/components/combobox"
-import { useEffect, useMemo, useState } from "react"
+import { useMemo, useState } from "react"
 
 import {
-  searchLocations,
-  type LocationOption,
-  type LocationRecord,
-} from "@/lib/quotes-api"
+  useLocationByCode,
+  useLocationSearch,
+} from "@/hooks/use-location-search"
+import type { LocationOption, LocationRecord } from "@/lib/quotes-api"
 
 type LocationComboboxProps = {
   value: string
@@ -41,66 +41,24 @@ export function LocationCombobox({
   "aria-label": ariaLabel,
 }: LocationComboboxProps) {
   const [query, setQuery] = useState("")
-  const [items, setItems] = useState<LocationOption[]>([])
-  const [resolved, setResolved] = useState<LocationOption | null>(null)
-  const [loading, setLoading] = useState(false)
-
-  useEffect(() => {
-    let cancelled = false
-    const handle = window.setTimeout(() => {
-      setLoading(true)
-      void searchLocations(query)
-        .then((locations) => {
-          if (cancelled) return
-          setItems(locations.map(toOption))
-        })
-        .catch(() => {
-          if (!cancelled) setItems([])
-        })
-        .finally(() => {
-          if (!cancelled) setLoading(false)
-        })
-    }, 200)
-    return () => {
-      cancelled = true
-      window.clearTimeout(handle)
-    }
-  }, [query])
-
-  useEffect(() => {
-    if (!value) {
-      setResolved(null)
-      return
-    }
-    const hit = items.find((item) => item.value === value)
-    if (hit) {
-      setResolved(hit)
-      return
-    }
-    let cancelled = false
-    void searchLocations(value, 5).then((locations) => {
-      if (cancelled) return
-      const match =
-        locations.find((location) => location.code === value) ?? locations[0]
-      setResolved(match ? toOption(match) : null)
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [items, value])
+  const search = useLocationSearch(query)
+  const items = (search.data ?? []).map(toOption)
+  const hit = items.find((item) => item.value === value)
+  const resolved = useLocationByCode(hit ? "" : value)
+  const loading = search.isFetching
 
   const selected = useMemo(() => {
     if (!value) return null
     return (
-      items.find((item) => item.value === value) ??
-      resolved ?? {
+      hit ??
+      (resolved.data ? toOption(resolved.data) : null) ?? {
         value,
         label: value,
         code: value,
         name: value,
       }
     )
-  }, [items, resolved, value])
+  }, [hit, resolved.data, value])
 
   return (
     <div className={className}>

@@ -1,14 +1,29 @@
 import { useForm } from "@tanstack/react-form"
 import { createColumnHelper } from "@tanstack/react-table"
 import { createFileRoute } from "@tanstack/react-router"
-import { toast } from "@workspace/shell-kit"
+import { toast, useQueryErrorToast } from "@workspace/shell-kit"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@workspace/ui/components/alert-dialog"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useMemo, useState } from "react"
 
 import { DataTable, type DataTableFeatures } from "@/components/data-table"
-import { adminFetch } from "@/lib/admin-api"
+import {
+  useAdminApiKeys,
+  useCreateApiKey,
+  useRevokeApiKey,
+  type ApiKeyRow,
+} from "@/hooks/use-admin-api-keys"
 import { useAdminOrg } from "@/lib/admin-org"
 import { apiKeyCreateSchema } from "@/lib/admin-schemas"
 
@@ -16,16 +31,7 @@ export const Route = createFileRoute("/_app/api-keys")({
   component: ApiKeysPage,
 })
 
-type KeyRow = {
-  id: string
-  prefix: string
-  tenantId: string
-  name: string
-  createdAt: string
-  revokedAt: string | null
-}
-
-const columnHelper = createColumnHelper<DataTableFeatures, KeyRow>()
+const columnHelper = createColumnHelper<DataTableFeatures, ApiKeyRow>()
 
 function createColumns(onRevoke: (id: string) => void) {
   return columnHelper.columns([
@@ -82,33 +88,14 @@ function createColumns(onRevoke: (id: string) => void) {
 
 function ApiKeysPage() {
   const { orgId, org, loading: orgLoading } = useAdminOrg()
-  const [items, setItems] = useState<KeyRow[]>([])
+  const query = useAdminApiKeys(orgId)
+  const create = useCreateApiKey(orgId)
+  const revokeMutation = useRevokeApiKey(orgId)
+  const items = query.data ?? []
   const [createdKey, setCreatedKey] = useState<string | null>(null)
-  const [loading, setLoading] = useState(false)
+  const [revokeId, setRevokeId] = useState<string | null>(null)
 
-  const refresh = useCallback(async () => {
-    if (!orgId) {
-      setItems([])
-      return
-    }
-    setLoading(true)
-    try {
-      const data = await adminFetch<{ items: KeyRow[] }>(
-        `/admin/api-keys?tenantId=${encodeURIComponent(orgId)}`
-      )
-      setItems(data.items ?? [])
-    } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : "Failed to load API keys"
-      )
-    } finally {
-      setLoading(false)
-    }
-  }, [orgId])
-
-  useEffect(() => {
-    void refresh()
-  }, [refresh])
+  useQueryErrorToast(query.error)
 
   const form = useForm({
     defaultValues: { name: "default" },
@@ -122,43 +109,32 @@ function ApiKeysPage() {
       }
       setCreatedKey(null)
       try {
-        const created = await adminFetch<KeyRow & { key: string }>(
-          "/admin/api-keys",
-          {
-            method: "POST",
-            body: JSON.stringify({ tenantId: orgId, name: value.name }),
-          }
-        )
+        const created = await create.mutateAsync(value.name)
         setCreatedKey(created.key)
         toast.success("API key created — copy it now")
-        await refresh()
       } catch (err) {
         toast.error(err instanceof Error ? err.message : "Create failed")
       }
     },
   })
 
-  const revoke = useCallback(
-    async (id: string) => {
-      try {
-        await adminFetch(`/admin/api-keys/${id}`, { method: "DELETE" })
-        toast.success("API key revoked")
-        await refresh()
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Revoke failed")
-      }
-    },
-    [refresh]
-  )
+  const columns = useMemo(() => createColumns(setRevokeId), [])
 
-  const columns = useMemo(
-    () => createColumns((id) => void revoke(id)),
-    [revoke]
-  )
+  const confirmRevoke = () => {
+    if (!revokeId) return
+    const id = revokeId
+    setRevokeId(null)
+    void revokeMutation
+      .mutateAsync(id)
+      .then(() => toast.success("API key revoked"))
+      .catch((err: unknown) =>
+        toast.error(err instanceof Error ? err.message : "Revoke failed")
+      )
+  }
 
   const emptyMessage = !orgId
     ? "Select an organization in the sidebar."
-    : orgLoading || loading
+    : orgLoading || query.isPending
       ? "Loading…"
       : "No API keys yet."
 
@@ -201,7 +177,11 @@ function ApiKeysPage() {
             </Button>
           )}
         </form.Subscribe>
-        <Button type="button" variant="outline" onClick={() => void refresh()}>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => void query.refetch()}
+        >
           Refresh
         </Button>
       </form>
@@ -213,6 +193,32 @@ function ApiKeysPage() {
       ) : null}
 
       <DataTable columns={columns} data={items} emptyMessage={emptyMessage} />
+
+      <AlertDialog
+        open={revokeId != null}
+        onOpenChange={(open) => {
+          if (!open) setRevokeId(null)
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Revoke this API key?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Clients using this key will stop authenticating immediately. This
+              cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={revokeMutation.isPending || revokeId == null}
+              onClick={confirmRevoke}
+            >
+              Revoke
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }

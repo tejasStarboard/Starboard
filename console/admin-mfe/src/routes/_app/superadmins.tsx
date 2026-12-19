@@ -1,26 +1,24 @@
 import { useForm } from "@tanstack/react-form"
 import { createColumnHelper } from "@tanstack/react-table"
 import { createFileRoute } from "@tanstack/react-router"
-import { toast } from "@workspace/shell-kit"
+import { toast, useQueryErrorToast } from "@workspace/shell-kit"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useMemo } from "react"
 
 import { DataTable, type DataTableFeatures } from "@/components/data-table"
-import { adminFetch } from "@/lib/admin-api"
+import {
+  useGrantSuperadmin,
+  useRevokeSuperadmin,
+  useSuperadmins,
+  type SuperadminRow,
+} from "@/hooks/use-admin-superadmins"
 import { superadminGrantSchema } from "@/lib/admin-schemas"
 
 export const Route = createFileRoute("/_app/superadmins")({
   component: SuperadminsPage,
 })
-
-type SuperadminRow = {
-  id: string
-  email: string
-  name: string | null
-  isSuperAdmin: boolean
-}
 
 const columnHelper = createColumnHelper<DataTableFeatures, SuperadminRow>()
 
@@ -68,28 +66,12 @@ function createColumns(onRevoke: (row: SuperadminRow) => void) {
 }
 
 function SuperadminsPage() {
-  const [items, setItems] = useState<SuperadminRow[]>([])
-  const [loading, setLoading] = useState(true)
+  const query = useSuperadmins()
+  const grant = useGrantSuperadmin()
+  const revoke = useRevokeSuperadmin()
+  const items = query.data ?? []
 
-  const load = useCallback(async () => {
-    setLoading(true)
-    try {
-      const data = await adminFetch<{ items: SuperadminRow[] }>(
-        "/admin/superadmins"
-      )
-      setItems(data.items ?? [])
-    } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : "Failed to load superadmins"
-      )
-    } finally {
-      setLoading(false)
-    }
-  }, [])
-
-  useEffect(() => {
-    void load()
-  }, [load])
+  useQueryErrorToast(query.error)
 
   const grantForm = useForm({
     defaultValues: { email: "" },
@@ -98,36 +80,27 @@ function SuperadminsPage() {
     },
     onSubmit: async ({ value }) => {
       try {
-        await adminFetch("/admin/superadmins/grant", {
-          method: "POST",
-          body: JSON.stringify({ email: value.email.trim() }),
-        })
+        await grant.mutateAsync(value.email.trim())
         toast.success(`Granted superadmin to ${value.email.trim()}`)
         grantForm.reset()
-        await load()
       } catch (err) {
         toast.error(err instanceof Error ? err.message : "Grant failed")
       }
     },
   })
 
-  const onRevoke = useCallback(
-    async (row: SuperadminRow) => {
-      try {
-        await adminFetch("/admin/superadmins/revoke", {
-          method: "POST",
-          body: JSON.stringify({ userId: row.id }),
-        })
-        toast.success(`Revoked superadmin from ${row.email}`)
-        await load()
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Revoke failed")
-      }
-    },
-    [load]
+  const columns = useMemo(
+    () =>
+      createColumns((row) => {
+        void revoke
+          .mutateAsync(row.id)
+          .then(() => toast.success(`Revoked superadmin from ${row.email}`))
+          .catch((err: unknown) =>
+            toast.error(err instanceof Error ? err.message : "Revoke failed")
+          )
+      }),
+    [revoke]
   )
-
-  const columns = useMemo(() => createColumns(onRevoke), [onRevoke])
 
   return (
     <div className="flex flex-col gap-6 p-6">
@@ -187,7 +160,9 @@ function SuperadminsPage() {
         columns={columns}
         data={items}
         emptyMessage={
-          loading ? "Loading…" : "No superadmins yet. Grant an existing user."
+          query.isPending
+            ? "Loading…"
+            : "No superadmins yet. Grant an existing user."
         }
       />
     </div>

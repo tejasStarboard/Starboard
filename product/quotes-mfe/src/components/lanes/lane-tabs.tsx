@@ -192,7 +192,7 @@ export function LaneTabs({
                       <span className="truncate">{label}</span>
                       <Badge
                         variant="secondary"
-                        className="shrink-0 gap-1 px-1.5 text-[10px] font-medium"
+                        className="shrink-0 gap-1 px-1.5 text-xs font-medium"
                       >
                         <ModeIcon mode={lane.primaryServiceType} />
                         {modeLabel(lane.primaryServiceType)}
@@ -329,7 +329,7 @@ export function LaneTabs({
                           </Button>
                           <Badge
                             variant="secondary"
-                            className="shrink-0 gap-1 px-1.5 text-[10px] font-medium"
+                            className="shrink-0 gap-1 px-1.5 text-xs font-medium"
                           >
                             <ModeIcon mode={lane.primaryServiceType} />
                             {modeLabel(lane.primaryServiceType)}

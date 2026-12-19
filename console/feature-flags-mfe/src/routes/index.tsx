@@ -2,24 +2,24 @@ import { PlusIcon, TrashIcon } from "@phosphor-icons/react"
 import { useForm } from "@tanstack/react-form"
 import { createColumnHelper } from "@tanstack/react-table"
 import { createFileRoute } from "@tanstack/react-router"
-import { toast } from "@workspace/shell-kit"
+import {
+  getFlagOverride,
+  useDeleteFlag,
+  useDeleteFlagOverride,
+  useFlags,
+  useUpsertFlag,
+  useUpsertFlagOverride,
+  type FlagDefinition,
+} from "@workspace/feature-flags/react"
+import { toast, useQueryErrorToast } from "@workspace/shell-kit"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { Switch } from "@workspace/ui/components/switch"
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useMemo, useState } from "react"
 
 import { DataTable, type DataTableFeatures } from "@/components/data-table"
 import { OrgCombobox } from "@/components/org-combobox"
-import {
-  deleteFlag,
-  deleteOverride,
-  getOverride,
-  listFlags,
-  upsertFlag,
-  upsertOverride,
-  type FlagDefinition,
-} from "@/lib/flags-api"
 import { flagCreateSchema, flagOverrideSchema } from "@/lib/flags-schemas"
 
 export const Route = createFileRoute("/")({
@@ -87,24 +87,15 @@ function createFlagColumns(handlers: {
 }
 
 function FeatureFlagsPage() {
-  const [flags, setFlags] = useState<FlagDefinition[]>([])
-  const [loading, setLoading] = useState(true)
+  const flagsQuery = useFlags()
+  const upsert = useUpsertFlag()
+  const remove = useDeleteFlag()
+  const saveOverride = useUpsertFlagOverride()
+  const clearOverride = useDeleteFlagOverride()
+  const flags = flagsQuery.data ?? []
   const [busyKey, setBusyKey] = useState<string | null>(null)
 
-  const refresh = useCallback(async () => {
-    setLoading(true)
-    try {
-      setFlags(await listFlags())
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : String(err))
-    } finally {
-      setLoading(false)
-    }
-  }, [])
-
-  useEffect(() => {
-    void refresh()
-  }, [refresh])
+  useQueryErrorToast(flagsQuery.error)
 
   const createForm = useForm({
     defaultValues: { key: "" },
@@ -115,15 +106,11 @@ function FeatureFlagsPage() {
       const key = value.key
       setBusyKey(key)
       try {
-        const created = await upsertFlag({
+        await upsert.mutateAsync({
           key,
           enabled: false,
           description: "",
         })
-        setFlags((prev) => [
-          ...prev.filter((f) => f.key !== created.key),
-          created,
-        ])
         formApi.reset()
         toast.success(`Created ${key}`)
       } catch (err) {
@@ -145,7 +132,7 @@ function FeatureFlagsPage() {
     },
     onSubmit: async ({ value }) => {
       try {
-        await upsertOverride({
+        await saveOverride.mutateAsync({
           key: value.key,
           orgId: value.orgId,
           enabled: value.enabled,
@@ -160,8 +147,7 @@ function FeatureFlagsPage() {
   const onToggle = async (flag: FlagDefinition, enabled: boolean) => {
     setBusyKey(flag.key)
     try {
-      const next = await upsertFlag({ ...flag, enabled })
-      setFlags((prev) => prev.map((f) => (f.key === next.key ? next : f)))
+      await upsert.mutateAsync({ ...flag, enabled })
       toast.success(enabled ? `Enabled ${flag.key}` : `Disabled ${flag.key}`)
     } catch (err) {
       toast.error(err instanceof Error ? err.message : String(err))
@@ -173,8 +159,7 @@ function FeatureFlagsPage() {
   const onDelete = async (key: string) => {
     setBusyKey(key)
     try {
-      await deleteFlag(key)
-      setFlags((prev) => prev.filter((f) => f.key !== key))
+      await remove.mutateAsync(key)
       toast.success(`Deleted ${key}`)
     } catch (err) {
       toast.error(err instanceof Error ? err.message : String(err))
@@ -198,7 +183,7 @@ function FeatureFlagsPage() {
     const data = validateOverrideIdentity()
     if (!data) return
     try {
-      const override = await getOverride(data.key, data.orgId)
+      const override = await getFlagOverride(data.key, data.orgId)
       if (override) {
         overrideForm.setFieldValue("enabled", override.enabled)
         toast.info(`Override: ${override.enabled ? "on" : "off"}`)
@@ -214,7 +199,7 @@ function FeatureFlagsPage() {
     const data = validateOverrideIdentity()
     if (!data) return
     try {
-      await deleteOverride(data.key, data.orgId)
+      await clearOverride.mutateAsync({ key: data.key, orgId: data.orgId })
       toast.success("Org override cleared")
     } catch (err) {
       toast.error(err instanceof Error ? err.message : String(err))
@@ -287,7 +272,7 @@ function FeatureFlagsPage() {
         columns={columns}
         data={flags}
         emptyMessage={
-          loading
+          flagsQuery.isPending
             ? "Loading flags…"
             : "No flags yet. Create a key to start controlling surfaces."
         }

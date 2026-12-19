@@ -9,11 +9,10 @@ import {
 import { useEffect, useMemo, useState } from "react"
 
 import {
-  autocompletePlaces,
-  getPlaceDetails,
-  type PlaceAddress,
-  type PlacePrediction,
-} from "@/lib/geodata-api"
+  usePlaceAutocomplete,
+  usePlaceDetails,
+} from "@/hooks/use-place-autocomplete"
+import type { PlaceAddress, PlacePrediction } from "@/lib/geodata-api"
 
 type AddressOption = {
   value: string
@@ -48,40 +47,15 @@ export function AddressCombobox({
   "aria-label": ariaLabel,
 }: AddressComboboxProps) {
   const [query, setQuery] = useState(value)
-  const [items, setItems] = useState<AddressOption[]>([])
-  const [loading, setLoading] = useState(false)
-  const [resolving, setResolving] = useState(false)
+  const search = usePlaceAutocomplete(query)
+  const details = usePlaceDetails()
+  const items = (search.data ?? []).map(toOption)
+  const loading = search.isFetching
+  const resolving = details.isPending
 
   useEffect(() => {
     setQuery(value)
   }, [value])
-
-  useEffect(() => {
-    const q = query.trim()
-    if (q.length < 2) {
-      setItems([])
-      return
-    }
-    let cancelled = false
-    const handle = window.setTimeout(() => {
-      setLoading(true)
-      void autocompletePlaces(q)
-        .then((predictions) => {
-          if (cancelled) return
-          setItems(predictions.map(toOption))
-        })
-        .catch(() => {
-          if (!cancelled) setItems([])
-        })
-        .finally(() => {
-          if (!cancelled) setLoading(false)
-        })
-    }, 300)
-    return () => {
-      cancelled = true
-      window.clearTimeout(handle)
-    }
-  }, [query])
 
   const selected = useMemo(() => {
     if (!value) return null
@@ -110,18 +84,17 @@ export function AddressCombobox({
             onValueChange(null, "")
             return
           }
-          setResolving(true)
-          void getPlaceDetails(next.prediction.placeId)
-            .then((details) => {
+          void details
+            .mutateAsync(next.prediction.placeId)
+            .then((resolved) => {
               onValueChange(
-                details,
-                details?.formattedAddress ?? next.label
+                resolved,
+                resolved?.formattedAddress ?? next.label
               )
             })
             .catch(() => {
               onValueChange(null, next.label)
             })
-            .finally(() => setResolving(false))
         }}
         onInputValueChange={(next) => {
           setQuery(next)

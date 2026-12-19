@@ -1,12 +1,9 @@
-import { COMPANY_TYPES, QUOTE_STATUSES } from "@workspace/quotes"
+import { COMPANY_TYPES, optionValues, QUOTE_STATUSES } from "@workspace/quotes"
 import { z } from "zod"
 
 const optionalText = z.string().trim().nullable().optional()
 const amountInput = z.union([z.string(), z.number(), z.null()]).optional()
-const companyTypeValues = COMPANY_TYPES.map((t) => t.value) as [
-  (typeof COMPANY_TYPES)[number]["value"],
-  ...(typeof COMPANY_TYPES)[number]["value"][],
-]
+const companyTypeValues = optionValues(COMPANY_TYPES)
 const optionalCompanyType = z.enum(companyTypeValues).nullable().optional()
 
 export const chargeLineSchema = z.object({
@@ -79,6 +76,9 @@ export const legSchema = z.object({
   sourceRateId: optionalText,
   transitDaysMin: z.number().int().nullable().optional(),
   transitDaysMax: z.number().int().nullable().optional(),
+  rateOptionLabel: optionalText,
+  rateOptionKind: optionalText,
+  isRateAlternative: z.boolean().optional(),
   chargeLines: z.array(chargeLineSchema).default([]),
   fcl: legFclSchema.nullable().optional(),
   air: legAirSchema.nullable().optional(),
@@ -153,13 +153,8 @@ export const setOutcomeSchema = z.object({
   reason: optionalText,
 })
 
-const quoteStatusValues = QUOTE_STATUSES as unknown as [
-  (typeof QUOTE_STATUSES)[number],
-  ...(typeof QUOTE_STATUSES)[number][],
-]
-
 export const setStatusSchema = z.object({
-  status: z.enum(quoteStatusValues),
+  status: z.enum(QUOTE_STATUSES),
 })
 
 export const setOwnerSchema = z.object({
@@ -242,7 +237,15 @@ export function mapLegBody(leg: LegBody) {
     sourceRateId: leg.sourceRateId ?? null,
     transitDaysMin: leg.transitDaysMin ?? null,
     transitDaysMax: leg.transitDaysMax ?? null,
-    chargeLines: leg.chargeLines.map(mapChargeLineBody),
+    rateOptionLabel: leg.rateOptionLabel ?? null,
+    rateOptionKind: leg.rateOptionKind ?? null,
+    isRateAlternative: leg.isRateAlternative ?? false,
+    chargeLines: leg.chargeLines.map((line) => {
+      const mapped = mapChargeLineBody(line)
+      return leg.isRateAlternative
+        ? { ...mapped, includedInTotal: false }
+        : mapped
+    }),
     fcl: leg.fcl
       ? {
           containerType: leg.fcl.containerType ?? null,

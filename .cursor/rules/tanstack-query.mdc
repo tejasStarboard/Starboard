@@ -1,0 +1,31 @@
+---
+description: Load and mutate server state with TanStack Query, not useEffect fetch loaders
+globs: "{product,console}/**/*.{tsx,ts}"
+alwaysApply: false
+---
+
+# TanStack Query for server state
+
+Reads and writes go through `@tanstack/react-query` and `apiRequest` from `@workspace/api-client`. Wrap the app with `AppQueryProvider` from `@workspace/shell-kit`.
+
+## Required
+
+- `useQuery` for lists and detail loads. Put filters in the query key.
+- `useMutation` for creates/updates. Invalidate the matching keys on success.
+- Keep chrome state (open panels, local filters before apply) in React state or TanStack Form.
+- Toast query/mutation errors with `@workspace/shell-kit` `toast`.
+
+## Do not
+
+- Fetch in `useEffect` with `cancelled` flags for server data.
+- Duplicate JSON error parsing in each remote.
+- Put query results into TanStack Form `defaultValues` except as loaded defaults.
+
+## Example
+
+```tsx
+const list = useQuery({
+  queryKey: ["quotes", "list", filters],
+  queryFn: () => listQuotes(filters),
+})
+```

@@ -1,24 +1,16 @@
 import {
   COMPANY_TYPES,
+  optionValues,
   QUOTE_LIST_MODES,
   QUOTE_STATUSES,
 } from "@workspace/quotes"
 import { z } from "zod"
 
-const companyTypeValues = COMPANY_TYPES.map((t) => t.value) as [
-  (typeof COMPANY_TYPES)[number]["value"],
-  ...(typeof COMPANY_TYPES)[number]["value"][],
-]
+const companyTypeValues = optionValues(COMPANY_TYPES)
 
-const modeValues = QUOTE_LIST_MODES.map((m) => m.value) as [
-  (typeof QUOTE_LIST_MODES)[number]["value"],
-  ...(typeof QUOTE_LIST_MODES)[number]["value"][],
-]
+const modeValues = optionValues(QUOTE_LIST_MODES)
 
-const statusValues = QUOTE_STATUSES as unknown as [
-  (typeof QUOTE_STATUSES)[number],
-  ...(typeof QUOTE_STATUSES)[number][],
-]
+const statusValues = QUOTE_STATUSES
 
 const optionalDateString = z
   .string()

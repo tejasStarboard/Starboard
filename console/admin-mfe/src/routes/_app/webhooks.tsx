@@ -1,13 +1,18 @@
 import { useForm } from "@tanstack/react-form"
 import { createColumnHelper } from "@tanstack/react-table"
 import { createFileRoute } from "@tanstack/react-router"
-import { toast } from "@workspace/shell-kit"
+import { toast, useQueryErrorToast } from "@workspace/shell-kit"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useMemo } from "react"
 
 import { DataTable, type DataTableFeatures } from "@/components/data-table"
-import { adminFetch } from "@/lib/admin-api"
+import {
+  useCreateWebhookEndpoint,
+  useDeliverWebhook,
+  useWebhookEndpoints,
+  type WebhookEndpoint,
+} from "@/hooks/use-admin-webhooks"
 import { useAdminOrg } from "@/lib/admin-org"
 import { webhookEndpointSchema } from "@/lib/admin-schemas"
 
@@ -15,16 +20,9 @@ export const Route = createFileRoute("/_app/webhooks")({
   component: WebhooksPage,
 })
 
-type Endpoint = {
-  id: string
-  orgId: string
-  url: string
-  secret: string
-}
+const columnHelper = createColumnHelper<DataTableFeatures, WebhookEndpoint>()
 
-const columnHelper = createColumnHelper<DataTableFeatures, Endpoint>()
-
-function createColumns(onDeliver: (endpoint: Endpoint) => void) {
+function createColumns(onDeliver: (endpoint: WebhookEndpoint) => void) {
   return columnHelper.columns([
     columnHelper.accessor("url", {
       header: "URL",
@@ -61,29 +59,12 @@ function createColumns(onDeliver: (endpoint: Endpoint) => void) {
 
 function WebhooksPage() {
   const { orgId, org, loading: orgLoading } = useAdminOrg()
-  const [items, setItems] = useState<Endpoint[]>([])
-  const [delivering, setDelivering] = useState(false)
+  const query = useWebhookEndpoints(orgId)
+  const create = useCreateWebhookEndpoint(orgId)
+  const deliver = useDeliverWebhook()
+  const items = query.data ?? []
 
-  const refresh = useCallback(async () => {
-    if (!orgId) {
-      setItems([])
-      return
-    }
-    try {
-      const data = await adminFetch<{ items: Endpoint[] }>(
-        "/admin/webhooks/endpoints"
-      )
-      setItems((data.items ?? []).filter((e) => e.orgId === orgId))
-    } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : "Failed to load webhooks"
-      )
-    }
-  }, [orgId])
-
-  useEffect(() => {
-    void refresh()
-  }, [refresh])
+  useQueryErrorToast(query.error)
 
   const form = useForm({
     defaultValues: {
@@ -99,62 +80,40 @@ function WebhooksPage() {
         return
       }
       try {
-        await adminFetch("/admin/webhooks/endpoints", {
-          method: "POST",
-          body: JSON.stringify({
-            orgId,
-            url: value.url,
-            secret: value.secret,
-          }),
-        })
+        await create.mutateAsync({ url: value.url, secret: value.secret })
         toast.success("Endpoint added")
-        await refresh()
       } catch (err) {
         toast.error(err instanceof Error ? err.message : "Create failed")
       }
     },
   })
 
-  const testDeliver = useCallback(
-    async (endpoint?: Endpoint) => {
-      const values = endpoint
-        ? { url: endpoint.url, secret: endpoint.secret }
-        : form.state.values
-      const parsed = webhookEndpointSchema.safeParse(values)
-      if (!parsed.success) {
-        toast.error(
-          parsed.error.issues[0]?.message ?? "Enter a valid URL and secret"
-        )
-        return
-      }
-      setDelivering(true)
-      try {
-        const result = await adminFetch<{ id: string; status: string }>(
-          "/admin/webhooks/deliver",
-          {
-            method: "POST",
-            body: JSON.stringify({
-              url: parsed.data.url,
-              event: "admin.test",
-              payload: { source: "console" },
-              secret: parsed.data.secret,
-              endpointId: endpoint?.id,
-            }),
-          }
-        )
-        toast.success(`Delivered ${result.id}: ${result.status}`)
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Deliver failed")
-      } finally {
-        setDelivering(false)
-      }
-    },
-    [form]
-  )
+  const testDeliver = async (endpoint?: WebhookEndpoint) => {
+    const values = endpoint
+      ? { url: endpoint.url, secret: endpoint.secret }
+      : form.state.values
+    const parsed = webhookEndpointSchema.safeParse(values)
+    if (!parsed.success) {
+      toast.error(
+        parsed.error.issues[0]?.message ?? "Enter a valid URL and secret"
+      )
+      return
+    }
+    try {
+      const result = await deliver.mutateAsync({
+        url: parsed.data.url,
+        secret: parsed.data.secret,
+        endpointId: endpoint?.id,
+      })
+      toast.success(`Delivered ${result.id}: ${result.status}`)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Deliver failed")
+    }
+  }
 
   const columns = useMemo(
     () => createColumns((endpoint) => void testDeliver(endpoint)),
-    [testDeliver]
+    [deliver, form]
   )
 
   return (
@@ -210,7 +169,7 @@ function WebhooksPage() {
         <Button
           type="button"
           variant="outline"
-          disabled={delivering}
+          disabled={deliver.isPending}
           onClick={() => void testDeliver()}
         >
           Test deliver

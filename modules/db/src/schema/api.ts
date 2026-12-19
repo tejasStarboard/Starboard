@@ -30,3 +30,7 @@ export const apiKeys = api.table(
     index("api_keys_tenant_id_idx").on(table.tenantId),
   ]
 )
+
+export type ApiSchema = typeof api
+export type ApiKeyRow = typeof apiKeys.$inferSelect
+export type ApiKeyInsert = typeof apiKeys.$inferInsert

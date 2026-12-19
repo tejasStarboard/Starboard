@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react"
-import { toast } from "@workspace/shell-kit"
+import { useAdminOrgs } from "@workspace/auth/react"
+import { useQueryErrorToast } from "@workspace/shell-kit"
 import {
   Combobox,
   ComboboxContent,
@@ -8,12 +8,7 @@ import {
   ComboboxItem,
   ComboboxList,
 } from "@workspace/ui/components/combobox"
-
-type OrgSummary = {
-  id: string
-  name: string
-  slug: string
-}
+import { useMemo } from "react"
 
 export type OrgOption = {
   value: string
@@ -30,22 +25,6 @@ type OrgComboboxProps = {
   disabled?: boolean
 }
 
-function toOption(org: OrgSummary): OrgOption {
-  return {
-    value: org.id,
-    label: org.name || org.slug || org.id,
-  }
-}
-
-async function listOrgs(): Promise<OrgSummary[]> {
-  const res = await fetch("/api/v1/admin/orgs", { credentials: "include" })
-  if (!res.ok) {
-    throw new Error(res.statusText || `HTTP ${res.status}`)
-  }
-  const body = (await res.json()) as { items: OrgSummary[] }
-  return body.items ?? []
-}
-
 export function OrgCombobox({
   value,
   onValueChange,
@@ -55,27 +34,17 @@ export function OrgCombobox({
   allowEmpty = false,
   disabled = false,
 }: OrgComboboxProps) {
-  const [orgs, setOrgs] = useState<OrgOption[]>([])
-  const [loadFailed, setLoadFailed] = useState(false)
-
-  useEffect(() => {
-    let cancelled = false
-    void (async () => {
-      try {
-        const items = await listOrgs()
-        if (cancelled) return
-        setOrgs(items.map(toOption))
-        setLoadFailed(false)
-      } catch (err) {
-        if (cancelled) return
-        setLoadFailed(true)
-        toast.error(err instanceof Error ? err.message : "Failed to load orgs")
-      }
-    })()
-    return () => {
-      cancelled = true
-    }
-  }, [])
+  const query = useAdminOrgs()
+  useQueryErrorToast(query.error)
+  const orgs = useMemo(
+    () =>
+      (query.data ?? []).map((org) => ({
+        value: org.id,
+        label: org.name || org.slug || org.id,
+      })),
+    [query.data]
+  )
+  const loadFailed = query.isError
 
   const selected = useMemo(
     () => orgs.find((org) => org.value === value) ?? null,

@@ -7,11 +7,12 @@ import {
   useState,
   type ReactNode,
 } from "react"
-import { toast } from "@workspace/shell-kit"
-
-import { adminFetch, type OrgSummary } from "@/lib/admin-api"
+import { useAdminOrgs, type AdminOrgSummary } from "@workspace/auth/react"
+import { useQueryErrorToast } from "@workspace/shell-kit"
 
 const STORAGE_KEY = "admin-mfe:selected-org-id"
+
+export type OrgSummary = AdminOrgSummary
 
 type AdminOrgContextValue = {
   orgs: OrgSummary[]
@@ -48,7 +49,6 @@ function pickDefaultOrgId(
   if (preferred && orgs.some((org) => org.id === preferred)) {
     return preferred
   }
-  // listOrgs returns newest-first; fall back to max createdAt if unordered.
   if (orgs.length === 0) return null
   const sorted = [...orgs].sort((a, b) => {
     const aTime = a.createdAt ? Date.parse(a.createdAt) : 0
@@ -59,33 +59,21 @@ function pickDefaultOrgId(
 }
 
 export function AdminOrgProvider({ children }: { children: ReactNode }) {
-  const [orgs, setOrgs] = useState<OrgSummary[]>([])
+  const query = useAdminOrgs()
+  const orgs = query.data ?? []
   const [orgId, setOrgIdState] = useState<string | null>(null)
-  const [loading, setLoading] = useState(true)
 
-  const refreshOrgs = useCallback(async () => {
-    setLoading(true)
-    try {
-      const data = await adminFetch<{ items: OrgSummary[] }>("/admin/orgs")
-      const items = data.items ?? []
-      setOrgs(items)
-      setOrgIdState((current) => {
-        const preferred = current ?? readStoredOrgId()
-        const next = pickDefaultOrgId(items, preferred)
-        if (next) writeStoredOrgId(next)
-        return next
-      })
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to load orgs")
-      setOrgs([])
-    } finally {
-      setLoading(false)
-    }
-  }, [])
+  useQueryErrorToast(query.error)
 
   useEffect(() => {
-    void refreshOrgs()
-  }, [refreshOrgs])
+    if (!query.data) return
+    setOrgIdState((current) => {
+      const preferred = current ?? readStoredOrgId()
+      const next = pickDefaultOrgId(query.data, preferred)
+      if (next) writeStoredOrgId(next)
+      return next
+    })
+  }, [query.data])
 
   const setOrgId = useCallback((next: string) => {
     if (!next.trim()) return
@@ -93,17 +81,21 @@ export function AdminOrgProvider({ children }: { children: ReactNode }) {
     writeStoredOrgId(next)
   }, [])
 
+  const refreshOrgs = useCallback(async () => {
+    await query.refetch()
+  }, [query])
+
   const value = useMemo<AdminOrgContextValue>(() => {
     const org = orgs.find((item) => item.id === orgId) ?? null
     return {
       orgs,
       orgId,
       org,
-      loading,
+      loading: query.isPending,
       setOrgId,
       refreshOrgs,
     }
-  }, [orgs, orgId, loading, setOrgId, refreshOrgs])
+  }, [orgs, orgId, query.isPending, setOrgId, refreshOrgs])
 
   return (
     <AdminOrgContext.Provider value={value}>

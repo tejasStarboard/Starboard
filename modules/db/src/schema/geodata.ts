@@ -41,13 +41,10 @@ export type PlaceRole = (typeof placeRoles)[number]
 export const placeKinds = ["port_city", "inland_city", "metro"] as const
 export type PlaceKind = (typeof placeKinds)[number]
 
-export const countries = geodata.table(
-  "countries",
-  {
-    code: text("code").primaryKey(),
-    name: text("name").notNull(),
-  }
-)
+export const countries = geodata.table("countries", {
+  code: text("code").primaryKey(),
+  name: text("name").notNull(),
+})
 
 export const subdivisions = geodata.table(
   "subdivisions",
@@ -358,7 +355,9 @@ export const airGatewayAffinity = geodata.table(
       .notNull()
       .references(() => locations.id, { onDelete: "cascade" }),
     iataCode: text("iata_code"),
-    weight: numeric("weight", { precision: 12, scale: 6 }).notNull().default("0"),
+    weight: numeric("weight", { precision: 12, scale: 6 })
+      .notNull()
+      .default("0"),
     sentCount: integer("sent_count").notNull().default(0),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .defaultNow()
@@ -443,3 +442,37 @@ export const aliasesRelations = relations(aliases, ({ one }) => ({
     references: [locations.id],
   }),
 }))
+
+export type GeodataSchema = typeof geodata
+export type CountryRow = typeof countries.$inferSelect
+export type CountryInsert = typeof countries.$inferInsert
+export type SubdivisionRow = typeof subdivisions.$inferSelect
+export type SubdivisionInsert = typeof subdivisions.$inferInsert
+export type LocationRow = typeof locations.$inferSelect
+export type LocationInsert = typeof locations.$inferInsert
+export type PlaceRow = typeof places.$inferSelect
+export type PlaceInsert = typeof places.$inferInsert
+export type AliasRow = typeof aliases.$inferSelect
+export type AliasInsert = typeof aliases.$inferInsert
+export type RegistrySnapshotRow = typeof registrySnapshot.$inferSelect
+export type RegistrySnapshotInsert = typeof registrySnapshot.$inferInsert
+export type LearnedMappingRow = typeof learnedMappings.$inferSelect
+export type LearnedMappingInsert = typeof learnedMappings.$inferInsert
+export type GeodataAuditRunRow = typeof auditRuns.$inferSelect
+export type GeodataAuditRunInsert = typeof auditRuns.$inferInsert
+export type GeodataAuditFindingRow = typeof auditFindings.$inferSelect
+export type GeodataAuditFindingInsert = typeof auditFindings.$inferInsert
+export type ReviewEventRow = typeof reviewEvents.$inferSelect
+export type ReviewEventInsert = typeof reviewEvents.$inferInsert
+export type CarrierPointRow = typeof carrierPoints.$inferSelect
+export type CarrierPointInsert = typeof carrierPoints.$inferInsert
+export type ClusterRow = typeof clusters.$inferSelect
+export type ClusterInsert = typeof clusters.$inferInsert
+export type ClusterMemberRow = typeof clusterMembers.$inferSelect
+export type ClusterMemberInsert = typeof clusterMembers.$inferInsert
+export type AirGatewayAffinityRow = typeof airGatewayAffinity.$inferSelect
+export type AirGatewayAffinityInsert = typeof airGatewayAffinity.$inferInsert
+export type BoundaryRow = typeof boundaries.$inferSelect
+export type BoundaryInsert = typeof boundaries.$inferInsert
+export type AreaPointRow = typeof areaPoints.$inferSelect
+export type AreaPointInsert = typeof areaPoints.$inferInsert

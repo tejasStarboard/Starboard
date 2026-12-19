@@ -1,3 +1,4 @@
+import { createDrizzlePermissionChecker } from "@workspace/auth"
 import type { StoragePort } from "@workspace/storage"
 import type { Db } from "@workspace/db"
 import type { VaultPort } from "@workspace/vault"
@@ -11,10 +12,10 @@ import { EchoController } from "./controllers/echo.controller"
 import { HealthController } from "./controllers/health.controller"
 import { MemberController } from "./controllers/member.controller"
 import { ProfileController } from "./controllers/profile.controller"
-import { DrizzleCarrierDao } from "./dao/drizzle-carrier.dao"
-import { DrizzleCompanyDao } from "./dao/drizzle-company.dao"
-import { DrizzleMemberDao } from "./dao/drizzle-member.dao"
-import { DrizzleProfileDao } from "./dao/drizzle-profile.dao"
+import { CarrierDao } from "./dao/carrier.dao"
+import { CompanyDao } from "./dao/company.dao"
+import { MemberDao } from "./dao/member.dao"
+import { ProfileDao } from "./dao/profile.dao"
 import { InMemoryEchoDao } from "./dao/in-memory-echo.dao"
 import { CarrierManager } from "./managers/carrier.manager"
 import { CompanyManager } from "./managers/company.manager"
@@ -55,7 +56,7 @@ export function createSettingsSvcDeps(
       ? new ProfileController(
           new ProfileManager(
             new ProfileService(
-              new DrizzleProfileDao(options.db),
+              new ProfileDao(options.db),
               options.storage
             )
           )
@@ -67,7 +68,7 @@ export function createSettingsSvcDeps(
       ? new CompanyController(
           new CompanyManager(
             new CompanyService(
-              new DrizzleCompanyDao(options.db),
+              new CompanyDao(options.db),
               options.storage
             )
           )
@@ -78,7 +79,7 @@ export function createSettingsSvcDeps(
     options.db && options.vault
       ? new CarrierController(
           new CarrierManager(
-            new CarrierService(new DrizzleCarrierDao(options.db), options.vault)
+            new CarrierService(new CarrierDao(options.db), options.vault)
           )
         )
       : null
@@ -87,10 +88,11 @@ export function createSettingsSvcDeps(
     ? new MemberController(
         new MemberManager(
           new MemberService(
-            new DrizzleMemberDao(options.db),
+            new MemberDao(options.db),
             options.storage ?? null
           )
-        )
+        ),
+        createDrizzlePermissionChecker(options.db)
       )
     : null
 

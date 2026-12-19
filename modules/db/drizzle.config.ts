@@ -54,6 +54,7 @@ export default defineConfig({
   },
   schemaFilter: [
     "auth",
+    "audit",
     "carriers",
     "api",
     "usage",

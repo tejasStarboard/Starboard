@@ -4,7 +4,8 @@
   "type": "module",
   "private": true,
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./react": "./src/react/index.ts"
   },
   "scripts": {
     "build": "node -e \"process.exit(0)\"",
@@ -13,12 +14,20 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@workspace/api-client": "workspace:*",
     "@workspace/audit": "workspace:*",
     "@workspace/db": "workspace:*",
     "@workspace/module-kit": "workspace:*",
     "drizzle-orm": "^0.45.1"
   },
+  "peerDependencies": {
+    "@tanstack/react-query": "^5.90.12",
+    "react": "^19.0.0"
+  },
   "devDependencies": {
+    "@tanstack/react-query": "^5.90.12",
+    "@types/react": "^19",
+    "react": "^19.3.1",
     "typescript": "~6.0.2"
   }
 }

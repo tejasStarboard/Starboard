@@ -11,6 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as QuoteIdRouteImport } from './routes/$quoteId'
+import { Route as QuoteIdHistoryRouteImport } from './routes/$quoteId_.history'
+import { Route as QuoteIdPreviewRouteImport } from './routes/$quoteId_.preview'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +24,50 @@ const QuoteIdRoute = QuoteIdRouteImport.update({
   path: '/$quoteId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const QuoteIdHistoryRoute = QuoteIdHistoryRouteImport.update({
+  id: '/$quoteId_/history',
+  path: '/$quoteId/history',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QuoteIdPreviewRoute = QuoteIdPreviewRouteImport.update({
+  id: '/$quoteId_/preview',
+  path: '/$quoteId/preview',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$quoteId': typeof QuoteIdRoute
+  '/$quoteId/history': typeof QuoteIdHistoryRoute
+  '/$quoteId/preview': typeof QuoteIdPreviewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$quoteId': typeof QuoteIdRoute
+  '/$quoteId/history': typeof QuoteIdHistoryRoute
+  '/$quoteId/preview': typeof QuoteIdPreviewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/$quoteId': typeof QuoteIdRoute
+  '/$quoteId_/history': typeof QuoteIdHistoryRoute
+  '/$quoteId_/preview': typeof QuoteIdPreviewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/$quoteId'
+  fullPaths: '/' | '/$quoteId' | '/$quoteId/history' | '/$quoteId/preview'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/$quoteId'
-  id: '__root__' | '/' | '/$quoteId'
+  to: '/' | '/$quoteId' | '/$quoteId/history' | '/$quoteId/preview'
+  id:
+    '__root__' | '/' | '/$quoteId' | '/$quoteId_/history' | '/$quoteId_/preview'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   QuoteIdRoute: typeof QuoteIdRoute
+  QuoteIdHistoryRoute: typeof QuoteIdHistoryRoute
+  QuoteIdPreviewRoute: typeof QuoteIdPreviewRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +86,28 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof QuoteIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/$quoteId_/history': {
+      id: '/$quoteId_/history'
+      path: '/$quoteId/history'
+      fullPath: '/$quoteId/history'
+      preLoaderRoute: typeof QuoteIdHistoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$quoteId_/preview': {
+      id: '/$quoteId_/preview'
+      path: '/$quoteId/preview'
+      fullPath: '/$quoteId/preview'
+      preLoaderRoute: typeof QuoteIdPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   QuoteIdRoute: QuoteIdRoute,
+  QuoteIdHistoryRoute: QuoteIdHistoryRoute,
+  QuoteIdPreviewRoute: QuoteIdPreviewRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

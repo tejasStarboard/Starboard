@@ -5,6 +5,7 @@ export default defineConfig({
     include: [
       "tooling/tests/**/*.test.ts",
       "domains/**/src/**/*.test.ts",
+      "modules/**/src/**/*.test.ts",
       "services/**/src/**/*.test.ts",
     ],
     environment: "node",

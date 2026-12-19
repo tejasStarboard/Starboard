@@ -5,7 +5,12 @@ export type {
   HealthResponse,
 } from "./port"
 export { ApiClientToken } from "./port"
-export { ApiHttpTransport, type ApiRequestOptions } from "./http"
+export {
+  ApiHttpError,
+  ApiHttpTransport,
+  apiRequest,
+  type ApiRequestOptions,
+} from "./http"
 export {
   GatewayApiClient,
   type GatewayApiClientOptions,

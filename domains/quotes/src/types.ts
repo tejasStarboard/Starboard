@@ -84,6 +84,8 @@ export const QUOTE_EVENT_TYPES = [
   "outcome",
   "pricing_applied",
   "booking_requested",
+  "restored",
+  "checkpoint",
 ] as const
 
 export type QuoteEventType = (typeof QUOTE_EVENT_TYPES)[number]
@@ -96,6 +98,8 @@ export const QUOTE_EVENT_TYPE_LABELS: Record<QuoteEventType, string> = {
   outcome: "Outcome",
   pricing_applied: "Pricing applied",
   booking_requested: "Booking requested",
+  restored: "Restored",
+  checkpoint: "Checkpoint",
 }
 
 /** Humanized label for a quote event type; falls back for unknown values. */
@@ -188,6 +192,14 @@ export const COMPANY_TYPES = [
 ] as const
 
 export type CompanyType = (typeof COMPANY_TYPES)[number]["value"]
+
+/** Pull the `value` field off a non-empty option list for `z.enum`. */
+export function optionValues<
+  const T extends readonly [{ value: string }, ...{ value: string }[]],
+>(options: T): [T[number]["value"], ...T[number]["value"][]] {
+  const [first, ...rest] = options
+  return [first.value, ...rest.map((item) => item.value)]
+}
 
 export const CHARGE_LINE_KINDS = [
   "freight",

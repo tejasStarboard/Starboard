@@ -46,3 +46,9 @@ export const webhookDeliveries = webhooks.table(
     index("webhook_deliveries_status_idx").on(table.status),
   ]
 )
+
+export type WebhooksSchema = typeof webhooks
+export type WebhookEndpointRow = typeof webhookEndpoints.$inferSelect
+export type WebhookEndpointInsert = typeof webhookEndpoints.$inferInsert
+export type WebhookDeliveryRow = typeof webhookDeliveries.$inferSelect
+export type WebhookDeliveryInsert = typeof webhookDeliveries.$inferInsert

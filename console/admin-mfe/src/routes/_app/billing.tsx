@@ -1,8 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router"
-import { toast } from "@workspace/shell-kit"
-import { useCallback, useEffect, useState } from "react"
+import { useQueryErrorToast } from "@workspace/shell-kit"
 
-import { adminFetch } from "@/lib/admin-api"
+import { useBillingEntitlements } from "@/hooks/use-admin-billing"
 import { useAdminOrg } from "@/lib/admin-org"
 
 export const Route = createFileRoute("/_app/billing")({
@@ -11,30 +10,10 @@ export const Route = createFileRoute("/_app/billing")({
 
 function BillingPage() {
   const { orgId, org, loading: orgLoading } = useAdminOrg()
-  const [result, setResult] = useState<{ plan: string; seats?: number } | null>(
-    null
-  )
-  const [loading, setLoading] = useState(false)
+  const query = useBillingEntitlements(orgId)
+  const result = query.data ?? null
 
-  const lookup = useCallback(async () => {
-    setResult(null)
-    if (!orgId) return
-    setLoading(true)
-    try {
-      const data = await adminFetch<{ plan: string; seats?: number }>(
-        `/admin/billing/entitlements?orgId=${encodeURIComponent(orgId)}`
-      )
-      setResult(data)
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Lookup failed")
-    } finally {
-      setLoading(false)
-    }
-  }, [orgId])
-
-  useEffect(() => {
-    void lookup()
-  }, [lookup])
+  useQueryErrorToast(query.error)
 
   return (
     <div className="flex flex-col gap-6 p-6">
@@ -45,7 +24,7 @@ function BillingPage() {
         </p>
       </div>
 
-      {orgLoading || loading ? (
+      {orgLoading || (Boolean(orgId) && query.isLoading) ? (
         <p className="text-sm text-muted-foreground">Loading…</p>
       ) : null}
       {!orgLoading && !orgId ? (

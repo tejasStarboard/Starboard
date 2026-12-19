@@ -21,9 +21,10 @@ import {
   PopoverTrigger,
 } from "@workspace/ui/components/popover"
 import { cn } from "@workspace/ui/lib/utils"
-import { useMemo, useState } from "react"
+import { useMemo } from "react"
 
 import { QuoteStatusIcon } from "@/components/shared/quote-status-icon"
+import { useAsyncSelectAction } from "@/hooks/use-async-select-action"
 
 type QuoteStatusSelectProps = {
   status: string
@@ -39,8 +40,7 @@ export function QuoteStatusSelect({
   variant = "icon",
   onStatusChange,
 }: QuoteStatusSelectProps) {
-  const [open, setOpen] = useState(false)
-  const [pending, setPending] = useState(false)
+  const { open, setOpen, pending, run } = useAsyncSelectAction()
   const caps = quoteStatusCapabilities(status)
   const label = caps.label ?? formatQuoteStatusLabel(status)
 
@@ -59,9 +59,7 @@ export function QuoteStatusSelect({
       setOpen(false)
       return
     }
-    setPending(true)
-    setOpen(false)
-    void Promise.resolve(onStatusChange(next)).finally(() => setPending(false))
+    run(() => onStatusChange(next))
   }
 
   return (

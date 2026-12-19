@@ -7,9 +7,8 @@ import postgres from "postgres"
 
 import { FlagsController } from "./controllers/flags.controller"
 import { HealthController } from "./controllers/health.controller"
-import { DrizzleFlagDao } from "./dao/drizzle-flag.dao"
+import { FlagDao } from "./dao/flag.dao"
 import { InMemoryFlagDao } from "./dao/in-memory-flag.dao"
-import type { FlagDao } from "./dao/flag.dao"
 import { FlagsManager } from "./managers/flags.manager"
 import { FlagService } from "./services/flag.service"
 
@@ -31,7 +30,7 @@ function createFlagDao(seed: FlagDefinition[]): FlagDao {
   const databaseUrl = process.env.DATABASE_URL
   if (databaseUrl) {
     const client = postgres(databaseUrl)
-    return new DrizzleFlagDao(createDrizzleDb(client))
+    return new FlagDao(createDrizzleDb(client))
   }
   return new InMemoryFlagDao(seed)
 }

@@ -13,24 +13,43 @@ export const Route = createFileRoute("/_app")({
   errorComponent: RemoteError,
 })
 
+function isEmbeddedInConsole() {
+  const path = window.location.pathname
+  return path === "/admin" || path.startsWith("/admin/")
+}
+
 function AdminLayout() {
+  const embedded = isEmbeddedInConsole()
+  const Frame = embedded ? "div" : SidebarInset
+
   return (
     <AdminOrgProvider>
       <TooltipProvider>
         <SidebarProvider
-          className="h-full min-h-0! flex-1 overflow-hidden"
+          className="relative h-full min-h-0! flex-1 overflow-hidden"
           style={
             {
               "--sidebar-width": "14rem",
             } as CSSProperties
           }
         >
+          {embedded ? null : (
+            <a
+              href="#main"
+              className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-background focus:px-3 focus:py-2 focus:text-sm focus:ring-2 focus:ring-ring"
+            >
+              Skip to content
+            </a>
+          )}
           <AppSidebar className="h-full border-r" />
-          <SidebarInset className="h-full min-h-0 overflow-hidden">
+          <Frame
+            id={embedded ? undefined : "main"}
+            className="relative flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden bg-background"
+          >
             <div className="h-full min-h-0 flex-1 overflow-auto">
               <Outlet />
             </div>
-          </SidebarInset>
+          </Frame>
         </SidebarProvider>
       </TooltipProvider>
     </AdminOrgProvider>

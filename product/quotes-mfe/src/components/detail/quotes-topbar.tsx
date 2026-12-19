@@ -41,7 +41,9 @@ export function QuotesTopBar({ current, trailing }: QuotesTopBarProps) {
                   Quotes
                 </BreadcrumbLink>
               ) : (
-                <BreadcrumbPage className="font-medium">Quotes</BreadcrumbPage>
+                <BreadcrumbPage className="text-lg font-medium">
+                  Quotes
+                </BreadcrumbPage>
               )}
             </BreadcrumbItem>
             {current ? (

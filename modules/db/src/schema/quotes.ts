@@ -167,6 +167,11 @@ export const legs = quotes.table(
     sourceRateId: text("source_rate_id"),
     transitDaysMin: integer("transit_days_min"),
     transitDaysMax: integer("transit_days_max"),
+    /** Desk label for this priced alternative, e.g. MSC or Manual. */
+    rateOptionLabel: text("rate_option_label"),
+    /** contract | spot | manual */
+    rateOptionKind: text("rate_option_kind"),
+    isRateAlternative: boolean("is_rate_alternative").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -342,6 +347,36 @@ export const orgCounters = quotes.table("org_counters", {
     .notNull(),
 })
 
+/**
+ * Legacy quote history table. New quote revisions are stored in
+ * `audit.entity_history` so any entity can be rebuilt the same way.
+ */
+export const quoteHistory = quotes.table(
+  "quote_history",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    orgId: text("org_id").notNull(),
+    quoteId: uuid("quote_id")
+      .notNull()
+      .references(() => quoteRecords.id, { onDelete: "cascade" }),
+    type: text("type").notNull(),
+    actorUserId: text("actor_user_id"),
+    payload: jsonb("payload").$type<JsonObject>(),
+    /** Reverse diff from the document after this action to the document before it. */
+    diff: jsonb("diff").$type<JsonObject>(),
+    /** Legacy full QuoteDetail JSON; unused for new rows. */
+    snapshot: jsonb("snapshot").$type<JsonObject>(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("quote_history_quote_id_idx").on(table.quoteId),
+    index("quote_history_org_id_idx").on(table.orgId),
+    index("quote_history_created_at_idx").on(table.createdAt),
+  ]
+)
+
 /** Thin audit spine for quote lifecycle (send, revise, outcome, pricing, booking). */
 export const quoteEvents = quotes.table(
   "quote_events",
@@ -422,3 +457,37 @@ export const bookingRequestLines = quotes.table(
     index("booking_request_lines_booking_id_idx").on(table.bookingRequestId),
   ]
 )
+
+export type QuotesSchema = typeof quotes
+export type RfqRow = typeof rfqs.$inferSelect
+export type RfqInsert = typeof rfqs.$inferInsert
+export type QuoteRecordRow = typeof quoteRecords.$inferSelect
+export type QuoteRecordInsert = typeof quoteRecords.$inferInsert
+export type LaneRow = typeof lanes.$inferSelect
+export type LaneInsert = typeof lanes.$inferInsert
+export type LegRow = typeof legs.$inferSelect
+export type LegInsert = typeof legs.$inferInsert
+export type LegFclRow = typeof legFcl.$inferSelect
+export type LegFclInsert = typeof legFcl.$inferInsert
+export type LegAirRow = typeof legAir.$inferSelect
+export type LegAirInsert = typeof legAir.$inferInsert
+export type LegCartageRow = typeof legCartage.$inferSelect
+export type LegCartageInsert = typeof legCartage.$inferInsert
+export type CargoRow = typeof cargos.$inferSelect
+export type CargoInsert = typeof cargos.$inferInsert
+export type ChargeLineRow = typeof chargeLines.$inferSelect
+export type ChargeLineInsert = typeof chargeLines.$inferInsert
+export type PricingTierRow = typeof pricingTiers.$inferSelect
+export type PricingTierInsert = typeof pricingTiers.$inferInsert
+export type QuoteSendRow = typeof quoteSends.$inferSelect
+export type QuoteSendInsert = typeof quoteSends.$inferInsert
+export type OrgCounterRow = typeof orgCounters.$inferSelect
+export type OrgCounterInsert = typeof orgCounters.$inferInsert
+export type QuoteHistoryRow = typeof quoteHistory.$inferSelect
+export type QuoteHistoryInsert = typeof quoteHistory.$inferInsert
+export type QuoteEventRow = typeof quoteEvents.$inferSelect
+export type QuoteEventInsert = typeof quoteEvents.$inferInsert
+export type BookingRequestRow = typeof bookingRequests.$inferSelect
+export type BookingRequestInsert = typeof bookingRequests.$inferInsert
+export type BookingRequestLineRow = typeof bookingRequestLines.$inferSelect
+export type BookingRequestLineInsert = typeof bookingRequestLines.$inferInsert

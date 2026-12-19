@@ -76,8 +76,17 @@ export const teamMemberSchema = z.object({
   email: z.string(),
   imageUrl: z.string().nullable(),
   role: z.string(),
+  roleId: z.string(),
   roleKey: z.string(),
   joinedAt: z.string(),
 })
 
 export type TeamMember = z.infer<typeof teamMemberSchema>
+
+export const teamRoleSchema = z.object({
+  id: z.string(),
+  key: z.string(),
+  name: z.string(),
+})
+
+export type TeamRole = z.infer<typeof teamRoleSchema>

@@ -211,7 +211,7 @@ export function CargoDetails({
     <div className="flex flex-col gap-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h3 className="text-sm font-medium">Cargo details</h3>
+          <h3 className="text-base font-medium text-balance">Cargo details</h3>
           <p className="text-xs text-muted-foreground">
             {lane.primaryServiceType === "air"
               ? "Package lines and chargeable weight for this air lane."

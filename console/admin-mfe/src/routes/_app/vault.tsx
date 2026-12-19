@@ -1,13 +1,28 @@
 import { useForm } from "@tanstack/react-form"
 import { createColumnHelper } from "@tanstack/react-table"
 import { createFileRoute } from "@tanstack/react-router"
-import { toast } from "@workspace/shell-kit"
+import { toast, useQueryErrorToast } from "@workspace/shell-kit"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@workspace/ui/components/alert-dialog"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useMemo, useState } from "react"
 
 import { DataTable, type DataTableFeatures } from "@/components/data-table"
-import { adminFetch } from "@/lib/admin-api"
+import {
+  useDeleteVaultSecret,
+  useRevealVaultSecret,
+  useSetVaultSecret,
+  useVaultPaths,
+} from "@/hooks/use-admin-vault"
 import { vaultPrefixSchema, vaultSetSchema } from "@/lib/admin-schemas"
 
 export const Route = createFileRoute("/_app/vault")({
@@ -57,20 +72,16 @@ function createColumns(handlers: {
 }
 
 function VaultPage() {
-  const [paths, setPaths] = useState<string[]>([])
+  const [prefix, setPrefix] = useState("")
   const [revealed, setRevealed] = useState<string | null>(null)
+  const [deletePath, setDeletePath] = useState<string | null>(null)
+  const query = useVaultPaths(prefix)
+  const setSecret = useSetVaultSecret(prefix)
+  const deleteSecret = useDeleteVaultSecret(prefix)
+  const revealSecret = useRevealVaultSecret()
+  const paths = query.data ?? []
 
-  const listSecrets = useCallback(async (prefix: string) => {
-    try {
-      const q = prefix.trim()
-        ? `?prefix=${encodeURIComponent(prefix.trim())}`
-        : ""
-      const data = await adminFetch<{ paths: string[] }>(`/admin/vault${q}`)
-      setPaths(data.paths ?? [])
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to list vault")
-    }
-  }, [])
+  useQueryErrorToast(query.error)
 
   const prefixForm = useForm({
     defaultValues: { prefix: "" },
@@ -78,7 +89,7 @@ function VaultPage() {
       onSubmit: vaultPrefixSchema,
     },
     onSubmit: async ({ value }) => {
-      await listSecrets(value.prefix)
+      setPrefix(value.prefix)
     },
   })
 
@@ -89,64 +100,48 @@ function VaultPage() {
     },
     onSubmit: async ({ value, formApi }) => {
       try {
-        await adminFetch("/admin/vault", {
-          method: "PUT",
-          body: JSON.stringify({ path: value.path, value: value.value }),
-        })
+        await setSecret.mutateAsync({ path: value.path, value: value.value })
         formApi.setFieldValue("value", "")
         toast.success("Secret saved")
-        await listSecrets(prefixForm.state.values.prefix)
       } catch (err) {
         toast.error(err instanceof Error ? err.message : "Set failed")
       }
     },
   })
 
-  useEffect(() => {
-    void listSecrets("")
-  }, [listSecrets])
-
-  const reveal = useCallback(
-    async (p: string) => {
-      setRevealed(null)
-      try {
-        const data = await adminFetch<{ path: string; value: string | null }>(
-          `/admin/vault/value?path=${encodeURIComponent(p)}`
-        )
-        setRevealed(data.value)
-        setForm.setFieldValue("path", p)
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Reveal failed")
-      }
-    },
-    [setForm]
-  )
-
-  const remove = useCallback(
-    async (p: string) => {
-      try {
-        await adminFetch(`/admin/vault?path=${encodeURIComponent(p)}`, {
-          method: "DELETE",
-        })
-        toast.success("Secret deleted")
-        await listSecrets(prefixForm.state.values.prefix)
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Delete failed")
-      }
-    },
-    [listSecrets, prefixForm]
-  )
-
   const rows = useMemo(() => paths.map((path) => ({ path })), [paths])
 
   const columns = useMemo(
     () =>
       createColumns({
-        onReveal: (path) => void reveal(path),
-        onRemove: (path) => void remove(path),
+        onReveal: (path) => {
+          setRevealed(null)
+          void revealSecret
+            .mutateAsync(path)
+            .then((data) => {
+              setRevealed(data.value)
+              setForm.setFieldValue("path", path)
+            })
+            .catch((err: unknown) =>
+              toast.error(err instanceof Error ? err.message : "Reveal failed")
+            )
+        },
+        onRemove: setDeletePath,
       }),
-    [reveal, remove]
+    [revealSecret, setForm]
   )
+
+  const confirmDelete = () => {
+    if (!deletePath) return
+    const path = deletePath
+    setDeletePath(null)
+    void deleteSecret
+      .mutateAsync(path)
+      .then(() => toast.success("Secret deleted"))
+      .catch((err: unknown) =>
+        toast.error(err instanceof Error ? err.message : "Delete failed")
+      )
+  }
 
   return (
     <div className="flex flex-col gap-6 p-6">
@@ -232,6 +227,33 @@ function VaultPage() {
         data={rows}
         emptyMessage="No secrets match this prefix."
       />
+
+      <AlertDialog
+        open={deletePath != null}
+        onOpenChange={(open) => {
+          if (!open) setDeletePath(null)
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this secret?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {deletePath
+                ? `This permanently removes ${deletePath} from the vault.`
+                : "This permanently removes the selected path from the vault."}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={deleteSecret.isPending || deletePath == null}
+              onClick={confirmDelete}
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }

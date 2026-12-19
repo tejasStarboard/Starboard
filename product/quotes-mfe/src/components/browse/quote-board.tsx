@@ -70,6 +70,7 @@ export function QuoteBoard({
   const [draggingId, setDraggingId] = useState<string | null>(null)
   const [draggingFrom, setDraggingFrom] = useState<string | null>(null)
   const [overStatus, setOverStatus] = useState<QuoteStatus | null>(null)
+  const [moveMessage, setMoveMessage] = useState("")
 
   const byStatus = useMemo(() => {
     const map = new Map<QuoteStatus, QuoteListItem[]>()
@@ -122,7 +123,15 @@ export function QuoteBoard({
   }
 
   return (
-    <div className="flex h-full min-h-0 gap-3 overflow-x-auto">
+    <div className="flex h-full min-h-0 flex-col gap-2">
+      <p className="px-1 text-xs text-muted-foreground">
+        Focus a quote card, then use Left Arrow or Right Arrow to move it to
+        the previous or next column.
+      </p>
+      <div className="sr-only" aria-live="polite">
+        {moveMessage}
+      </div>
+      <div className="flex min-h-0 flex-1 gap-3 overflow-x-auto">
       {columns.map((status) => {
         const columnItems = byStatus.get(status) ?? []
         const total = statusCounts[status] ?? columnItems.length
@@ -161,7 +170,7 @@ export function QuoteBoard({
               <span className="text-xs font-medium">
                 {QUOTE_STATUS_LABELS[status]}
               </span>
-              <span className="text-[11px] tabular-nums text-muted-foreground">
+              <span className="text-xs tabular-nums text-muted-foreground">
                 {columnItems.length}
                 {total > columnItems.length ? ` / ${total}` : ""}
               </span>
@@ -172,7 +181,9 @@ export function QuoteBoard({
                   key={item.id}
                   item={item}
                   owners={owners}
+                  columns={columns}
                   dragging={draggingId === item.id}
+                  onMoved={setMoveMessage}
                   onOpen={onOpen}
                   onStatusChange={onStatusChange}
                   onOwnerChange={onOwnerChange}
@@ -190,7 +201,7 @@ export function QuoteBoard({
               {columnItems.length === 0 ? (
                 <p
                   className={cn(
-                    "px-1 py-6 text-center text-[11px] text-muted-foreground",
+                    "px-1 py-6 text-center text-xs text-muted-foreground",
                     isOver && "text-foreground/70"
                   )}
                 >
@@ -201,6 +212,7 @@ export function QuoteBoard({
           </div>
         )
       })}
+      </div>
     </div>
   )
 }
