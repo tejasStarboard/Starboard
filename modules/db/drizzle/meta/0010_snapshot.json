@@ -1,6 +1,6 @@
 {
-  "id": "c7c0f976-bab2-4910-b6c9-79e8ee51c392",
-  "prevId": "9e955742-b4fc-4e96-954e-8acd2c948c19",
+  "id": "d6329d1c-24b2-48fe-aa65-43b59545c6bc",
+  "prevId": "c684fc7e-8f3f-450c-890e-78fc207bfe18",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -381,8 +381,8 @@
           "method": "btree",
           "with": {}
         },
-        "members_user_id_idx": {
-          "name": "members_user_id_idx",
+        "members_user_id_uidx": {
+          "name": "members_user_id_uidx",
           "columns": [
             {
               "expression": "user_id",
@@ -391,7 +391,7 @@
               "nulls": "last"
             }
           ],
-          "isUnique": false,
+          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}

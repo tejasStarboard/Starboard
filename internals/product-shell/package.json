@@ -1,0 +1,47 @@
+{
+  "name": "@workspace/product-shell",
+  "version": "0.0.0",
+  "type": "module",
+  "private": true,
+  "exports": {
+    "./boot": "./src/main.tsx",
+    "./vite": {
+      "types": "./vite.d.ts",
+      "default": "./vite.mjs"
+    }
+  },
+  "scripts": {
+    "build": "node -e \"process.exit(0)\"",
+    "lint": "vp lint .",
+    "format": "vp fmt .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@phosphor-icons/react": "^2.1.10",
+    "@tanstack/react-form": "^1.33.6",
+    "@tanstack/react-query": "^5.90.12",
+    "@tanstack/react-router": "^1.168.10",
+    "@workspace/api-client": "workspace:*",
+    "@workspace/auth": "workspace:*",
+    "@workspace/shell-kit": "workspace:*",
+    "@workspace/ui": "workspace:*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "peerDependencies": {
+    "vite": "^8"
+  },
+  "devDependencies": {
+    "@module-federation/vite": "^1.13.4",
+    "@tailwindcss/vite": "^4",
+    "@tanstack/router-plugin": "^1.168.10",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6",
+    "@workspace/mf": "workspace:*",
+    "typescript": "~6.0.2",
+    "vite": "^8"
+  }
+}

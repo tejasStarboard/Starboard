@@ -19,6 +19,7 @@
     "@workspace/api-client": "workspace:*",
     "@workspace/auth": "workspace:*",
     "@workspace/bookings": "workspace:*",
+    "@workspace/documents": "workspace:*",
     "@workspace/quotes": "workspace:*",
     "@workspace/shell-kit": "workspace:*",
     "@workspace/ui": "workspace:*",

@@ -49,7 +49,10 @@ export {
   type SuperadminAuthConfig,
 } from "./superadmin/auth-with-superadmin"
 export {
+  LEGACY_SUPERADMIN_COOKIE_NAME,
   SUPERADMIN_COOKIE_NAME,
+  buildSuperadminClearCookies,
+  buildSuperadminSessionCookies,
   buildSuperadminSetCookie,
   createSuperadminPayload,
   credentialsMatch,

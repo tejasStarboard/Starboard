@@ -13,7 +13,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@workspace/quotes": "workspace:*"
+    "@workspace/bookings-kernel": "workspace:*",
+    "@workspace/quotes": "workspace:*",
+    "@workspace/quotes-kernel": "workspace:*"
   },
   "devDependencies": {
     "typescript": "~6.0.2"

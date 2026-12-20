@@ -1,6 +1,8 @@
 import { createHmac, timingSafeEqual } from "node:crypto"
 
-export const SUPERADMIN_COOKIE_NAME = "starboard_admin"
+export const SUPERADMIN_COOKIE_NAME = "sa_session"
+/** Previous cookie name; still accepted on read for one release. */
+export const LEGACY_SUPERADMIN_COOKIE_NAME = "starboard_admin"
 
 export type SuperadminCookiePayload = {
   v: 1
@@ -94,17 +96,40 @@ export function unsealSuperadminPayload(
   }
 }
 
+function cookieValue(parts: string[], name: string): string | null {
+  const match = parts.find((p) => p.startsWith(`${name}=`))
+  if (!match) return null
+  const value = match.slice(name.length + 1)
+  return value || null
+}
+
 export function readSuperadminCookie(
   cookieHeader: string | null,
   secret: string
 ): SuperadminCookiePayload | null {
   if (!cookieHeader) return null
   const parts = cookieHeader.split(";").map((p) => p.trim())
-  const match = parts.find((p) => p.startsWith(`${SUPERADMIN_COOKIE_NAME}=`))
-  if (!match) return null
-  const value = match.slice(SUPERADMIN_COOKIE_NAME.length + 1)
+  const value =
+    cookieValue(parts, SUPERADMIN_COOKIE_NAME) ??
+    cookieValue(parts, LEGACY_SUPERADMIN_COOKIE_NAME)
   if (!value) return null
   return unsealSuperadminPayload(decodeURIComponent(value), secret)
+}
+
+function serializeCookie(
+  name: string,
+  sealed: string | null,
+  secure: boolean
+): string {
+  if (!sealed) {
+    return `${name}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${
+      secure ? "; Secure" : ""
+    }`
+  }
+  const maxAge = Math.floor(TTL_MS / 1000)
+  return `${name}=${encodeURIComponent(sealed)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${
+    secure ? "; Secure" : ""
+  }`
 }
 
 export function buildSuperadminSetCookie(
@@ -112,15 +137,30 @@ export function buildSuperadminSetCookie(
   options?: { secure?: boolean }
 ): string {
   const secure = options?.secure ?? false
-  if (!sealed) {
-    return `${SUPERADMIN_COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${
-      secure ? "; Secure" : ""
-    }`
-  }
-  const maxAge = Math.floor(TTL_MS / 1000)
-  return `${SUPERADMIN_COOKIE_NAME}=${encodeURIComponent(sealed)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${
-    secure ? "; Secure" : ""
-  }`
+  return serializeCookie(SUPERADMIN_COOKIE_NAME, sealed, secure)
+}
+
+/** Clear current and legacy elevated cookies. */
+export function buildSuperadminClearCookies(options?: {
+  secure?: boolean
+}): string[] {
+  const secure = options?.secure ?? false
+  return [
+    serializeCookie(SUPERADMIN_COOKIE_NAME, null, secure),
+    serializeCookie(LEGACY_SUPERADMIN_COOKIE_NAME, null, secure),
+  ]
+}
+
+/** Write `sa_session` and drop the legacy cookie name. */
+export function buildSuperadminSessionCookies(
+  sealed: string,
+  options?: { secure?: boolean }
+): string[] {
+  const secure = options?.secure ?? false
+  return [
+    serializeCookie(SUPERADMIN_COOKIE_NAME, sealed, secure),
+    serializeCookie(LEGACY_SUPERADMIN_COOKIE_NAME, null, secure),
+  ]
 }
 
 export function credentialsMatch(input: {

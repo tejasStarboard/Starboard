@@ -443,7 +443,7 @@
             svgDefsElement: o == null ? void 0 : o.createElementNS(K, "defs"),
             svgStyles: new Map(),
             defaultComputedStyles: new Map(),
-            workers: [...Array.from({ length: ze && n && i ? i : 0 })]
+            workers: Array.from({ length: ze && n && i ? i : 0 })
               .map(() => {
                 try {
                   const b = new Worker(n)
@@ -1431,7 +1431,7 @@
           }
         })
       ;(l == null || l(E, p),
-        yield Promise.all([...Array.from({ length: 4 })].map(b)),
+        yield Promise.all(Array.from({ length: 4 }).map(b)),
         i.timeEnd("embed node"),
         yield f == null ? void 0 : f(g))
       const w = Yt(g, r)

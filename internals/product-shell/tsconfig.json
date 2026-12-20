@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "types": ["vite/client"],
+    "paths": {
+      "@/*": ["./src/*"],
+      "@shell-host/remotes.manifest": ["./src/host/remotes.manifest.ts"],
+      "@shell-host/load-remote": ["./src/host/load-remote.ts"],
+      "@shell-host/fallback-nav": ["./src/host/fallback-nav.ts"],
+      "@shell-host/routeTree.gen": ["./src/host/routeTree.gen.ts"],
+      "@workspace/ui/*": ["../ui/src/*"]
+    }
+  },
+  "include": ["src", "vite.d.ts"]
+}

@@ -1,22 +1,26 @@
-import type { JsonObject } from "@workspace/module-kit"
-import { sql } from "drizzle-orm"
 import {
-  check,
   index,
   integer,
-  jsonb,
-  pgSchema,
   text,
   timestamp,
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core"
 
+import { bookings } from "./bookings-schema"
+import {
+  detailsColumn,
+  detailsGinIndex,
+  detailsObjectCheck,
+} from "./quotes-details"
 import { quoteRecords } from "./quotes"
 
-/** Freight bookings. Quote rows stay commercial; this schema owns booking state. */
-export const bookings = pgSchema("bookings")
+export { bookings } from "./bookings-schema"
 
+/**
+ * Industry-agnostic booking spine. Packs own product meaning in `details`.
+ * Quote rows stay commercial; this schema owns booking state.
+ */
 export const bookingRecords = bookings.table(
   "bookings",
   {
@@ -25,13 +29,9 @@ export const bookingRecords = bookings.table(
     quoteId: uuid("quote_id")
       .notNull()
       .references(() => quoteRecords.id, { onDelete: "cascade" }),
-    mode: text("mode").notNull(),
-    carrierSlug: text("carrier_slug").notNull(),
+    packId: text("pack_id").notNull(),
     status: text("status").notNull().default("requested"),
-    form: jsonb("form")
-      .$type<JsonObject>()
-      .notNull()
-      .default(sql`'{}'::jsonb`),
+    details: detailsColumn(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -42,11 +42,10 @@ export const bookingRecords = bookings.table(
   (table) => [
     index("bookings_org_id_idx").on(table.orgId),
     index("bookings_quote_id_idx").on(table.quoteId),
+    index("bookings_pack_id_idx").on(table.packId),
     index("bookings_status_idx").on(table.orgId, table.status),
-    check(
-      "bookings_form_object_chk",
-      sql`jsonb_typeof(${table.form}) = 'object'`
-    ),
+    detailsObjectCheck("bookings_details_object_chk", table.details),
+    detailsGinIndex("bookings_details_gin_idx", table.details),
   ]
 )
 
@@ -59,10 +58,7 @@ export const bookingAmendments = bookings.table(
       .references(() => bookingRecords.id, { onDelete: "cascade" }),
     revision: integer("revision").notNull(),
     status: text("status").notNull(),
-    form: jsonb("form")
-      .$type<JsonObject>()
-      .notNull()
-      .default(sql`'{}'::jsonb`),
+    details: detailsColumn(),
     reason: text("reason"),
     createdByUserId: text("created_by_user_id"),
     createdAt: timestamp("created_at", { withTimezone: true })
@@ -75,10 +71,7 @@ export const bookingAmendments = bookings.table(
       table.revision
     ),
     index("booking_amendments_booking_id_idx").on(table.bookingId),
-    check(
-      "booking_amendments_form_object_chk",
-      sql`jsonb_typeof(${table.form}) = 'object'`
-    ),
+    detailsObjectCheck("booking_amendments_details_object_chk", table.details),
   ]
 )
 

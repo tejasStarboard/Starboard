@@ -8,7 +8,7 @@
     "start": "turbo start --filter=\"./projects/starboard/product/*\" --filter=\"./console/*\" --filter=@workspace/gateway --filter=@workspace/platform-auth --filter=@workspace/platform-feature-flags --filter=\"./projects/starboard/services/*\" --filter=\"./projects/starboard/workers/*\"",
     "dev:remote": "tsx tooling/scripts/dev-remote.ts",
     "dev:web": "turbo dev --filter=\"./projects/starboard/product/*\"",
-    "dev:console": "turbo dev --filter=\"./console/*\"",
+    "dev:console": "turbo dev --filter=\"./console/*\" --filter=shell --filter=@workspace/gateway --filter=@workspace/platform-auth --filter=@workspace/platform-feature-flags",
     "dev:platform": "turbo dev --filter=@workspace/gateway --filter=@workspace/platform-auth --filter=@workspace/platform-feature-flags",
     "dev:services": "turbo dev --filter=\"./projects/starboard/services/*\"",
     "dev:workers": "turbo dev --filter=\"./projects/starboard/workers/*\"",

@@ -106,6 +106,9 @@ function OrgDetailPage() {
   const { setOrgId } = useAdminOrg()
   const detail = useAdminOrgDetail(orgId)
   const { org, members, invites, entitlements } = detail
+  const [inviteEmail, setInviteEmail] = useState("")
+  const [inviteToken, setInviteToken] = useState<string | null>(null)
+  const [inviting, setInviting] = useState(false)
   const tab: Tab = tabSearch ?? "members"
   const [busy, setBusy] = useState<string | null>(null)
 
@@ -120,6 +123,32 @@ function OrgDetailPage() {
   useEffect(() => {
     setOrgId(orgId)
   }, [orgId, setOrgId])
+
+  const sendInvite = useCallback(async () => {
+    const email = inviteEmail.trim()
+    if (!email) {
+      toast.error("Email is required")
+      return
+    }
+    setInviting(true)
+    try {
+      const invite = await adminFetch<{ token?: string }>(
+        `/orgs/${orgId}/invites`,
+        {
+          method: "POST",
+          body: JSON.stringify({ email }),
+        }
+      )
+      setInviteEmail("")
+      setInviteToken(invite.token ?? null)
+      await detail.refetchInvites()
+      toast.success(`Invited ${email}`)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Invite failed")
+    } finally {
+      setInviting(false)
+    }
+  }, [detail, inviteEmail, orgId])
 
   const impersonate = useCallback(
     async (memberId: string) => {
@@ -193,11 +222,46 @@ function OrgDetailPage() {
       ) : null}
 
       {tab === "invites" ? (
-        <DataTable
-          columns={inviteColumns}
-          data={invites}
-          emptyMessage="No invites"
-        />
+        <div className="flex flex-col gap-4">
+          <form
+            className="flex flex-wrap items-end gap-2"
+            onSubmit={(event) => {
+              event.preventDefault()
+              void sendInvite()
+            }}
+          >
+            <div className="flex min-w-[16rem] flex-1 flex-col gap-1.5">
+              <label
+                htmlFor="invite-email"
+                className="text-xs font-medium text-muted-foreground"
+              >
+                Invite owner by email
+              </label>
+              <Input
+                id="invite-email"
+                type="email"
+                value={inviteEmail}
+                onChange={(event) => setInviteEmail(event.target.value)}
+                placeholder="owner@example.com"
+                autoComplete="email"
+              />
+            </div>
+            <Button type="submit" size="sm" disabled={inviting}>
+              {inviting ? "Sending…" : "Send invite"}
+            </Button>
+          </form>
+          {inviteToken ? (
+            <p className="text-sm text-muted-foreground">
+              Invite token:{" "}
+              <span className="font-mono text-foreground">{inviteToken}</span>
+            </p>
+          ) : null}
+          <DataTable
+            columns={inviteColumns}
+            data={invites}
+            emptyMessage="No invites"
+          />
+        </div>
       ) : null}
 
       {tab === "billing" ? (

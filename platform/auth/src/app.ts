@@ -41,13 +41,15 @@ export type CreateAuthAppOptions = {
 }
 
 export function createAuthDeps(options: CreateAuthAppOptions): AuthDeps {
-  const authService = new AuthService(options.auth)
-  const authManager = new AuthManager(authService)
   const orgService = new OrgService(
     options.db,
     options.auth,
     options.permissions
   )
+  const authService = new AuthService(options.auth, (headers, session) =>
+    orgService.bindTenantMembership(headers, session)
+  )
+  const authManager = new AuthManager(authService)
   const orgManager = new OrgManager(orgService)
   const inviteService = new InviteService(
     options.db,

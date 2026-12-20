@@ -1,17 +1,34 @@
 import { apiRequest } from "@workspace/api-client"
-import type { DocumentTemplate, TemplateDocument } from "@workspace/documents"
+import type {
+  DocumentPackKind,
+  DocumentSection,
+  DocumentTemplate,
+  SectionDocument,
+  TemplateDocument,
+} from "@workspace/documents"
 import type { PackCatalog } from "@workspace/quotes"
 
-export async function getInstalledPack(): Promise<PackCatalog> {
-  return apiRequest<PackCatalog>("/api/v1/quotes/packs/installed")
+function packQuery(packKind: DocumentPackKind, packId?: string) {
+  const params = new URLSearchParams({ packKind })
+  if (packId) params.set("packId", packId)
+  return `?${params.toString()}`
+}
+
+export async function getInstalledPack(
+  packKind: DocumentPackKind
+): Promise<PackCatalog> {
+  const path =
+    packKind === "booking"
+      ? "/api/v1/bookings/packs/installed"
+      : "/api/v1/quotes/packs/installed"
+  return apiRequest<PackCatalog>(path)
 }
 
 export async function listTemplates(
-  packId?: string
+  packKind: DocumentPackKind
 ): Promise<DocumentTemplate[]> {
-  const query = packId ? `?packId=${encodeURIComponent(packId)}` : ""
   const body = await apiRequest<{ items: DocumentTemplate[] }>(
-    `/api/v1/quotes/templates${query}`
+    `/api/v1/quotes/templates${packQuery(packKind)}`
   )
   return body.items
 }
@@ -21,18 +38,17 @@ export async function getTemplate(id: string): Promise<DocumentTemplate> {
 }
 
 export async function getDefaultTemplate(
-  packId?: string
+  packKind: DocumentPackKind = "quote"
 ): Promise<DocumentTemplate | null> {
-  const query = packId ? `?packId=${encodeURIComponent(packId)}` : ""
   const body = await apiRequest<{ item: DocumentTemplate | null }>(
-    `/api/v1/quotes/templates/default${query}`
+    `/api/v1/quotes/templates/default${packQuery(packKind)}`
   )
   return body.item
 }
 
 export async function createTemplate(input: {
   name: string
-  packId?: string
+  packKind: DocumentPackKind
 }): Promise<DocumentTemplate> {
   return apiRequest<DocumentTemplate>("/api/v1/quotes/templates", {
     method: "POST",
@@ -70,6 +86,49 @@ export async function markDefaultTemplate(
 
 export async function deleteTemplate(id: string): Promise<void> {
   await apiRequest<{ ok: boolean }>(`/api/v1/quotes/templates/${id}`, {
+    method: "DELETE",
+  })
+}
+
+export async function listSections(
+  packKind: DocumentPackKind
+): Promise<DocumentSection[]> {
+  const body = await apiRequest<{ items: DocumentSection[] }>(
+    `/api/v1/quotes/templates/sections${packQuery(packKind)}`
+  )
+  return body.items
+}
+
+export async function getSection(id: string): Promise<DocumentSection> {
+  return apiRequest<DocumentSection>(`/api/v1/quotes/templates/sections/${id}`)
+}
+
+export async function createSection(input: {
+  name: string
+  collectionKey: string
+  packKind: DocumentPackKind
+}): Promise<DocumentSection> {
+  return apiRequest<DocumentSection>("/api/v1/quotes/templates/sections", {
+    method: "POST",
+    body: JSON.stringify(input),
+  })
+}
+
+export async function updateSection(
+  id: string,
+  input: { name?: string; document?: SectionDocument }
+): Promise<DocumentSection> {
+  return apiRequest<DocumentSection>(
+    `/api/v1/quotes/templates/sections/${id}`,
+    {
+      method: "PUT",
+      body: JSON.stringify(input),
+    }
+  )
+}
+
+export async function deleteSection(id: string): Promise<void> {
+  await apiRequest<{ ok: boolean }>(`/api/v1/quotes/templates/sections/${id}`, {
     method: "DELETE",
   })
 }

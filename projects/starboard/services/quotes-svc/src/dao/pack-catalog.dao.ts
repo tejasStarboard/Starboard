@@ -4,8 +4,9 @@ import {
   layouts,
   objectDefs,
   orgPacks,
-  quotePacks,
-} from "@workspace/db/schema/quotes"
+  packs,
+  type PackKind,
+} from "@workspace/db/schema/packs"
 import type { JsonObject } from "@workspace/module-kit"
 import type {
   InstalledPackSummary,
@@ -28,20 +29,24 @@ function asJson(value: PackDetails): JsonObject {
 }
 
 export class PackCatalogDao {
-  constructor(private readonly db: Db) {}
+  constructor(
+    private readonly db: Db,
+    private readonly packKind: PackKind
+  ) {}
 
   async upsertCatalog(catalog: PackCatalog): Promise<void> {
     await this.db.transaction(async (tx) => {
       await tx
-        .insert(quotePacks)
+        .insert(packs)
         .values({
+          kind: this.packKind,
           id: catalog.id,
           label: catalog.label,
           version: catalog.version,
           details: asJson(catalog.details),
         })
         .onConflictDoUpdate({
-          target: quotePacks.id,
+          target: [packs.kind, packs.id],
           set: {
             label: catalog.label,
             version: catalog.version,
@@ -54,6 +59,7 @@ export class PackCatalogDao {
         const [objectRow] = await tx
           .insert(objectDefs)
           .values({
+            packKind: this.packKind,
             packId: catalog.id,
             key: object.key,
             label: object.label,
@@ -61,7 +67,7 @@ export class PackCatalogDao {
             details: asJson(object.details),
           })
           .onConflictDoUpdate({
-            target: [objectDefs.packId, objectDefs.key],
+            target: [objectDefs.packKind, objectDefs.packId, objectDefs.key],
             set: {
               label: object.label,
               sortOrder: object.sortOrder,
@@ -79,6 +85,7 @@ export class PackCatalogDao {
               .from(objectDefs)
               .where(
                 and(
+                  eq(objectDefs.packKind, this.packKind),
                   eq(objectDefs.packId, catalog.id),
                   eq(objectDefs.key, object.key)
                 )
@@ -122,13 +129,14 @@ export class PackCatalogDao {
         await tx
           .insert(layouts)
           .values({
+            packKind: this.packKind,
             packId: catalog.id,
             key: layout.key,
             kind: layout.kind,
             details: asJson(layout.details),
           })
           .onConflictDoUpdate({
-            target: [layouts.packId, layouts.key],
+            target: [layouts.packKind, layouts.packId, layouts.key],
             set: {
               kind: layout.kind,
               details: asJson(layout.details),
@@ -146,38 +154,48 @@ export class PackCatalogDao {
   ): Promise<void> {
     await this.db
       .insert(orgPacks)
-      .values({ orgId, packId, isDefault })
+      .values({ orgId, packKind: this.packKind, packId, isDefault })
       .onConflictDoNothing({
-        target: [orgPacks.orgId, orgPacks.packId],
+        target: [orgPacks.orgId, orgPacks.packKind, orgPacks.packId],
       })
   }
 
   async listInstalled(orgId: string): Promise<InstalledPackSummary[]> {
     const rows = await this.db
       .select({
-        id: quotePacks.id,
-        label: quotePacks.label,
+        id: packs.id,
+        label: packs.label,
         isDefault: orgPacks.isDefault,
       })
       .from(orgPacks)
-      .innerJoin(quotePacks, eq(orgPacks.packId, quotePacks.id))
-      .where(eq(orgPacks.orgId, orgId))
-      .orderBy(asc(quotePacks.label))
+      .innerJoin(
+        packs,
+        and(eq(orgPacks.packKind, packs.kind), eq(orgPacks.packId, packs.id))
+      )
+      .where(
+        and(eq(orgPacks.orgId, orgId), eq(orgPacks.packKind, this.packKind))
+      )
+      .orderBy(asc(packs.label))
     return rows
   }
 
   async getCatalog(packId: string): Promise<PackCatalog | null> {
     const [pack] = await this.db
       .select()
-      .from(quotePacks)
-      .where(eq(quotePacks.id, packId))
+      .from(packs)
+      .where(and(eq(packs.kind, this.packKind), eq(packs.id, packId)))
       .limit(1)
     if (!pack) return null
 
     const objects = await this.db
       .select()
       .from(objectDefs)
-      .where(eq(objectDefs.packId, packId))
+      .where(
+        and(
+          eq(objectDefs.packKind, this.packKind),
+          eq(objectDefs.packId, packId)
+        )
+      )
       .orderBy(asc(objectDefs.sortOrder), asc(objectDefs.key))
 
     const objectIds = objects.map((object) => object.id)
@@ -193,7 +211,9 @@ export class PackCatalogDao {
     const packLayouts = await this.db
       .select()
       .from(layouts)
-      .where(eq(layouts.packId, packId))
+      .where(
+        and(eq(layouts.packKind, this.packKind), eq(layouts.packId, packId))
+      )
       .orderBy(asc(layouts.key))
 
     return {
@@ -231,7 +251,13 @@ export class PackCatalogDao {
     const [row] = await this.db
       .select({ packId: orgPacks.packId })
       .from(orgPacks)
-      .where(and(eq(orgPacks.orgId, orgId), eq(orgPacks.packId, packId)))
+      .where(
+        and(
+          eq(orgPacks.orgId, orgId),
+          eq(orgPacks.packKind, this.packKind),
+          eq(orgPacks.packId, packId)
+        )
+      )
       .limit(1)
     return Boolean(row)
   }

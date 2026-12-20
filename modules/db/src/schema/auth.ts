@@ -274,7 +274,7 @@ export const members = auth.table(
   },
   (table) => [
     uniqueIndex("members_org_user_uidx").on(table.organizationId, table.userId),
-    index("members_user_id_idx").on(table.userId),
+    uniqueIndex("members_user_id_uidx").on(table.userId),
     index("members_role_id_idx").on(table.roleId),
   ]
 )

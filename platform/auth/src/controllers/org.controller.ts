@@ -1,4 +1,7 @@
-import { buildSuperadminSetCookie, parsePermissionsEtag } from "@workspace/auth"
+import {
+  buildSuperadminSessionCookies,
+  parsePermissionsEtag,
+} from "@workspace/auth"
 import { Hono } from "hono"
 import { z } from "zod"
 
@@ -6,10 +9,6 @@ import type { AuthManager } from "../managers/auth.manager"
 import type { OrgManager } from "../managers/org.manager"
 import type { InviteService } from "../services/invite.service"
 import type { AdminService } from "../services/admin.service"
-
-const createOrgSchema = z.object({
-  name: z.string().trim().min(1).max(120),
-})
 
 const activeOrgSchema = z.object({
   organizationId: z.string().uuid(),
@@ -51,23 +50,6 @@ export class OrgController {
       return c.json({ items })
     })
 
-    app.post("/orgs", async (c) => {
-      const session = await this.authManager.getSession(c.req.raw.headers)
-      if (!session?.user) {
-        return c.json({ error: "unauthorized" }, 401)
-      }
-      if (session.isSuperAdmin) {
-        return c.json({ error: "unauthorized" }, 401)
-      }
-
-      const body = createOrgSchema.parse(await c.req.json())
-      const result = await this.orgManager.create(c.req.raw.headers, {
-        name: body.name,
-        userId: session.user.id,
-      })
-      return c.json(result, 201)
-    })
-
     app.get("/orgs/:orgId/invites", async (c) => {
       const session = await this.authManager.getSession(c.req.raw.headers)
       if (!session?.user) {
@@ -92,18 +74,25 @@ export class OrgController {
 
     app.post("/orgs/:orgId/invites", async (c) => {
       const session = await this.authManager.getSession(c.req.raw.headers)
-      if (!session?.user || session.isSuperAdmin) {
+      if (!session?.user) {
         return c.json({ error: "unauthorized" }, 401)
       }
       const orgId = c.req.param("orgId")
       const body = createInviteSchema.parse(await c.req.json())
       try {
-        const invite = await this.invites.createInvite({
-          organizationId: orgId,
-          email: body.email,
-          roleId: body.roleId,
-          invitedByUserId: session.user.id,
-        })
+        const invite = session.isSuperAdmin
+          ? await this.invites.createInviteAsAdmin({
+              organizationId: orgId,
+              email: body.email,
+              roleId: body.roleId,
+              invitedByUserId: session.user.id,
+            })
+          : await this.invites.createInvite({
+              organizationId: orgId,
+              email: body.email,
+              roleId: body.roleId,
+              invitedByUserId: session.user.id,
+            })
         return c.json(
           {
             id: invite.id,
@@ -112,6 +101,7 @@ export class OrgController {
             roleId: invite.roleId,
             expiresAt: invite.expiresAt,
             createdAt: invite.createdAt,
+            ...(session.isSuperAdmin ? { token: invite.token } : {}),
           },
           201
         )
@@ -121,6 +111,9 @@ export class OrgController {
         }
         if (err instanceof Error && err.message === "seat_limit") {
           return c.json({ error: "seat_limit" }, 409)
+        }
+        if (err instanceof Error && err.message === "already_in_org") {
+          return c.json({ error: "already_in_org" }, 409)
         }
         throw err
       }
@@ -148,8 +141,8 @@ export class OrgController {
         return c.json({ ...result, session: next })
       } catch (err) {
         if (!(err instanceof Error)) throw err
-        if (err.message === "seat_limit") {
-          return c.json({ error: "seat_limit" }, 409)
+        if (err.message === "seat_limit" || err.message === "already_in_org") {
+          return c.json({ error: err.message }, 409)
         }
         if (
           err.message === "invite_invalid" ||
@@ -170,41 +163,26 @@ export class OrgController {
 
       const body = activeOrgSchema.parse(await c.req.json())
 
-      if (session.isSuperAdmin && this.admin) {
-        try {
-          const result = await this.admin.switchOrg(
-            c.req.raw.headers,
-            body.organizationId
-          )
-          c.header(
-            "Set-Cookie",
-            buildSuperadminSetCookie(result.sealed, {
-              secure: this.secureCookies,
-            })
-          )
-          return c.json({ session: result.session })
-        } catch (err) {
-          if (
-            err instanceof Error &&
-            (err.message === "unauthorized" || err.message === "not_found")
-          ) {
-            return c.json({ error: "unauthorized" }, 401)
-          }
-          throw err
-        }
+      if (!session.isSuperAdmin || !this.admin) {
+        return c.json({ error: "forbidden" }, 403)
       }
 
       try {
-        const next = await this.orgManager.setActiveOrganization(
+        const result = await this.admin.switchOrg(
           c.req.raw.headers,
-          {
-            userId: session.user.id,
-            organizationId: body.organizationId,
-          }
+          body.organizationId
         )
-        return c.json({ session: next })
+        for (const cookie of buildSuperadminSessionCookies(result.sealed, {
+          secure: this.secureCookies,
+        })) {
+          c.header("Set-Cookie", cookie, { append: true })
+        }
+        return c.json({ session: result.session })
       } catch (err) {
-        if (err instanceof Error && err.message === "forbidden") {
+        if (
+          err instanceof Error &&
+          (err.message === "unauthorized" || err.message === "not_found")
+        ) {
           return c.json({ error: "unauthorized" }, 401)
         }
         throw err

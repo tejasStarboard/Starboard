@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as TemplateIdRouteImport } from './routes/$templateId'
+import { Route as SectionsSectionIdRouteImport } from './routes/sections.$sectionId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +23,40 @@ const TemplateIdRoute = TemplateIdRouteImport.update({
   path: '/$templateId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SectionsSectionIdRoute = SectionsSectionIdRouteImport.update({
+  id: '/sections/$sectionId',
+  path: '/sections/$sectionId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$templateId': typeof TemplateIdRoute
+  '/sections/$sectionId': typeof SectionsSectionIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$templateId': typeof TemplateIdRoute
+  '/sections/$sectionId': typeof SectionsSectionIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/$templateId': typeof TemplateIdRoute
+  '/sections/$sectionId': typeof SectionsSectionIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/$templateId'
+  fullPaths: '/' | '/$templateId' | '/sections/$sectionId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/$templateId'
-  id: '__root__' | '/' | '/$templateId'
+  to: '/' | '/$templateId' | '/sections/$sectionId'
+  id: '__root__' | '/' | '/$templateId' | '/sections/$sectionId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   TemplateIdRoute: typeof TemplateIdRoute
+  SectionsSectionIdRoute: typeof SectionsSectionIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +75,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TemplateIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sections/$sectionId': {
+      id: '/sections/$sectionId'
+      path: '/sections/$sectionId'
+      fullPath: '/sections/$sectionId'
+      preLoaderRoute: typeof SectionsSectionIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   TemplateIdRoute: TemplateIdRoute,
+  SectionsSectionIdRoute: SectionsSectionIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

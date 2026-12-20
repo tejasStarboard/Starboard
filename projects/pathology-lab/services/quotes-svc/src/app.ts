@@ -24,7 +24,7 @@ export function createQuotesSvcApp(options: QuotesSvcOptions) {
     new QuoteService(new QuoteDao(options.db))
   )
   const packCatalogManager = new PackCatalogManager(
-    new PackCatalogService(new PackCatalogDao(options.db))
+    new PackCatalogService(new PackCatalogDao(options.db, "quote"))
   )
   const healthController = new HealthController("pathology-quotes-svc")
   const quoteController = new QuoteController(quoteManager, options.permissions)

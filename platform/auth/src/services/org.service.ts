@@ -2,8 +2,6 @@ import type { AuthPort, PermissionChecker, Session } from "@workspace/auth"
 import { members, organizations, type Db } from "@workspace/db"
 import { and, eq } from "drizzle-orm"
 
-import { createOrganizationWithDefaults } from "../lib/org-seed"
-
 export type OrganizationSummary = {
   id: string
   name: string
@@ -33,39 +31,29 @@ export class OrgService {
     return rows
   }
 
-  async create(
+  async bindTenantMembership(
     headers: Headers,
-    input: { name: string; userId: string }
-  ): Promise<{ organization: OrganizationSummary; session: Session }> {
-    const seeded = await createOrganizationWithDefaults(this.db, {
-      name: input.name,
-      userId: input.userId,
-    })
+    session: Session
+  ): Promise<Session> {
+    if (session.isSuperAdmin || session.activeOrganizationId) {
+      return session
+    }
 
-    const session = await this.auth.setActiveMembership(headers, {
-      organizationId: seeded.organizationId,
-      memberId: seeded.memberId,
-    })
-
-    const [org] = await this.db
+    const [match] = await this.db
       .select({
-        id: organizations.id,
-        name: organizations.name,
-        slug: organizations.slug,
+        id: members.id,
+        organizationId: members.organizationId,
       })
-      .from(organizations)
-      .where(eq(organizations.id, seeded.organizationId))
+      .from(members)
+      .where(eq(members.userId, session.user.id))
       .limit(1)
 
-    if (!org) throw new Error("organization missing after create")
+    if (!match) return session
 
-    return {
-      organization: {
-        ...org,
-        memberId: seeded.memberId,
-      },
-      session,
-    }
+    return this.auth.setActiveMembership(headers, {
+      organizationId: match.organizationId,
+      memberId: match.id,
+    })
   }
 
   async setActiveOrganization(

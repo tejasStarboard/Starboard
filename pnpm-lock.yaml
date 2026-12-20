@@ -240,6 +240,16 @@ importers:
         specifier: ^8
         version: 8.4.0(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
 
+  domains/bookings:
+    dependencies:
+      '@workspace/quotes-kernel':
+        specifier: workspace:*
+        version: link:../quotes
+    devDependencies:
+      typescript:
+        specifier: ~6.0.2
+        version: 6.0.3
+
   domains/documents:
     dependencies:
       '@workspace/quotes-kernel':
@@ -296,6 +306,73 @@ importers:
       typescript:
         specifier: ~6.0.2
         version: 6.0.3
+
+  internals/product-shell:
+    dependencies:
+      '@phosphor-icons/react':
+        specifier: ^2.1.10
+        version: 2.1.10(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@tanstack/react-form':
+        specifier: ^1.33.6
+        version: 1.33.6(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@tanstack/react-query':
+        specifier: ^5.90.12
+        version: 5.108.8(@types/react@19.3.3)(react@19.3.1)
+      '@tanstack/react-router':
+        specifier: ^1.168.10
+        version: 1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@workspace/api-client':
+        specifier: workspace:*
+        version: link:../api-client
+      '@workspace/auth':
+        specifier: workspace:*
+        version: link:../../modules/auth
+      '@workspace/shell-kit':
+        specifier: workspace:*
+        version: link:../shell-kit
+      '@workspace/ui':
+        specifier: workspace:*
+        version: link:../ui
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.3.1
+        version: 19.3.1(react@19.3.1)
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@module-federation/vite':
+        specifier: ^1.13.4
+        version: 1.25.4(typescript@6.0.3)(vite@8.4.0(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+      '@tailwindcss/vite':
+        specifier: ^4
+        version: 4.3.5(vite@8.4.0(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+      '@tanstack/router-plugin':
+        specifier: ^1.168.10
+        version: 1.170.1(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(esbuild@0.28.2)(rolldown@1.3.4)(vite@8.4.0(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+      '@types/node':
+        specifier: ^24
+        version: 24.19.4
+      '@types/react':
+        specifier: ^19
+        version: 19.3.3
+      '@types/react-dom':
+        specifier: ^19
+        version: 19.3.0(@types/react@19.3.3)
+      '@vitejs/plugin-react':
+        specifier: ^6
+        version: 6.3.0(vite@8.4.0(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+      '@workspace/mf':
+        specifier: workspace:*
+        version: link:../mf
+      typescript:
+        specifier: ~6.0.2
+        version: 6.0.3
+      vite:
+        specifier: ^8
+        version: 8.4.0(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
 
   internals/shell-kit:
     dependencies:
@@ -1056,6 +1133,9 @@ importers:
       '@workspace/auth':
         specifier: workspace:*
         version: link:../../../../modules/auth
+      '@workspace/product-shell':
+        specifier: workspace:*
+        version: link:../../../../internals/product-shell
       '@workspace/shell-kit':
         specifier: workspace:*
         version: link:../../../../internals/shell-kit
@@ -1139,9 +1219,15 @@ importers:
 
   projects/starboard/domains/bookings:
     dependencies:
+      '@workspace/bookings-kernel':
+        specifier: workspace:*
+        version: link:../../../../domains/bookings
       '@workspace/quotes':
         specifier: workspace:*
         version: link:../quotes
+      '@workspace/quotes-kernel':
+        specifier: workspace:*
+        version: link:../../../../domains/quotes
     devDependencies:
       typescript:
         specifier: ~6.0.2
@@ -1296,6 +1382,9 @@ importers:
       '@workspace/bookings':
         specifier: workspace:*
         version: link:../../domains/bookings
+      '@workspace/documents':
+        specifier: workspace:*
+        version: link:../../../../domains/documents
       '@workspace/quotes':
         specifier: workspace:*
         version: link:../../domains/quotes
@@ -1750,6 +1839,9 @@ importers:
       '@workspace/auth':
         specifier: workspace:*
         version: link:../../../../modules/auth
+      '@workspace/product-shell':
+        specifier: workspace:*
+        version: link:../../../../internals/product-shell
       '@workspace/shell-kit':
         specifier: workspace:*
         version: link:../../../../internals/shell-kit
@@ -1910,6 +2002,9 @@ importers:
       '@workspace/bookings':
         specifier: workspace:*
         version: link:../../domains/bookings
+      '@workspace/bookings-kernel':
+        specifier: workspace:*
+        version: link:../../../../domains/bookings
       '@workspace/db':
         specifier: workspace:*
         version: link:../../../../modules/db

@@ -5,7 +5,8 @@
   "private": true,
   "exports": {
     ".": "./src/index.ts",
-    "./proposal-view": "./src/proposal-view.tsx"
+    "./proposal-view": "./src/proposal-view.tsx",
+    "./canvas-view": "./src/canvas-view.tsx"
   },
   "scripts": {
     "build": "node -e \"process.exit(0)\"",

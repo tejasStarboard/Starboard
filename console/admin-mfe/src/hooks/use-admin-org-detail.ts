@@ -52,5 +52,6 @@ export function useAdminOrgDetail(orgId: string) {
       (results[3].data as BillingEntitlements | null | undefined) ?? null,
     error: results[0].error ?? results[1].error ?? results[2].error,
     loading: results[0].isPending,
+    refetchInvites: () => results[2].refetch(),
   }
 }

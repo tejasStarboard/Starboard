@@ -2,7 +2,8 @@ import { FileTextIcon, PlusIcon } from "@phosphor-icons/react"
 import { RemoteTopBar } from "@workspace/ui/components/remote-top-bar"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Link, useNavigate } from "@tanstack/react-router"
-import { useQueryErrorToast } from "@workspace/shell-kit"
+import type { DocumentPackKind } from "@workspace/documents"
+import { toast, useQueryErrorToast } from "@workspace/shell-kit"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -19,23 +20,25 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/dialog"
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@workspace/ui/components/empty"
 import { Field, FieldLabel } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
-import { toast } from "@workspace/shell-kit"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@workspace/ui/components/select"
 import { useState } from "react"
 
 import {
+  createSection,
   createTemplate,
+  deleteSection,
   deleteTemplate,
   duplicateTemplate,
+  getInstalledPack,
+  listSections,
   listTemplates,
   markDefaultTemplate,
   updateTemplate,
@@ -44,23 +47,56 @@ import {
 export function TemplateDashboard() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
+  const [packKind, setPackKind] = useState<DocumentPackKind>("quote")
   const [name, setName] = useState("Freight proposal")
+  const [sectionName, setSectionName] = useState("Charge lines")
+  const [collectionKey, setCollectionKey] = useState("charge")
   const [renameId, setRenameId] = useState<string | null>(null)
   const [renameName, setRenameName] = useState("")
-  const query = useQuery({
-    queryKey: ["templates"],
-    queryFn: () => listTemplates(),
-  })
-  useQueryErrorToast(query.error)
 
-  const invalidate = () =>
-    queryClient.invalidateQueries({ queryKey: ["templates"] })
+  const templatesQuery = useQuery({
+    queryKey: ["templates", packKind],
+    queryFn: () => listTemplates(packKind),
+  })
+  const sectionsQuery = useQuery({
+    queryKey: ["sections", packKind],
+    queryFn: () => listSections(packKind),
+  })
+  const packQuery = useQuery({
+    queryKey: ["pack", packKind],
+    queryFn: () => getInstalledPack(packKind),
+  })
+  useQueryErrorToast(templatesQuery.error)
+  useQueryErrorToast(sectionsQuery.error)
+
+  const invalidate = () => {
+    void queryClient.invalidateQueries({ queryKey: ["templates"] })
+    void queryClient.invalidateQueries({ queryKey: ["sections"] })
+  }
 
   const create = useMutation({
-    mutationFn: () => createTemplate({ name: name.trim() || "Untitled" }),
+    mutationFn: () =>
+      createTemplate({ name: name.trim() || "Untitled", packKind }),
     onSuccess: (item) => {
-      void invalidate()
+      invalidate()
       void navigate({ to: "/$templateId", params: { templateId: item.id } })
+    },
+    onError: (err: Error) => toast.error(err.message),
+  })
+
+  const createLib = useMutation({
+    mutationFn: () =>
+      createSection({
+        name: sectionName.trim() || "Untitled section",
+        collectionKey,
+        packKind,
+      }),
+    onSuccess: (item) => {
+      invalidate()
+      void navigate({
+        to: "/sections/$sectionId",
+        params: { sectionId: item.id },
+      })
     },
     onError: (err: Error) => toast.error(err.message),
   })
@@ -72,12 +108,14 @@ export function TemplateDashboard() {
     },
     onSuccess: () => {
       setRenameId(null)
-      void invalidate()
+      invalidate()
     },
     onError: (err: Error) => toast.error(err.message),
   })
 
-  const items = query.data ?? []
+  const templates = templatesQuery.data ?? []
+  const sections = sectionsQuery.data ?? []
+  const collections = packQuery.data?.objects ?? []
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -86,6 +124,30 @@ export function TemplateDashboard() {
         rootLabel="Templates"
         trailing={
           <>
+            <Select
+              value={packKind}
+              onValueChange={(value) => {
+                const next = value === "booking" ? "booking" : "quote"
+                setPackKind(next)
+                setName(
+                  next === "booking"
+                    ? "Freight confirmation"
+                    : "Freight proposal"
+                )
+                setCollectionKey(next === "booking" ? "cargo" : "charge")
+                setSectionName(
+                  next === "booking" ? "Booking cargo" : "Charge lines"
+                )
+              }}
+            >
+              <SelectTrigger size="sm" className="w-32">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="quote">Quotes</SelectItem>
+                <SelectItem value="booking">Bookings</SelectItem>
+              </SelectContent>
+            </Select>
             <Input
               value={name}
               onChange={(event) => setName(event.target.value)}
@@ -104,28 +166,10 @@ export function TemplateDashboard() {
         }
       />
 
-      {items.length === 0 && !query.isPending ? (
-        <div className="flex flex-1 items-center justify-center p-6">
-          <Empty className="max-w-md border-0">
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <FileTextIcon weight="duotone" />
-              </EmptyMedia>
-              <EmptyTitle>No templates yet</EmptyTitle>
-              <EmptyDescription>
-                Create a proposal template. Blocks bind to the installed pack.
-              </EmptyDescription>
-            </EmptyHeader>
-            <EmptyContent>
-              <Button size="sm" onClick={() => create.mutate()}>
-                Create template
-              </Button>
-            </EmptyContent>
-          </Empty>
-        </div>
-      ) : (
-        <div className="flex flex-col gap-2 overflow-auto p-4">
-          {items.map((item) => (
+      <div className="grid min-h-0 flex-1 gap-4 overflow-auto p-4 lg:grid-cols-2">
+        <section className="flex flex-col gap-2">
+          <h2 className="text-sm font-medium">Page templates</h2>
+          {templates.map((item) => (
             <Card key={item.id} size="sm">
               <CardHeader>
                 <CardTitle>
@@ -138,7 +182,9 @@ export function TemplateDashboard() {
                   </Link>
                 </CardTitle>
                 <CardDescription className="flex items-center gap-2">
-                  <span>{item.packId}</span>
+                  <span>
+                    {item.packKind} · {item.packId}
+                  </span>
                   {item.isDefault ? (
                     <Badge variant="outline">Default</Badge>
                   ) : null}
@@ -189,8 +235,72 @@ export function TemplateDashboard() {
               </CardHeader>
             </Card>
           ))}
-        </div>
-      )}
+        </section>
+
+        <section className="flex flex-col gap-2">
+          <h2 className="text-sm font-medium">Section library</h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <Input
+              value={sectionName}
+              onChange={(event) => setSectionName(event.target.value)}
+              className="h-8 w-40"
+              aria-label="New section name"
+            />
+            <Select
+              value={collectionKey}
+              onValueChange={(value) => setCollectionKey(String(value))}
+            >
+              <SelectTrigger size="sm" className="w-36">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {collections.map((object) => (
+                  <SelectItem key={object.key} value={object.key}>
+                    {object.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => createLib.mutate()}
+              disabled={createLib.isPending}
+            >
+              Add section
+            </Button>
+          </div>
+          {sections.map((item) => (
+            <Card key={item.id} size="sm">
+              <CardHeader>
+                <CardTitle>
+                  <Link
+                    to="/sections/$sectionId"
+                    params={{ sectionId: item.id }}
+                    className="truncate hover:underline"
+                  >
+                    {item.name}
+                  </Link>
+                </CardTitle>
+                <CardDescription>
+                  {item.collectionKey} · {item.packKind}
+                </CardDescription>
+                <CardAction>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() =>
+                      void deleteSection(item.id).then(() => invalidate())
+                    }
+                  >
+                    Delete
+                  </Button>
+                </CardAction>
+              </CardHeader>
+            </Card>
+          ))}
+        </section>
+      </div>
 
       <Dialog
         open={renameId !== null}

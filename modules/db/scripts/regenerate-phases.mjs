@@ -33,14 +33,24 @@ const notifications = [...flags, "./src/schema/notifications.ts"]
 const admin = [...notifications, "./src/schema/admin.ts"]
 const emailSync = [...admin, "./src/schema/email-sync.ts"]
 const credentials = [...emailSync, "./src/schema/credentials.ts"]
-const quotes = [
+const packs = [
   ...credentials,
-  "./src/schema/quotes-schema.ts",
   "./src/schema/quotes-details.ts",
+  "./src/schema/packs-schema.ts",
+  "./src/schema/packs.ts",
+]
+const quotes = [
+  ...packs,
+  "./src/schema/quotes-schema.ts",
   "./src/schema/quotes.ts",
-  "./src/schema/quotes-packs.ts",
 ]
 const geodata = [...quotes, "./src/schema/geodata.ts"]
+const documents = [...geodata, "./src/schema/documents.ts"]
+const bookings = [
+  ...documents,
+  "./src/schema/bookings-schema.ts",
+  "./src/schema/bookings.ts",
+]
 
 const phases = [
   { name: "auth", files: auth },
@@ -54,8 +64,11 @@ const phases = [
   { name: "admin", files: admin },
   { name: "email_sync", files: emailSync },
   { name: "credentials", files: credentials },
+  { name: "packs", files: packs },
   { name: "quotes", files: quotes },
   { name: "geodata", files: geodata },
+  { name: "documents", files: documents },
+  { name: "bookings", files: bookings },
 ]
 
 const originalConfig = readFileSync(configPath, "utf8")

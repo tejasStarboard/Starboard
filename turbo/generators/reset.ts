@@ -119,6 +119,25 @@ export function loadRemoteRouteTree(name: RemoteName) {
 `
   )
 
+  // --- shell fallback nav ---
+  writeFileSync(
+    join(root, `${host}/src/lib/fallback-nav.ts`),
+    `import { CubeIcon } from "@phosphor-icons/react"
+import type { ActivityBarItem } from "@workspace/shell-kit"
+
+/**
+ * Host-owned activity bar entries so every remote stays visible even when its
+ * contribution module cannot load.
+ */
+export const fallbackActivityBar: ActivityBarItem[] = [
+  // <turbo-gen:fallback-nav>
+]
+
+/** Default icon for remotes added by \`pnpm gen:remote\`. */
+export const generatedRemoteIcon = CubeIcon
+`
+  )
+
   // --- shell remotes.d.ts ---
   writeFileSync(
     join(root, `${host}/src/remotes.d.ts`),
@@ -151,14 +170,6 @@ VITE_AUTH_URL=/auth
         }`
     )
     writeFileSync(vitePath, vite)
-  }
-
-  // --- remove shell remote route folders (keep route.tsx + index.tsx) ---
-  {
-    const appRoutes = join(root, `${host}/src/routes/_app`)
-    for (const name of listChildDirs(appRoutes)) {
-      rmDirIfExists(join(appRoutes, name))
-    }
   }
 
 }

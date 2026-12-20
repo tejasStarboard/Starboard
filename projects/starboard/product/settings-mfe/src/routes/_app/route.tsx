@@ -12,7 +12,7 @@ import type { CSSProperties } from "react"
 
 import { AppSidebar } from "@/components/app-sidebar"
 import { RemoteError, RemoteNotFound } from "@/components/route-states"
-import { getSectionMeta, sectionFromPath } from "@/lib/settings-nav"
+import { getSectionMeta, sectionFromPath } from "@/lib/settings-meta"
 
 export const Route = createFileRoute("/_app")({
   component: SettingsLayout,

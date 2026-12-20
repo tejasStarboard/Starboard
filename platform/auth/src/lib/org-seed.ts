@@ -9,7 +9,7 @@ import {
 
 export type SeededOrganization = {
   organizationId: string
-  memberId: string
+  memberId: string | null
   ownerRoleId: string
 }
 
@@ -22,10 +22,10 @@ function slugify(name: string): string {
   return base || "org"
 }
 
-/** Create org + default roles/permission packs + owner membership. */
+/** Create org + default roles/permission packs. Owner membership is optional. */
 export async function createOrganizationWithDefaults(
   db: Db,
-  input: { name: string; userId: string; slug?: string }
+  input: { name: string; userId?: string; slug?: string }
 ): Promise<SeededOrganization> {
   const slugBase = input.slug ? slugify(input.slug) : slugify(input.name)
   const slug = `${slugBase}-${crypto.randomUUID().slice(0, 8)}`
@@ -95,6 +95,14 @@ export async function createOrganizationWithDefaults(
     { roleId: ownerRole.id, permissionGroupId: quotesGroup.id },
     { roleId: memberRole.id, permissionGroupId: readGroup.id },
   ])
+
+  if (!input.userId) {
+    return {
+      organizationId: org.id,
+      memberId: null,
+      ownerRoleId: ownerRole.id,
+    }
+  }
 
   const [member] = await db
     .insert(members)

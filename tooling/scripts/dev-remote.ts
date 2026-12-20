@@ -1,14 +1,15 @@
 #!/usr/bin/env npx tsx
 /**
- * Start a single federated remote with the shell/auth stack and the
- * domain services that remote actually calls.
+ * Start one or more federated remotes with the shell/auth stack and the
+ * domain services those remotes actually call.
  *
  * Usage:
  *   pnpm dev:remote quotes-mfe
+ *   pnpm dev:remote quotes-mfe bookings-mfe templates-mfe
  *   pnpm dev:remote starboard/quotes-mfe
  *   pnpm dev:remote quotes
  *   pnpm dev:remote quotes-mfe --dry-run
- *   pnpm dev:remote quotes-mfe --extra @workspace/email-sync-svc
+ *   pnpm dev:remote quotes-mfe bookings-mfe --extra @workspace/email-sync-svc
  */
 
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
@@ -46,21 +47,22 @@ type ResolvedRemote = {
 
 function usage(message?: string): never {
   if (message) console.error(`Error: ${message}\n`)
-  console.error(`Usage: pnpm dev:remote <remote> [--dry-run] [--extra <filter>...]
+  console.error(`Usage: pnpm dev:remote <remote> [remote...] [--dry-run] [--extra <filter>...]
 
-Starts the named remote plus:
+Starts the named remotes plus:
   • shell (product) or control-panel (console) for auth chrome
   • gateway, platform-auth, platform-feature-flags
   • peer service (<name>-svc) when it exists
-  • any other services the remote calls via /api/v1/*
+  • any other services the remotes call via /api/v1/*
 
 Examples:
   pnpm dev:remote quotes-mfe
+  pnpm dev:remote quotes-mfe bookings-mfe templates-mfe
   pnpm dev:remote starboard/quotes-mfe
   pnpm dev:remote quotes
   pnpm dev:remote admin-mfe
   pnpm dev:remote quotes-mfe --dry-run
-  pnpm dev:remote quotes-mfe --extra @workspace/email-sync-svc
+  pnpm dev:remote quotes-mfe bookings-mfe --extra @workspace/email-sync-svc
 
 Available remotes:
 ${listRemoteNames()
@@ -311,16 +313,41 @@ function parseArgs(argv: string[]) {
     positional.push(arg)
   }
 
-  if (positional.length !== 1) {
+  if (positional.length === 0) {
+    usage("Missing remote name")
+  }
+
+  return { remoteArgs: positional, dryRun, extra }
+}
+
+function resolveRemotes(raws: string[]): ResolvedRemote[] {
+  const remotes: ResolvedRemote[] = []
+  const seen = new Set<string>()
+
+  for (const raw of raws) {
+    const remote = resolveRemote(raw)
+    if (seen.has(remote.packageName)) continue
+    seen.add(remote.packageName)
+    remotes.push(remote)
+  }
+
+  const projects = [
+    ...new Set(
+      remotes
+        .map((remote) => remote.project)
+        .filter((project): project is string => project !== null)
+    ),
+  ]
+  if (projects.length > 1) {
     usage(
-      positional.length === 0 ? "Missing remote name" : "Too many arguments"
+      `Cannot start remotes from multiple products (${projects.join(", ")}). They share gateway :5200.`
     )
   }
 
-  return { remoteArg: positional[0]!, dryRun, extra }
+  return remotes
 }
 
-function buildFilters(remote: ResolvedRemote, extra: string[]): string[] {
+function filtersForRemote(remote: ResolvedRemote): string[] {
   const project = remote.project ?? DEFAULT_PROJECT
   const services = listServiceDirNames(project)
   const serviceDirs = new Set<string>()
@@ -334,28 +361,40 @@ function buildFilters(remote: ResolvedRemote, extra: string[]): string[] {
     }
   }
 
-  const filters = new Set<string>([
+  return [
     remote.hostPackage,
     remote.packageName,
     ...PLATFORM_FILTERS,
     ...[...serviceDirs].map((dirName) => servicePackageName(project, dirName)),
-    ...extra,
-  ])
+  ]
+}
 
+function buildFilters(remotes: ResolvedRemote[], extra: string[]): string[] {
+  const filters = new Set<string>()
+  for (const remote of remotes) {
+    for (const filter of filtersForRemote(remote)) {
+      filters.add(filter)
+    }
+  }
+  for (const filter of extra) filters.add(filter)
   return [...filters]
 }
 
+function hostLabel(remote: ResolvedRemote): string {
+  return remote.project ? `${remote.project} ${remote.host}` : remote.host
+}
+
 function main() {
-  const { remoteArg, dryRun, extra } = parseArgs(process.argv.slice(2))
-  const remote = resolveRemote(remoteArg)
-  const filters = buildFilters(remote, extra)
+  const { remoteArgs, dryRun, extra } = parseArgs(process.argv.slice(2))
+  const remotes = resolveRemotes(remoteArgs)
+  const filters = buildFilters(remotes, extra)
 
   const turboArgs = ["dev", ...filters.map((f) => `--filter=${f}`)]
 
-  const hostLabel = remote.project
-    ? `${remote.project} ${remote.host}`
-    : remote.host
-  console.log(`[dev:remote] ${remote.packageName} (${hostLabel} host)`)
+  const labels = remotes.map(
+    (remote) => `${remote.packageName} (${hostLabel(remote)} host)`
+  )
+  console.log(`[dev:remote] ${labels.join(", ")}`)
   console.log(`[dev:remote] filters:`)
   for (const f of filters) console.log(`  • ${f}`)
 

@@ -1,8 +1,8 @@
-import { BuildingsIcon } from "@phosphor-icons/react"
 import { createFileRoute } from "@tanstack/react-router"
 
 import { CompanyView } from "@/components/company-view"
 import { SettingsPage } from "@/components/settings-page"
+import { getSectionMeta } from "@/lib/settings-meta"
 
 export const Route = createFileRoute("/_app/company")({
   component: CompanySettingsPage,
@@ -10,11 +10,7 @@ export const Route = createFileRoute("/_app/company")({
 
 function CompanySettingsPage() {
   return (
-    <SettingsPage
-      title="Company"
-      description="Company profile, branding, and business details."
-      icon={BuildingsIcon}
-    >
+    <SettingsPage {...getSectionMeta("company")}>
       <CompanyView />
     </SettingsPage>
   )

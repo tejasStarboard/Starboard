@@ -9,11 +9,12 @@
     "./schema/auth": "./src/schema/auth.ts",
     "./schema/audit": "./src/schema/audit.ts",
     "./schema/credentials": "./src/schema/credentials.ts",
+    "./schema/packs": "./src/schema/packs.ts",
     "./schema/quotes": "./src/schema/quotes-api.ts",
     "./schema/email-sync": "./src/schema/email-sync.ts",
     "./schema/geodata": "./src/schema/geodata.ts",
     "./schema/documents": "./src/schema/documents.ts",
-    "./schema/bookings": "./src/schema/bookings.ts",
+    "./schema/bookings": "./src/schema/bookings-api.ts",
     "./auth-schema": "./src/auth-schema.ts"
   },
   "scripts": {

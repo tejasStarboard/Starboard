@@ -9,7 +9,7 @@ export abstract class NamedCarrierForm extends AbstractBookingCarrierForm {
 
   constructor(input?: Partial<BookingFormSnapshot>) {
     super(input)
-    this.extraValues = { ...(input?.extras ?? {}) }
+    this.extraValues = { ...input?.extras }
   }
 
   extras(): Record<string, string> {

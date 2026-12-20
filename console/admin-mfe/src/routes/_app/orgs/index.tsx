@@ -1,8 +1,10 @@
 import { DotsThreeIcon, MagnifyingGlassIcon } from "@phosphor-icons/react"
 import { createColumnHelper } from "@tanstack/react-table"
-import { createFileRoute, Link } from "@tanstack/react-router"
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router"
+import { toast } from "@workspace/shell-kit"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
+import { Input } from "@workspace/ui/components/input"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -22,7 +24,7 @@ import {
 import { useMemo, useState } from "react"
 
 import { DataTable, type DataTableFeatures } from "@/components/data-table"
-import type { OrgSummary } from "@/lib/admin-api"
+import { adminFetch, type OrgSummary } from "@/lib/admin-api"
 import { useAdminOrg } from "@/lib/admin-org"
 
 export const Route = createFileRoute("/_app/orgs/")({
@@ -178,8 +180,41 @@ function createColumns(onSelect: (orgId: string) => void) {
 
 function OrgsListPage() {
   const { orgs, loading, setOrgId, refreshOrgs } = useAdminOrg()
+  const navigate = useNavigate()
   const [search, setSearch] = useState("")
   const [sort, setSort] = useState<SortKey>("newest")
+  const [createName, setCreateName] = useState("")
+  const [creating, setCreating] = useState(false)
+
+  const createOrg = async () => {
+    const name = createName.trim()
+    if (!name) {
+      toast.error("Organization name is required")
+      return
+    }
+    setCreating(true)
+    try {
+      const result = await adminFetch<{ organization: { id: string } }>(
+        "/admin/orgs",
+        {
+          method: "POST",
+          body: JSON.stringify({ name }),
+        }
+      )
+      setCreateName("")
+      await refreshOrgs()
+      setOrgId(result.organization.id)
+      toast.success(`Created ${name}`)
+      void navigate({
+        to: "/orgs/$orgId",
+        params: { orgId: result.organization.id },
+      })
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to create org")
+    } finally {
+      setCreating(false)
+    }
+  }
 
   const visible = useMemo(() => {
     const q = search.trim().toLowerCase()
@@ -224,6 +259,33 @@ function OrgsListPage() {
           Refresh
         </Button>
       </div>
+
+      <form
+        className="flex flex-wrap items-end gap-2"
+        onSubmit={(event) => {
+          event.preventDefault()
+          void createOrg()
+        }}
+      >
+        <div className="flex min-w-[16rem] flex-1 flex-col gap-1.5">
+          <label
+            htmlFor="create-org-name"
+            className="text-xs font-medium text-muted-foreground"
+          >
+            New organization
+          </label>
+          <Input
+            id="create-org-name"
+            value={createName}
+            onChange={(event) => setCreateName(event.target.value)}
+            placeholder="Acme Shipping"
+            autoComplete="organization"
+          />
+        </div>
+        <Button type="submit" size="sm" disabled={creating}>
+          {creating ? "Creating…" : "Create organization"}
+        </Button>
+      </form>
 
       <div className="flex flex-wrap items-center gap-2">
         <InputGroup className="max-w-md min-w-[16rem] flex-1">

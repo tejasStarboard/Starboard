@@ -1,4 +1,4 @@
-import { InvoiceIcon, PlusIcon } from "@phosphor-icons/react"
+import { PlusIcon } from "@phosphor-icons/react"
 import { createFileRoute } from "@tanstack/react-router"
 import { toast, useQueryErrorToast } from "@workspace/shell-kit"
 import { Button } from "@workspace/ui/components/button"
@@ -13,6 +13,7 @@ import {
   useCreatePricingTierMutation,
   usePricingTiersQuery,
 } from "@/hooks/use-settings-queries"
+import { getSectionMeta } from "@/lib/settings-meta"
 
 export const Route = createFileRoute("/_app/quote-tool")({
   component: QuoteToolSettingsPage,
@@ -29,11 +30,7 @@ function QuoteToolSettingsPage() {
   useQueryErrorToast(query.error)
 
   return (
-    <SettingsPage
-      title="Quote Tool"
-      description="Pricing tiers used when applying sell margins on quote charge lines."
-      icon={InvoiceIcon}
-    >
+    <SettingsPage {...getSectionMeta("quote-tool")}>
       <div className="flex flex-col gap-6">
         <div className="grid max-w-xl gap-3 sm:grid-cols-[1fr_8rem_auto] sm:items-end">
           <div className="flex flex-col gap-2">

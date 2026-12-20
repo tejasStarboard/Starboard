@@ -19,6 +19,7 @@
     "@tanstack/react-router": "^1.168.10",
     "@workspace/api-client": "workspace:*",
     "@workspace/auth": "workspace:*",
+    "@workspace/product-shell": "workspace:*",
     "@workspace/shell-kit": "workspace:*",
     "@workspace/ui": "workspace:*",
     "react": "^19.3.1",

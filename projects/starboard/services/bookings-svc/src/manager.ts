@@ -9,8 +9,20 @@ export class BookingManager {
     return this.service.listWonQuotes(orgId)
   }
 
-  list(orgId: string) {
-    return this.service.list(orgId)
+  searchCustomers(orgId: string, query?: { q?: string; limit?: number }) {
+    return this.service.searchCustomers(orgId, query)
+  }
+
+  list(
+    orgId: string,
+    query?: {
+      q?: string
+      customer?: string
+      mode?: string[]
+      status?: string[]
+    }
+  ) {
+    return this.service.list(orgId, query)
   }
 
   get(orgId: string, id: string) {
@@ -25,6 +37,8 @@ export class BookingManager {
       mode: string
       carrierSlug: string
       form?: Partial<BookingFormSnapshot>
+      externalBookingId?: string
+      externalQuoteId?: string
     }
   ) {
     return this.service.create(orgId, actorUserId, input)
@@ -34,7 +48,12 @@ export class BookingManager {
     orgId: string,
     id: string,
     actorUserId: string,
-    input: { form: Partial<BookingFormSnapshot>; reason: string }
+    input: {
+      form: Partial<BookingFormSnapshot>
+      reason: string
+      externalBookingId?: string
+      externalQuoteId?: string
+    }
   ) {
     return this.service.amend(orgId, id, actorUserId, input)
   }

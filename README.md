@@ -64,7 +64,7 @@ Pins live in [`tooling/runtime-versions.json`](tooling/runtime-versions.json). K
 | `projects/<name>/workers/`  | Background job hosts (DBOS launch; no gateway)        | Yes         | Engineer  |
 | `modules/`                  | Platform libraries (AuthPort, JobsPort, …)            | No          | Template  |
 | `platform/`                 | Platform processes (gateway, auth)                    | Yes         | Template  |
-| `internals/`                | Template kits (ui, shell-kit, mf, api-client, …)      | No          | Template  |
+| `internals/`                | Template kits (ui, product-shell, shell-kit, mf, …)   | No          | Template  |
 
 - **UI is fixed:** `projects/*/product/*` and `console/*` stay Vite + Module Federation + React.
 - Default `pnpm dev` runs Starboard (`projects/starboard`). Pathology uses `pnpm dev:pathology` (shell `:5120`, quotes-svc `:5320`). Stop one product before starting the other; both share gateway `:5200`.
@@ -112,17 +112,19 @@ Platform/service HTTP processes use **Controller → Manager → Service (→ DA
 
 ```text
 projects/starboard/
-  product/shell + *-mfe   # Starboard customer host and remotes
+  product/shell + *-mfe   # Starboard launcher for @workspace/product-shell + remotes
   services/               # Starboard domain APIs
   workers/                # Starboard job hosts
   domains/quotes          # Starboard freight quote pack
+  domains/bookings        # Starboard freight booking pack
   domains/geodata         # Starboard UN/LOCODE catalog
 projects/pathology-lab/   # second product (packages land in later phases)
 console/                  # admin MF host + remotes (siblings)
 domains/quotes            # quoting kernel
+domains/bookings          # booking kernel
 modules/                  # platform libraries
 platform/gateway|auth|feature-flags  # platform processes
-internals/ui|shell-kit|mf|api-client|deploy-kit
+internals/ui|product-shell|shell-kit|mf|api-client|deploy-kit
 contracts/openapi
 deploy/adapters/…
 turbo/generators
@@ -133,7 +135,7 @@ turbo/generators
 - `pnpm build` — product, modules, internals, platform
 - `pnpm dev` — Starboard product + console + platform + services + workers
 - `pnpm dev:web` — Starboard product shell + remotes only
-- `pnpm dev:console` — console host + remotes
+- `pnpm dev:console` — console host + remotes + product shell (login) + gateway + auth + feature-flags
 - `pnpm dev:platform` — gateway + auth only
 - `pnpm dev:pathology` — pathology-lab packages once they exist
 - `pnpm gen:project` — scaffold `projects/<name>`

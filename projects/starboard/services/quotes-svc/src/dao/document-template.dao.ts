@@ -3,9 +3,12 @@ import { documentTemplates } from "@workspace/db/schema/documents"
 import type { JsonObject } from "@workspace/module-kit"
 import { and, desc, eq } from "drizzle-orm"
 
+export type DocumentPackKind = "quote" | "booking"
+
 export type DocumentTemplateRecord = {
   id: string
   orgId: string
+  packKind: DocumentPackKind
   packId: string
   name: string
   isDefault: boolean
@@ -14,12 +17,17 @@ export type DocumentTemplateRecord = {
   updatedAt: Date
 }
 
+function asPackKind(value: string): DocumentPackKind {
+  return value === "booking" ? "booking" : "quote"
+}
+
 function mapRow(
   row: typeof documentTemplates.$inferSelect
 ): DocumentTemplateRecord {
   return {
     id: row.id,
     orgId: row.orgId,
+    packKind: asPackKind(row.packKind),
     packId: row.packId,
     name: row.name,
     isDefault: row.isDefault,
@@ -32,13 +40,18 @@ function mapRow(
 export class DocumentTemplateDao {
   constructor(private readonly db: Db) {}
 
-  async list(orgId: string, packId: string): Promise<DocumentTemplateRecord[]> {
+  async list(
+    orgId: string,
+    packKind: DocumentPackKind,
+    packId: string
+  ): Promise<DocumentTemplateRecord[]> {
     const rows = await this.db
       .select()
       .from(documentTemplates)
       .where(
         and(
           eq(documentTemplates.orgId, orgId),
+          eq(documentTemplates.packKind, packKind),
           eq(documentTemplates.packId, packId)
         )
       )
@@ -59,6 +72,7 @@ export class DocumentTemplateDao {
 
   async getDefault(
     orgId: string,
+    packKind: DocumentPackKind,
     packId: string
   ): Promise<DocumentTemplateRecord | null> {
     const [row] = await this.db
@@ -67,6 +81,7 @@ export class DocumentTemplateDao {
       .where(
         and(
           eq(documentTemplates.orgId, orgId),
+          eq(documentTemplates.packKind, packKind),
           eq(documentTemplates.packId, packId),
           eq(documentTemplates.isDefault, true)
         )
@@ -77,6 +92,7 @@ export class DocumentTemplateDao {
 
   async insert(input: {
     orgId: string
+    packKind: DocumentPackKind
     packId: string
     name: string
     isDefault: boolean
@@ -109,13 +125,18 @@ export class DocumentTemplateDao {
     return row ? mapRow(row) : null
   }
 
-  async clearDefault(orgId: string, packId: string): Promise<void> {
+  async clearDefault(
+    orgId: string,
+    packKind: DocumentPackKind,
+    packId: string
+  ): Promise<void> {
     await this.db
       .update(documentTemplates)
       .set({ isDefault: false, updatedAt: new Date() })
       .where(
         and(
           eq(documentTemplates.orgId, orgId),
+          eq(documentTemplates.packKind, packKind),
           eq(documentTemplates.packId, packId),
           eq(documentTemplates.isDefault, true)
         )

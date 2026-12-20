@@ -12,6 +12,8 @@ const SAMPLE = "sample"
 export function QuotePreviewSelect({
   quoteId,
   quotes,
+  sampleLabel = "Sample quote",
+  ariaLabel = "Preview quote",
   onChange,
 }: {
   quoteId: string
@@ -20,17 +22,19 @@ export function QuotePreviewSelect({
     quoteNumber: string
     customerNameSnapshot: string | null
   }>
+  sampleLabel?: string
+  ariaLabel?: string
   onChange: (quoteId: string) => void
 }) {
   const items = useMemo(
     () => [
-      { value: SAMPLE, label: "Sample quote" },
+      { value: SAMPLE, label: sampleLabel },
       ...quotes.map((item) => ({
         value: item.id,
         label: `${item.quoteNumber} ${item.customerNameSnapshot ?? ""}`.trim(),
       })),
     ],
-    [quotes]
+    [quotes, sampleLabel]
   )
 
   return (
@@ -42,7 +46,7 @@ export function QuotePreviewSelect({
         onChange(value === SAMPLE ? "" : String(value))
       }}
     >
-      <SelectTrigger size="sm" className="max-w-56" aria-label="Preview quote">
+      <SelectTrigger size="sm" className="max-w-56" aria-label={ariaLabel}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent align="end" alignItemWithTrigger={false}>

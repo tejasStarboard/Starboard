@@ -1,8 +1,8 @@
 import type { PermissionChecker } from "@workspace/auth"
 import type { BillingPort } from "@workspace/billing"
 import type { EmailPort } from "@workspace/email"
-import { invitations, members, roles, type Db } from "@workspace/db"
-import { and, count, eq, isNull } from "drizzle-orm"
+import { invitations, members, roles, user, type Db } from "@workspace/db"
+import { and, count, eq, isNull, sql } from "drizzle-orm"
 
 export type InvitationSummary = {
   id: string
@@ -62,6 +62,26 @@ export class InviteService {
       throw new Error("forbidden")
     }
 
+    return this.insertInvite(input)
+  }
+
+  async createInviteAsAdmin(input: {
+    organizationId: string
+    email: string
+    roleId?: string
+    invitedByUserId: string
+  }): Promise<InvitationSummary & { token: string }> {
+    return this.insertInvite({ ...input, defaultRoleKey: "owner" })
+  }
+
+  private async insertInvite(input: {
+    organizationId: string
+    email: string
+    roleId?: string
+    invitedByUserId: string
+    defaultRoleKey?: "owner" | "member"
+  }): Promise<InvitationSummary & { token: string }> {
+    await this.assertInviteeAvailable(input.email, input.organizationId)
     await this.assertSeatAvailable(input.organizationId, {
       includePending: true,
     })
@@ -74,7 +94,7 @@ export class InviteService {
         .where(
           and(
             eq(roles.organizationId, input.organizationId),
-            eq(roles.key, "member")
+            eq(roles.key, input.defaultRoleKey ?? "member")
           )
         )
         .limit(1)
@@ -145,17 +165,18 @@ export class InviteService {
     })
 
     const [existing] = await this.db
-      .select({ id: members.id })
+      .select({
+        id: members.id,
+        organizationId: members.organizationId,
+      })
       .from(members)
-      .where(
-        and(
-          eq(members.organizationId, invite.organizationId),
-          eq(members.userId, input.userId)
-        )
-      )
+      .where(eq(members.userId, input.userId))
       .limit(1)
 
     if (existing) {
+      if (existing.organizationId !== invite.organizationId) {
+        throw new Error("already_in_org")
+      }
       await this.db
         .update(invitations)
         .set({ acceptedAt: new Date() })
@@ -182,6 +203,27 @@ export class InviteService {
     return {
       organizationId: invite.organizationId,
       memberId: member.id,
+    }
+  }
+
+  private async assertInviteeAvailable(
+    email: string,
+    organizationId: string
+  ): Promise<void> {
+    const [row] = await this.db
+      .select({ id: user.id })
+      .from(user)
+      .where(sql`lower(${user.email}) = ${email.trim().toLowerCase()}`)
+      .limit(1)
+    if (!row) return
+
+    const [membership] = await this.db
+      .select({ organizationId: members.organizationId })
+      .from(members)
+      .where(eq(members.userId, row.id))
+      .limit(1)
+    if (membership && membership.organizationId !== organizationId) {
+      throw new Error("already_in_org")
     }
   }
 

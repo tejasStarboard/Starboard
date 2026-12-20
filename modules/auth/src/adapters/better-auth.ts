@@ -103,6 +103,11 @@ export class BetterAuthAdapter implements AuthPort {
         },
       },
       session: {
+        cookieCache: {
+          enabled: true,
+          maxAge: 60,
+          strategy: "compact",
+        },
         additionalFields: {
           activeOrganizationId: {
             type: "string",
@@ -122,13 +127,29 @@ export class BetterAuthAdapter implements AuthPort {
     this.#handler = (request) => auth.handler(request)
 
     this.#getSession = async (headers) => {
-      const session = await auth.api.getSession({ headers })
-      if (!session?.user) return null
-      return mapSession(session)
+      const cached = await auth.api.getSession({ headers })
+      if (!cached?.user) return null
+
+      const unbound = !cached.session?.activeOrganizationId
+      const superadmin = Boolean(cached.user.isSuperAdmin)
+      if (!superadmin && !unbound) {
+        return mapSession(cached)
+      }
+
+      // Superadmin grant/revoke and unbound tenant bind must see the DB.
+      const fresh = await auth.api.getSession({
+        headers,
+        query: { disableCookieCache: true },
+      })
+      if (!fresh?.user) return null
+      return mapSession(fresh)
     }
 
     this.#setActiveMembership = async (headers, membership) => {
-      const current = await auth.api.getSession({ headers })
+      const current = await auth.api.getSession({
+        headers,
+        query: { disableCookieCache: true },
+      })
       if (!current?.user || !current.session?.token) {
         throw new Error("unauthorized")
       }

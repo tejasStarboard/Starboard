@@ -1,3 +1,5 @@
+import type { CanvasNode } from "./canvas-types"
+
 export const DOCUMENT_BLOCK_KINDS = [
   "chrome",
   "object",
@@ -39,11 +41,13 @@ export type TemplateDocument = {
   blocks: DocumentBlock[]
   layout?: DocumentLayout
   terms?: string
+  nodes?: CanvasNode[]
 }
 
 export type DocumentTemplate = {
   id: string
   orgId: string
+  packKind: "quote" | "booking"
   packId: string
   name: string
   isDefault: boolean
@@ -80,5 +84,5 @@ export function snapMm(value: number): number {
 }
 
 export function emptyDocument(): TemplateDocument {
-  return { page: A4_PAGE, blocks: [] }
+  return { page: A4_PAGE, layout: "canvas", blocks: [], nodes: [] }
 }

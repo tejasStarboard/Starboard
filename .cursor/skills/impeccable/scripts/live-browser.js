@@ -492,7 +492,7 @@
         height,
         display: "block",
       })
-      void highlightEl.offsetWidth
+      highlightEl.offsetWidth
       highlightEl.style.transition = HIGHLIGHT_TRANSITION
       highlightEl.style.opacity = "1"
     } else {
@@ -522,7 +522,7 @@
         left: tipX,
         display: "block",
       })
-      void tooltipEl.offsetWidth
+      tooltipEl.offsetWidth
       tooltipEl.style.transition = TOOLTIP_TRANSITION
       tooltipEl.style.opacity = "1"
     } else {
@@ -5051,7 +5051,7 @@
         : currentCount,
       phase: existing.phase || "applying",
       startedAt: Number(existing.startedAt) || Date.now(),
-      ...(patch || {}),
+      ...patch,
     })
   }
 
@@ -6207,7 +6207,7 @@
     if (!withTransition) paramsPanelEl.style.transition = "none"
     paramsPanelEl.style.clipPath = value
     if (!withTransition) {
-      void paramsPanelEl.offsetHeight
+      paramsPanelEl.offsetHeight
       paramsPanelEl.style.transition = saved
     }
   }
@@ -8169,7 +8169,7 @@
       })
       .catch((err) => {
         const detail = err && err.message ? err.message : "fetch failed"
-        if (/source read failed: 404$/.test(detail)) {
+        if (detail.endsWith("source read failed: 404")) {
           onNoWrapper(
             "source file missing (404) while checking for the variant wrapper"
           )
@@ -10190,7 +10190,7 @@
       phase: "steer",
       reason,
       pageUrl: location.pathname,
-      ...(extra || {}),
+      ...extra,
     }).catch(() => null)
   }
 
@@ -13634,7 +13634,7 @@ void main() {
       pageChatExpanded,
       active: steerFocusTargetLabel(activeElementDeep()),
       shouldSteer: shouldFocusSteerChat(),
-      ...(extra || {}),
+      ...extra,
     })
   }
 

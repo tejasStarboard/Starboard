@@ -40,8 +40,8 @@ const databaseUrl =
 /**
  * Domain schemas live under `src/schema/` (auth, api, quotes, …).
  * Generate a named migration phase:
- *   pnpm --filter @workspace/db db:generate -- --name auth
- *   pnpm --filter @workspace/db db:generate -- --name api
+ *   pnpm --filter @workspace/db exec drizzle-kit generate --name auth
+ *   pnpm --filter @workspace/db exec drizzle-kit generate --name api
  * Custom SQL (seeds):
  *   pnpm --filter @workspace/db exec drizzle-kit generate --custom --name <seed>
  */
@@ -59,12 +59,14 @@ export default defineConfig({
     "./src/schema/admin.ts",
     "./src/schema/email-sync.ts",
     "./src/schema/credentials.ts",
-    "./src/schema/quotes-schema.ts",
     "./src/schema/quotes-details.ts",
+    "./src/schema/packs-schema.ts",
+    "./src/schema/packs.ts",
+    "./src/schema/quotes-schema.ts",
     "./src/schema/quotes.ts",
-    "./src/schema/quotes-packs.ts",
     "./src/schema/geodata.ts",
     "./src/schema/documents.ts",
+    "./src/schema/bookings-schema.ts",
     "./src/schema/bookings.ts",
   ],
   out: "./drizzle",
@@ -83,6 +85,7 @@ export default defineConfig({
     "admin",
     "email_sync",
     "credentials",
+    "packs",
     "quotes",
     "geodata",
     "documents",

@@ -1,6 +1,6 @@
 {
-  "id": "99f889d0-2b40-49d5-8af5-0bc97bf7eafe",
-  "prevId": "c7c0f976-bab2-4910-b6c9-79e8ee51c392",
+  "id": "69e2b1ce-f3e0-4b4f-877c-af3aa56e4c77",
+  "prevId": "d6329d1c-24b2-48fe-aa65-43b59545c6bc",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -381,8 +381,8 @@
           "method": "btree",
           "with": {}
         },
-        "members_user_id_idx": {
-          "name": "members_user_id_idx",
+        "members_user_id_uidx": {
+          "name": "members_user_id_uidx",
           "columns": [
             {
               "expression": "user_id",
@@ -391,7 +391,7 @@
               "nulls": "last"
             }
           ],
-          "isUnique": false,
+          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -2762,1299 +2762,9 @@
       },
       "isRLSEnabled": false
     },
-    "quotes.booking_request_lines": {
-      "name": "booking_request_lines",
-      "schema": "quotes",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "booking_request_id": {
-          "name": "booking_request_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "charge_line_id": {
-          "name": "charge_line_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "name_snapshot": {
-          "name": "name_snapshot",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "sell_amount_snapshot": {
-          "name": "sell_amount_snapshot",
-          "type": "numeric(18, 4)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "currency_snapshot": {
-          "name": "currency_snapshot",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "booking_request_lines_booking_id_idx": {
-          "name": "booking_request_lines_booking_id_idx",
-          "columns": [
-            {
-              "expression": "booking_request_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "booking_request_lines_booking_request_id_booking_requests_id_fk": {
-          "name": "booking_request_lines_booking_request_id_booking_requests_id_fk",
-          "tableFrom": "booking_request_lines",
-          "tableTo": "booking_requests",
-          "schemaTo": "quotes",
-          "columnsFrom": [
-            "booking_request_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "booking_request_lines_charge_line_id_charge_lines_id_fk": {
-          "name": "booking_request_lines_charge_line_id_charge_lines_id_fk",
-          "tableFrom": "booking_request_lines",
-          "tableTo": "charge_lines",
-          "schemaTo": "quotes",
-          "columnsFrom": [
-            "charge_line_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "quotes.booking_requests": {
-      "name": "booking_requests",
-      "schema": "quotes",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "org_id": {
-          "name": "org_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "quote_id": {
-          "name": "quote_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "quote_send_id": {
-          "name": "quote_send_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "channel": {
-          "name": "channel",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'manual'"
-        },
-        "status": {
-          "name": "status",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'draft'"
-        },
-        "notes": {
-          "name": "notes",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "provider_payload": {
-          "name": "provider_payload",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_by_user_id": {
-          "name": "created_by_user_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "booking_requests_quote_id_idx": {
-          "name": "booking_requests_quote_id_idx",
-          "columns": [
-            {
-              "expression": "quote_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "booking_requests_org_id_idx": {
-          "name": "booking_requests_org_id_idx",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "booking_requests_quote_id_quotes_id_fk": {
-          "name": "booking_requests_quote_id_quotes_id_fk",
-          "tableFrom": "booking_requests",
-          "tableTo": "quotes",
-          "schemaTo": "quotes",
-          "columnsFrom": [
-            "quote_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "booking_requests_quote_send_id_quote_sends_id_fk": {
-          "name": "booking_requests_quote_send_id_quote_sends_id_fk",
-          "tableFrom": "booking_requests",
-          "tableTo": "quote_sends",
-          "schemaTo": "quotes",
-          "columnsFrom": [
-            "quote_send_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "quotes.charge_lines": {
-      "name": "charge_lines",
-      "schema": "quotes",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "quote_id": {
-          "name": "quote_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "sort_order": {
-          "name": "sort_order",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 0
-        },
-        "code": {
-          "name": "code",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "name": {
-          "name": "name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "kind": {
-          "name": "kind",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'surcharge'"
-        },
-        "currency": {
-          "name": "currency",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'USD'"
-        },
-        "buy_amount": {
-          "name": "buy_amount",
-          "type": "numeric(18, 4)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "sell_amount": {
-          "name": "sell_amount",
-          "type": "numeric(18, 4)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "included_in_total": {
-          "name": "included_in_total",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
-        },
-        "margin_mode": {
-          "name": "margin_mode",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "margin_value": {
-          "name": "margin_value",
-          "type": "numeric(18, 4)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "margin_source": {
-          "name": "margin_source",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "pricing_tier_id": {
-          "name": "pricing_tier_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "source_charge_id": {
-          "name": "source_charge_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "details": {
-          "name": "details",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'{}'::jsonb"
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "charge_lines_quote_id_idx": {
-          "name": "charge_lines_quote_id_idx",
-          "columns": [
-            {
-              "expression": "quote_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "charge_lines_details_gin_idx": {
-          "name": "charge_lines_details_gin_idx",
-          "columns": [
-            {
-              "expression": "\"details\" jsonb_path_ops",
-              "asc": true,
-              "isExpression": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "gin",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "charge_lines_quote_id_quotes_id_fk": {
-          "name": "charge_lines_quote_id_quotes_id_fk",
-          "tableFrom": "charge_lines",
-          "tableTo": "quotes",
-          "schemaTo": "quotes",
-          "columnsFrom": [
-            "quote_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "charge_lines_details_object_chk": {
-          "name": "charge_lines_details_object_chk",
-          "value": "jsonb_typeof(\"quotes\".\"charge_lines\".\"details\") = 'object'"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "quotes.org_counters": {
-      "name": "org_counters",
-      "schema": "quotes",
-      "columns": {
-        "org_id": {
-          "name": "org_id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "next_rfq_seq": {
-          "name": "next_rfq_seq",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 1
-        },
-        "next_quote_seq": {
-          "name": "next_quote_seq",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 1
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "quotes.pricing_tiers": {
-      "name": "pricing_tiers",
-      "schema": "quotes",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "org_id": {
-          "name": "org_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "name": {
-          "name": "name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "is_global_default": {
-          "name": "is_global_default",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
-        },
-        "margin_mode": {
-          "name": "margin_mode",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'percentage'"
-        },
-        "margin_value": {
-          "name": "margin_value",
-          "type": "numeric(18, 4)",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'10'"
-        },
-        "min_margin_pct": {
-          "name": "min_margin_pct",
-          "type": "numeric(18, 4)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "max_margin_pct": {
-          "name": "max_margin_pct",
-          "type": "numeric(18, 4)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "currency": {
-          "name": "currency",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'USD'"
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "pricing_tiers_org_id_idx": {
-          "name": "pricing_tiers_org_id_idx",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "pricing_tiers_org_name_uidx": {
-          "name": "pricing_tiers_org_name_uidx",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "name",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "quotes.quote_events": {
-      "name": "quote_events",
-      "schema": "quotes",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "org_id": {
-          "name": "org_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "quote_id": {
-          "name": "quote_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "type": {
-          "name": "type",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "actor_user_id": {
-          "name": "actor_user_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "payload": {
-          "name": "payload",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "quote_events_quote_id_idx": {
-          "name": "quote_events_quote_id_idx",
-          "columns": [
-            {
-              "expression": "quote_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "quote_events_org_id_idx": {
-          "name": "quote_events_org_id_idx",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "quote_events_created_at_idx": {
-          "name": "quote_events_created_at_idx",
-          "columns": [
-            {
-              "expression": "created_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "quote_events_quote_id_quotes_id_fk": {
-          "name": "quote_events_quote_id_quotes_id_fk",
-          "tableFrom": "quote_events",
-          "tableTo": "quotes",
-          "schemaTo": "quotes",
-          "columnsFrom": [
-            "quote_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "quotes.quotes": {
-      "name": "quotes",
-      "schema": "quotes",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "org_id": {
-          "name": "org_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "rfq_id": {
-          "name": "rfq_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "quote_number": {
-          "name": "quote_number",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "short_id": {
-          "name": "short_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "status": {
-          "name": "status",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'draft'"
-        },
-        "version": {
-          "name": "version",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 1
-        },
-        "display_currency": {
-          "name": "display_currency",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'USD'"
-        },
-        "details": {
-          "name": "details",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'{}'::jsonb"
-        },
-        "valid_from": {
-          "name": "valid_from",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "valid_to": {
-          "name": "valid_to",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "customer_company_id": {
-          "name": "customer_company_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "customer_name_snapshot": {
-          "name": "customer_name_snapshot",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "customer_email_snapshot": {
-          "name": "customer_email_snapshot",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "customer_company_type": {
-          "name": "customer_company_type",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "labels": {
-          "name": "labels",
-          "type": "text[]",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'{}'"
-        },
-        "total_sell_amount": {
-          "name": "total_sell_amount",
-          "type": "numeric(18, 4)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "total_buy_amount": {
-          "name": "total_buy_amount",
-          "type": "numeric(18, 4)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "totals_as_of_version": {
-          "name": "totals_as_of_version",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "fx_as_of": {
-          "name": "fx_as_of",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "pricing_tier_id": {
-          "name": "pricing_tier_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "pricing_tier_name_snapshot": {
-          "name": "pricing_tier_name_snapshot",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "owner_user_id": {
-          "name": "owner_user_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "supersedes_quote_id": {
-          "name": "supersedes_quote_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "outcome_reason": {
-          "name": "outcome_reason",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "sent_at": {
-          "name": "sent_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "won_at": {
-          "name": "won_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "lost_at": {
-          "name": "lost_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "expired_at": {
-          "name": "expired_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "archived_at": {
-          "name": "archived_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "quotes_org_number_uidx": {
-          "name": "quotes_org_number_uidx",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "quote_number",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "quotes_org_short_id_uidx": {
-          "name": "quotes_org_short_id_uidx",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "short_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "quotes_org_id_idx": {
-          "name": "quotes_org_id_idx",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "quotes_rfq_id_idx": {
-          "name": "quotes_rfq_id_idx",
-          "columns": [
-            {
-              "expression": "rfq_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "quotes_status_idx": {
-          "name": "quotes_status_idx",
-          "columns": [
-            {
-              "expression": "status",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "quotes_customer_company_type_idx": {
-          "name": "quotes_customer_company_type_idx",
-          "columns": [
-            {
-              "expression": "customer_company_type",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "quotes_details_gin_idx": {
-          "name": "quotes_details_gin_idx",
-          "columns": [
-            {
-              "expression": "\"details\" jsonb_path_ops",
-              "asc": true,
-              "isExpression": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "gin",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "quotes_rfq_id_rfqs_id_fk": {
-          "name": "quotes_rfq_id_rfqs_id_fk",
-          "tableFrom": "quotes",
-          "tableTo": "rfqs",
-          "schemaTo": "quotes",
-          "columnsFrom": [
-            "rfq_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "quotes_details_object_chk": {
-          "name": "quotes_details_object_chk",
-          "value": "jsonb_typeof(\"quotes\".\"quotes\".\"details\") = 'object'"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "quotes.quote_sends": {
-      "name": "quote_sends",
-      "schema": "quotes",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "quote_id": {
-          "name": "quote_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "quote_version": {
-          "name": "quote_version",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "sent_at": {
-          "name": "sent_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "actor_user_id": {
-          "name": "actor_user_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "display_currency": {
-          "name": "display_currency",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "total_sell_amount": {
-          "name": "total_sell_amount",
-          "type": "numeric(18, 4)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "total_buy_amount": {
-          "name": "total_buy_amount",
-          "type": "numeric(18, 4)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "pdf_storage_key": {
-          "name": "pdf_storage_key",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "xlsx_storage_key": {
-          "name": "xlsx_storage_key",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "quote_sends_quote_id_idx": {
-          "name": "quote_sends_quote_id_idx",
-          "columns": [
-            {
-              "expression": "quote_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "quote_sends_quote_id_quotes_id_fk": {
-          "name": "quote_sends_quote_id_quotes_id_fk",
-          "tableFrom": "quote_sends",
-          "tableTo": "quotes",
-          "schemaTo": "quotes",
-          "columnsFrom": [
-            "quote_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "quotes.rfqs": {
-      "name": "rfqs",
-      "schema": "quotes",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "org_id": {
-          "name": "org_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "rfq_number": {
-          "name": "rfq_number",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "source": {
-          "name": "source",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'manual'"
-        },
-        "subject": {
-          "name": "subject",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "customer_company_id": {
-          "name": "customer_company_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "customer_name_snapshot": {
-          "name": "customer_name_snapshot",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "customer_email_snapshot": {
-          "name": "customer_email_snapshot",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "current_quote_id": {
-          "name": "current_quote_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_by_user_id": {
-          "name": "created_by_user_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "rfqs_org_number_uidx": {
-          "name": "rfqs_org_number_uidx",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "rfq_number",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "rfqs_org_id_idx": {
-          "name": "rfqs_org_id_idx",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "quotes.field_defs": {
+    "packs.field_defs": {
       "name": "field_defs",
-      "schema": "quotes",
+      "schema": "packs",
       "columns": {
         "id": {
           "name": "id",
@@ -4181,7 +2891,7 @@
           "name": "field_defs_object_def_id_object_defs_id_fk",
           "tableFrom": "field_defs",
           "tableTo": "object_defs",
-          "schemaTo": "quotes",
+          "schemaTo": "packs",
           "columnsFrom": [
             "object_def_id"
           ],
@@ -4198,14 +2908,14 @@
       "checkConstraints": {
         "field_defs_details_object_chk": {
           "name": "field_defs_details_object_chk",
-          "value": "jsonb_typeof(\"quotes\".\"field_defs\".\"details\") = 'object'"
+          "value": "jsonb_typeof(\"packs\".\"field_defs\".\"details\") = 'object'"
         }
       },
       "isRLSEnabled": false
     },
-    "quotes.layouts": {
+    "packs.layouts": {
       "name": "layouts",
-      "schema": "quotes",
+      "schema": "packs",
       "columns": {
         "id": {
           "name": "id",
@@ -4213,6 +2923,12 @@
           "primaryKey": true,
           "notNull": true,
           "default": "gen_random_uuid()"
+        },
+        "pack_kind": {
+          "name": "pack_kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
         },
         "pack_id": {
           "name": "pack_id",
@@ -4259,6 +2975,12 @@
           "name": "layouts_pack_key_uidx",
           "columns": [
             {
+              "expression": "pack_kind",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
               "expression": "pack_id",
               "isExpression": false,
               "asc": true,
@@ -4276,9 +2998,15 @@
           "method": "btree",
           "with": {}
         },
-        "layouts_pack_id_idx": {
-          "name": "layouts_pack_id_idx",
+        "layouts_pack_idx": {
+          "name": "layouts_pack_idx",
           "columns": [
+            {
+              "expression": "pack_kind",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
             {
               "expression": "pack_id",
               "isExpression": false,
@@ -4293,15 +3021,17 @@
         }
       },
       "foreignKeys": {
-        "layouts_pack_id_packs_id_fk": {
-          "name": "layouts_pack_id_packs_id_fk",
+        "layouts_pack_fk": {
+          "name": "layouts_pack_fk",
           "tableFrom": "layouts",
           "tableTo": "packs",
-          "schemaTo": "quotes",
+          "schemaTo": "packs",
           "columnsFrom": [
+            "pack_kind",
             "pack_id"
           ],
           "columnsTo": [
+            "kind",
             "id"
           ],
           "onDelete": "cascade",
@@ -4312,16 +3042,20 @@
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {
+        "layouts_pack_kind_chk": {
+          "name": "layouts_pack_kind_chk",
+          "value": "\"packs\".\"layouts\".\"pack_kind\" in ('quote', 'booking')"
+        },
         "layouts_details_object_chk": {
           "name": "layouts_details_object_chk",
-          "value": "jsonb_typeof(\"quotes\".\"layouts\".\"details\") = 'object'"
+          "value": "jsonb_typeof(\"packs\".\"layouts\".\"details\") = 'object'"
         }
       },
       "isRLSEnabled": false
     },
-    "quotes.object_defs": {
+    "packs.object_defs": {
       "name": "object_defs",
-      "schema": "quotes",
+      "schema": "packs",
       "columns": {
         "id": {
           "name": "id",
@@ -4329,6 +3063,12 @@
           "primaryKey": true,
           "notNull": true,
           "default": "gen_random_uuid()"
+        },
+        "pack_kind": {
+          "name": "pack_kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
         },
         "pack_id": {
           "name": "pack_id",
@@ -4382,6 +3122,12 @@
           "name": "object_defs_pack_key_uidx",
           "columns": [
             {
+              "expression": "pack_kind",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
               "expression": "pack_id",
               "isExpression": false,
               "asc": true,
@@ -4399,9 +3145,15 @@
           "method": "btree",
           "with": {}
         },
-        "object_defs_pack_id_idx": {
-          "name": "object_defs_pack_id_idx",
+        "object_defs_pack_idx": {
+          "name": "object_defs_pack_idx",
           "columns": [
+            {
+              "expression": "pack_kind",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
             {
               "expression": "pack_id",
               "isExpression": false,
@@ -4416,15 +3168,17 @@
         }
       },
       "foreignKeys": {
-        "object_defs_pack_id_packs_id_fk": {
-          "name": "object_defs_pack_id_packs_id_fk",
+        "object_defs_pack_fk": {
+          "name": "object_defs_pack_fk",
           "tableFrom": "object_defs",
           "tableTo": "packs",
-          "schemaTo": "quotes",
+          "schemaTo": "packs",
           "columnsFrom": [
+            "pack_kind",
             "pack_id"
           ],
           "columnsTo": [
+            "kind",
             "id"
           ],
           "onDelete": "cascade",
@@ -4435,19 +3189,29 @@
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {
+        "object_defs_kind_chk": {
+          "name": "object_defs_kind_chk",
+          "value": "\"packs\".\"object_defs\".\"pack_kind\" in ('quote', 'booking')"
+        },
         "object_defs_details_object_chk": {
           "name": "object_defs_details_object_chk",
-          "value": "jsonb_typeof(\"quotes\".\"object_defs\".\"details\") = 'object'"
+          "value": "jsonb_typeof(\"packs\".\"object_defs\".\"details\") = 'object'"
         }
       },
       "isRLSEnabled": false
     },
-    "quotes.org_packs": {
+    "packs.org_packs": {
       "name": "org_packs",
-      "schema": "quotes",
+      "schema": "packs",
       "columns": {
         "org_id": {
           "name": "org_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "pack_kind": {
+          "name": "pack_kind",
           "type": "text",
           "primaryKey": false,
           "notNull": true
@@ -4474,11 +3238,17 @@
         }
       },
       "indexes": {
-        "org_packs_org_pack_uidx": {
-          "name": "org_packs_org_pack_uidx",
+        "org_packs_org_kind_pack_uidx": {
+          "name": "org_packs_org_kind_pack_uidx",
           "columns": [
             {
               "expression": "org_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "pack_kind",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -4510,9 +3280,15 @@
           "method": "btree",
           "with": {}
         },
-        "org_packs_pack_id_idx": {
-          "name": "org_packs_pack_id_idx",
+        "org_packs_pack_idx": {
+          "name": "org_packs_pack_idx",
           "columns": [
+            {
+              "expression": "pack_kind",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
             {
               "expression": "pack_id",
               "isExpression": false,
@@ -4527,15 +3303,17 @@
         }
       },
       "foreignKeys": {
-        "org_packs_pack_id_packs_id_fk": {
-          "name": "org_packs_pack_id_packs_id_fk",
+        "org_packs_pack_fk": {
+          "name": "org_packs_pack_fk",
           "tableFrom": "org_packs",
           "tableTo": "packs",
-          "schemaTo": "quotes",
+          "schemaTo": "packs",
           "columnsFrom": [
+            "pack_kind",
             "pack_id"
           ],
           "columnsTo": [
+            "kind",
             "id"
           ],
           "onDelete": "cascade",
@@ -4545,17 +3323,28 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "org_packs_kind_chk": {
+          "name": "org_packs_kind_chk",
+          "value": "\"packs\".\"org_packs\".\"pack_kind\" in ('quote', 'booking')"
+        }
+      },
       "isRLSEnabled": false
     },
-    "quotes.packs": {
+    "packs.packs": {
       "name": "packs",
-      "schema": "quotes",
+      "schema": "packs",
       "columns": {
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
         "id": {
           "name": "id",
           "type": "text",
-          "primaryKey": true,
+          "primaryKey": false,
           "notNull": true
         },
         "label": {
@@ -4595,13 +3384,25 @@
       },
       "indexes": {},
       "foreignKeys": {},
-      "compositePrimaryKeys": {},
+      "compositePrimaryKeys": {
+        "packs_kind_id_pk": {
+          "name": "packs_kind_id_pk",
+          "columns": [
+            "kind",
+            "id"
+          ]
+        }
+      },
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {
+        "packs_kind_chk": {
+          "name": "packs_kind_chk",
+          "value": "\"packs\".\"packs\".\"kind\" in ('quote', 'booking')"
+        },
         "packs_details_object_chk": {
           "name": "packs_details_object_chk",
-          "value": "jsonb_typeof(\"quotes\".\"packs\".\"details\") = 'object'"
+          "value": "jsonb_typeof(\"packs\".\"packs\".\"details\") = 'object'"
         }
       },
       "isRLSEnabled": false
@@ -4620,7 +3421,7 @@
     "admin": "admin",
     "email_sync": "email_sync",
     "credentials": "credentials",
-    "quotes": "quotes"
+    "packs": "packs"
   },
   "sequences": {},
   "roles": {},

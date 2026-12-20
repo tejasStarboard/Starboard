@@ -14,6 +14,7 @@ const gateway = "http://localhost:5200"
 const gatewayProxy = {
   "/auth": gateway,
   "/orgs": gateway,
+  "/invites": gateway,
   "/session": gateway,
   "/ai": gateway,
   "/health": gateway,

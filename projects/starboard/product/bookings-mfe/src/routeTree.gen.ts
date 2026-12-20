@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BookingIdRouteImport } from './routes/$bookingId'
+import { Route as BookingIdPreviewRouteImport } from './routes/$bookingId_.preview'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +23,40 @@ const BookingIdRoute = BookingIdRouteImport.update({
   path: '/$bookingId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BookingIdPreviewRoute = BookingIdPreviewRouteImport.update({
+  id: '/$bookingId_/preview',
+  path: '/$bookingId/preview',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$bookingId': typeof BookingIdRoute
+  '/$bookingId/preview': typeof BookingIdPreviewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$bookingId': typeof BookingIdRoute
+  '/$bookingId/preview': typeof BookingIdPreviewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/$bookingId': typeof BookingIdRoute
+  '/$bookingId_/preview': typeof BookingIdPreviewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/$bookingId'
+  fullPaths: '/' | '/$bookingId' | '/$bookingId/preview'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/$bookingId'
-  id: '__root__' | '/' | '/$bookingId'
+  to: '/' | '/$bookingId' | '/$bookingId/preview'
+  id: '__root__' | '/' | '/$bookingId' | '/$bookingId_/preview'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BookingIdRoute: typeof BookingIdRoute
+  BookingIdPreviewRoute: typeof BookingIdPreviewRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +75,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BookingIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/$bookingId_/preview': {
+      id: '/$bookingId_/preview'
+      path: '/$bookingId/preview'
+      fullPath: '/$bookingId/preview'
+      preLoaderRoute: typeof BookingIdPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BookingIdRoute: BookingIdRoute,
+  BookingIdPreviewRoute: BookingIdPreviewRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

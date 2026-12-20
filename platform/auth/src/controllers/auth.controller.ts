@@ -1,7 +1,8 @@
 import type { AuditPort } from "@workspace/audit"
 import {
   AuthWithSuperadminPort,
-  buildSuperadminSetCookie,
+  buildSuperadminClearCookies,
+  buildSuperadminSessionCookies,
 } from "@workspace/auth"
 import { Hono } from "hono"
 
@@ -21,6 +22,21 @@ export class AuthController {
 
     app.get("/session", async (c) => {
       const session = await this.manager.getSession(c.req.raw.headers)
+      if (
+        this.adminAuth &&
+        session?.isSuperAdmin &&
+        !this.adminAuth.readAdminPayload(c.req.raw.headers)
+      ) {
+        const { sealed } = this.adminAuth.mintAdminCookie({
+          actorEmail: session.user.email,
+          activeOrganizationId: session.activeOrganizationId,
+        })
+        for (const cookie of buildSuperadminSessionCookies(sealed, {
+          secure: this.secureCookies,
+        })) {
+          c.header("Set-Cookie", cookie, { append: true })
+        }
+      }
       return c.json({ session })
     })
 
@@ -52,7 +68,15 @@ export class AuthController {
         )
       }
 
-      return this.manager.handleAuthRequest(c.req.raw)
+      const response = await this.manager.handleAuthRequest(c.req.raw)
+      if (
+        this.adminAuth &&
+        method === "POST" &&
+        path.endsWith("/sign-in/email")
+      ) {
+        return this.withMintedAdminCookie(c.req.raw, response)
+      }
+      return response
     })
 
     return app
@@ -106,14 +130,52 @@ export class AuthController {
       },
     }
 
+    const headers = new Headers({ "content-type": "application/json" })
+    for (const cookie of buildSuperadminSessionCookies(sealed, {
+      secure: this.secureCookies,
+    })) {
+      headers.append("set-cookie", cookie)
+    }
+
     return new Response(JSON.stringify(json), {
       status: 200,
-      headers: {
-        "content-type": "application/json",
-        "set-cookie": buildSuperadminSetCookie(sealed, {
-          secure: this.secureCookies,
-        }),
-      },
+      headers,
+    })
+  }
+
+  private async withMintedAdminCookie(
+    request: Request,
+    response: Response
+  ): Promise<Response> {
+    if (!this.adminAuth || !response.ok) return response
+
+    const headers = new Headers()
+    const existing = request.headers.get("cookie")
+    if (existing) headers.set("cookie", existing)
+    for (const cookie of response.headers.getSetCookie()) {
+      const pair = cookie.split(";")[0]
+      if (!pair) continue
+      const current = headers.get("cookie")
+      headers.set("cookie", current ? `${current}; ${pair}` : pair)
+    }
+
+    const session = await this.manager.getSession(headers)
+    if (!session?.isSuperAdmin) return response
+
+    const { sealed } = this.adminAuth.mintAdminCookie({
+      actorEmail: session.user.email,
+      activeOrganizationId: session.activeOrganizationId,
+    })
+    const next = new Headers(response.headers)
+    for (const cookie of buildSuperadminSessionCookies(sealed, {
+      secure: this.secureCookies,
+    })) {
+      next.append("set-cookie", cookie)
+    }
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers: next,
     })
   }
 
@@ -132,10 +194,11 @@ export class AuthController {
     }
 
     const headers = new Headers(response.headers)
-    headers.append(
-      "set-cookie",
-      buildSuperadminSetCookie(null, { secure: this.secureCookies })
-    )
+    for (const cookie of buildSuperadminClearCookies({
+      secure: this.secureCookies,
+    })) {
+      headers.append("set-cookie", cookie)
+    }
     return new Response(response.body, {
       status: response.status,
       statusText: response.statusText,

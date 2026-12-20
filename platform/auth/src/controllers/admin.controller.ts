@@ -1,8 +1,12 @@
-import { buildSuperadminSetCookie } from "@workspace/auth"
+import { buildSuperadminSessionCookies } from "@workspace/auth"
 import { Hono } from "hono"
 import { z } from "zod"
 
 import type { AdminService } from "../services/admin.service"
+
+const createOrgSchema = z.object({
+  name: z.string().trim().min(1).max(120),
+})
 
 const impersonateSchema = z.object({
   organizationId: z.string().uuid(),
@@ -42,6 +46,22 @@ export class AdminController {
       }
       const items = await this.admin.listOrgs()
       return c.json({ items })
+    })
+
+    app.post("/api/v1/admin/orgs", async (c) => {
+      try {
+        const body = createOrgSchema.parse(await c.req.json())
+        const org = await this.admin.createOrg(c.req.raw.headers, body.name)
+        return c.json({ organization: org }, 201)
+      } catch (err) {
+        if (err instanceof z.ZodError) {
+          return c.json({ error: "invalid_argument" }, 400)
+        }
+        if (err instanceof Error && err.message === "unauthorized") {
+          return c.json({ error: "unauthorized" }, 401)
+        }
+        throw err
+      }
     })
 
     app.get("/api/v1/admin/orgs/:orgId", async (c) => {
@@ -148,12 +168,11 @@ export class AdminController {
           body,
           this.resolveUser
         )
-        c.header(
-          "Set-Cookie",
-          buildSuperadminSetCookie(result.sealed, {
-            secure: this.secureCookies,
-          })
-        )
+        for (const cookie of buildSuperadminSessionCookies(result.sealed, {
+          secure: this.secureCookies,
+        })) {
+          c.header("Set-Cookie", cookie, { append: true })
+        }
         return c.json({ session: result.session })
       } catch (err) {
         if (
@@ -169,12 +188,11 @@ export class AdminController {
     app.post("/api/v1/admin/impersonate/stop", async (c) => {
       try {
         const result = await this.admin.stopImpersonate(c.req.raw.headers)
-        c.header(
-          "Set-Cookie",
-          buildSuperadminSetCookie(result.sealed, {
-            secure: this.secureCookies,
-          })
-        )
+        for (const cookie of buildSuperadminSessionCookies(result.sealed, {
+          secure: this.secureCookies,
+        })) {
+          c.header("Set-Cookie", cookie, { append: true })
+        }
         return c.json({ session: result.session })
       } catch (err) {
         if (err instanceof Error && err.message === "unauthorized") {

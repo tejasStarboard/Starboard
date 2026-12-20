@@ -115,13 +115,11 @@ export function registerRemoteGenerator(
       ports[portKey(project, name)] = port
       writePorts(root, ports)
 
-      const routeDir = basepath.replace(/^\//, "")
       const data = {
         name,
         packageName,
         project,
         basepath,
-        routeDir,
         navLabel,
         port,
         varName,
@@ -147,13 +145,6 @@ export function registerRemoteGenerator(
           destination: `${productRoot(project)}/{{name}}`,
           templateFiles: "templates/remote/**",
           base: "templates/remote",
-          data,
-        },
-        {
-          type: "addMany",
-          destination: `${host}/src/routes/_app/{{routeDir}}`,
-          templateFiles: "templates/shell-remote-route/**",
-          base: "templates/shell-remote-route",
           data,
         },
         {
@@ -222,6 +213,31 @@ declare module "{{name}}/contributions" {
   export function register(): void
 }
 `,
+          data,
+        },
+        {
+          type: "modify",
+          path: `${host}/src/lib/fallback-nav.ts`,
+          pattern: /(\/\/ <turbo-gen:fallback-nav>)/,
+          template:
+            placement === "secondary"
+              ? `{
+    id: "{{name}}",
+    title: "{{navLabel}}",
+    icon: generatedRemoteIcon,
+    to: "{{basepath}}",
+    order: 50,
+    placement: "secondary",
+  },
+  $1`
+              : `{
+    id: "{{name}}",
+    title: "{{navLabel}}",
+    icon: generatedRemoteIcon,
+    to: "{{basepath}}",
+    order: 50,
+  },
+  $1`,
           data,
         },
         {

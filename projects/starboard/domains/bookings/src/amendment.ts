@@ -1,6 +1,8 @@
-import type { BookingStatus } from "./status"
+import type { BookingStatus } from "@workspace/bookings-kernel"
+
 import type { BookingFormSnapshot } from "./forms/abstract-booking-carrier-form"
 
+/** Freight desk view of an amendment. Kernel amendments store the payload in `details`. */
 export abstract class AbstractBookingAmendment {
   id: string
   bookingId: string

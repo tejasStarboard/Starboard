@@ -1,221 +1,268 @@
-import { BoatIcon } from "@phosphor-icons/react"
+import {
+  BoatIcon,
+  PlusIcon,
+  RowsIcon,
+  SquaresFourIcon,
+} from "@phosphor-icons/react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useNavigate, useSearch } from "@tanstack/react-router"
 import { RemoteTopBar } from "@workspace/ui/components/remote-top-bar"
-import { Link, useNavigate, useSearch } from "@tanstack/react-router"
-import { BOOKING_STATUS_LABELS, carriersForMode } from "@workspace/bookings"
 import { toast, useQueryErrorToast } from "@workspace/shell-kit"
 import { Button } from "@workspace/ui/components/button"
 import {
-  Card,
-  CardAction,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@workspace/ui/components/card"
-import { Field, FieldLabel } from "@workspace/ui/components/field"
+  ButtonGroup,
+  ButtonGroupSeparator,
+} from "@workspace/ui/components/button-group"
+import { useEffect, useMemo, useState } from "react"
+
+import { BookingBoard } from "@/components/browse/booking-board"
+import { BookingBrowsePagination } from "@/components/browse/booking-browse-pagination"
+import { BookingCreateDialog } from "@/components/browse/booking-create-dialog"
+import { BookingFilters } from "@/components/browse/booking-filters"
+import { BookingIssueList } from "@/components/browse/booking-issue-list"
+import { BookingStatusVisibility } from "@/components/browse/booking-status-visibility"
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@workspace/ui/components/select"
-import { useMemo, useState } from "react"
+  countActiveFilters,
+  readBrowseLayout,
+  writeBrowseLayout,
+  type BookingListFilters,
+  type BrowseLayout,
+} from "@/lib/booking-display"
+import {
+  filtersFromSearch,
+  parseBookingListSearch,
+  searchFromFilters,
+} from "@/lib/booking-list-search"
+import {
+  cancelBooking,
+  confirmBooking,
+  createBooking,
+  listBookings,
+  listWonQuotes,
+} from "@/lib/bookings-api"
 
-import { createBooking, listBookings, listWonQuotes } from "@/lib/bookings-api"
-
-const QUOTE_NONE = "none"
-const MODES = [
-  { value: "fcl", label: "FCL" },
-  { value: "lcl", label: "LCL" },
-  { value: "air", label: "Air" },
-  { value: "ftl", label: "FTL" },
-  { value: "ltl", label: "LTL" },
-] as const
+const LIST_PAGE_SIZE = 20
 
 export function BookingDashboard() {
   const navigate = useNavigate()
-  const search = useSearch({ strict: false }) as { quoteId?: string }
+  const rawSearch = useSearch({ strict: false }) as Record<string, unknown>
+  const search = useMemo(() => parseBookingListSearch(rawSearch), [rawSearch])
+  const applied = useMemo(() => filtersFromSearch(search), [search])
+  const layout: BrowseLayout = search.layout ?? readBrowseLayout()
+  const pageIndex = search.page ?? 0
+  const [draft, setDraft] = useState(applied)
+  const [createOpen, setCreateOpen] = useState(Boolean(search.quoteId))
   const queryClient = useQueryClient()
+
+  useEffect(() => {
+    setDraft(applied)
+  }, [applied])
+
+  useEffect(() => {
+    if (search.quoteId) setCreateOpen(true)
+  }, [search.quoteId])
+
   const quotesQuery = useQuery({
     queryKey: ["won-quotes"],
     queryFn: listWonQuotes,
   })
   const bookingsQuery = useQuery({
-    queryKey: ["bookings"],
-    queryFn: listBookings,
+    queryKey: ["bookings", applied],
+    queryFn: () =>
+      listBookings({
+        q: applied.q,
+        customer: applied.customer,
+        mode: applied.mode,
+        status: applied.status,
+      }),
   })
   useQueryErrorToast(quotesQuery.error)
   useQueryErrorToast(bookingsQuery.error)
 
-  const [quoteId, setQuoteId] = useState(search.quoteId ?? "")
-  const [mode, setMode] = useState("fcl")
-  const carriers = useMemo(() => carriersForMode(mode), [mode])
-  const [carrierSlug, setCarrierSlug] = useState(
-    carriers[0]?.slug ?? "unlisted"
-  )
+  const items = bookingsQuery.data?.items ?? []
+  const statusCounts = bookingsQuery.data?.statusCounts ?? {}
+  const total = bookingsQuery.data?.total ?? 0
+  const pageItems =
+    layout === "list"
+      ? items.slice(
+          pageIndex * LIST_PAGE_SIZE,
+          (pageIndex + 1) * LIST_PAGE_SIZE
+        )
+      : items
+  const activeFilterCount = countActiveFilters(applied)
 
-  const quoteItems = useMemo(
-    () => [
-      { value: QUOTE_NONE, label: "Select quote" },
-      ...(quotesQuery.data ?? []).map((quote) => ({
-        value: quote.id,
-        label: `${quote.quoteNumber} · ${quote.customerNameSnapshot ?? "No customer"}`,
-      })),
-    ],
-    [quotesQuery.data]
-  )
-  const carrierItems = useMemo(
-    () =>
-      carriers.length === 0
-        ? [{ value: "unlisted", label: "Unlisted carrier" }]
-        : carriers.map((carrier) => ({
-            value: carrier.slug,
-            label: carrier.name,
-          })),
-    [carriers]
-  )
+  function goSearch(
+    nextFilters: BookingListFilters,
+    extras: {
+      page?: number
+      layout?: BrowseLayout
+      quoteId?: string
+      cleared?: boolean
+    } = {}
+  ) {
+    void navigate({
+      to: "/",
+      search: searchFromFilters(nextFilters, {
+        page: extras.page ?? 0,
+        layout: extras.layout ?? layout,
+        quoteId: extras.quoteId,
+        cleared: extras.cleared,
+      }),
+      replace: true,
+    })
+  }
+
+  function applyFilters(next: BookingListFilters) {
+    setDraft(next)
+    goSearch(next, { page: 0, quoteId: search.quoteId })
+  }
 
   const create = useMutation({
-    mutationFn: () =>
-      createBooking({
-        quoteId,
-        mode,
-        carrierSlug: carriers.length > 0 ? carrierSlug : "unlisted",
-      }),
+    mutationFn: createBooking,
     onSuccess: (item) => {
       void queryClient.invalidateQueries({ queryKey: ["bookings"] })
+      setCreateOpen(false)
       void navigate({ to: "/$bookingId", params: { bookingId: item.id } })
     },
     onError: (err: Error) => toast.error(err.message),
   })
 
+  const emptyMessage =
+    activeFilterCount > 0
+      ? "No bookings match these filters."
+      : "No bookings yet. Create one from a won quote."
+
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-auto">
-      <RemoteTopBar icon={<BoatIcon />} rootLabel="Bookings" />
-
-      <section className="border-b px-4 py-3">
-        <h2 className="mb-2 text-xs font-medium">Create from a won quote</h2>
-        <div className="flex flex-wrap items-end gap-2">
-          <Field className="w-56">
-            <FieldLabel>Quote</FieldLabel>
-            <Select
-              items={quoteItems}
-              value={quoteId || QUOTE_NONE}
-              onValueChange={(value) => {
-                if (value == null) return
-                setQuoteId(value === QUOTE_NONE ? "" : String(value))
-              }}
-            >
-              <SelectTrigger size="sm" className="w-full" aria-label="Quote">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent alignItemWithTrigger={false}>
-                {quoteItems.map((item) => (
-                  <SelectItem key={item.value} value={item.value}>
-                    {item.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
-          <Field className="w-28">
-            <FieldLabel>Mode</FieldLabel>
-            <Select
-              items={[...MODES]}
-              value={mode}
-              onValueChange={(value) => {
-                if (value == null) return
-                const next = String(value)
-                setMode(next)
-                const nextCarriers = carriersForMode(next)
-                setCarrierSlug(nextCarriers[0]?.slug ?? "unlisted")
-              }}
-            >
-              <SelectTrigger size="sm" className="w-full" aria-label="Mode">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent alignItemWithTrigger={false}>
-                {MODES.map((item) => (
-                  <SelectItem key={item.value} value={item.value}>
-                    {item.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
-          <Field className="w-44">
-            <FieldLabel>Carrier</FieldLabel>
-            <Select
-              items={carrierItems}
-              value={carriers.length > 0 ? carrierSlug : "unlisted"}
-              onValueChange={(value) => {
-                if (value == null) return
-                setCarrierSlug(String(value))
-              }}
-            >
-              <SelectTrigger size="sm" className="w-full" aria-label="Carrier">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent alignItemWithTrigger={false}>
-                {carrierItems.map((item) => (
-                  <SelectItem key={item.value} value={item.value}>
-                    {item.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
-          <Button
-            size="sm"
-            disabled={!quoteId || create.isPending}
-            onClick={() => create.mutate()}
-          >
-            Create booking
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+      <RemoteTopBar
+        icon={<BoatIcon />}
+        rootLabel="Bookings"
+        trailing={
+          <Button size="sm" onClick={() => setCreateOpen(true)}>
+            <PlusIcon className="size-4" />
+            New booking
           </Button>
+        }
+      />
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden p-6">
+        <div className="shrink-0">
+          <BookingFilters
+            filters={draft}
+            onChange={setDraft}
+            onApply={applyFilters}
+            trailing={
+              <div className="flex items-center gap-2">
+                <BookingStatusVisibility
+                  selected={applied.status}
+                  onSelectedChange={(status) =>
+                    applyFilters({ ...applied, status })
+                  }
+                />
+                <ButtonGroup aria-label="Booking layout">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={layout === "list" ? "default" : "outline"}
+                    aria-label="List view"
+                    aria-pressed={layout === "list"}
+                    className="h-8"
+                    onClick={() => {
+                      writeBrowseLayout("list")
+                      goSearch(applied, { page: 0, layout: "list" })
+                    }}
+                  >
+                    <RowsIcon className="size-4" />
+                  </Button>
+                  <ButtonGroupSeparator />
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={layout === "board" ? "default" : "outline"}
+                    aria-label="Board view"
+                    aria-pressed={layout === "board"}
+                    className="h-8"
+                    onClick={() => {
+                      writeBrowseLayout("board")
+                      goSearch(applied, { page: 0, layout: "board" })
+                    }}
+                  >
+                    <SquaresFourIcon className="size-4" />
+                  </Button>
+                </ButtonGroup>
+              </div>
+            }
+          />
         </div>
-      </section>
 
-      <section className="flex flex-col gap-2 px-4 py-3">
-        <h2 className="text-xs font-medium">Won quotes</h2>
-        {(quotesQuery.data ?? []).map((quote) => (
-          <Card key={quote.id} size="sm">
-            <CardHeader>
-              <CardTitle>
-                {quote.quoteNumber} ·{" "}
-                {quote.customerNameSnapshot ?? "No customer"}
-              </CardTitle>
-              <CardAction>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => setQuoteId(quote.id)}
-                >
-                  Use
-                </Button>
-              </CardAction>
-            </CardHeader>
-          </Card>
-        ))}
-      </section>
+        <div className="min-h-0 flex-1 overflow-hidden">
+          {layout === "board" ? (
+            <BookingBoard
+              items={pageItems}
+              statusCounts={statusCounts}
+              visibleStatuses={applied.status}
+              loading={bookingsQuery.isLoading}
+              emptyMessage={emptyMessage}
+              onOpen={(bookingId) => {
+                void navigate({ to: "/$bookingId", params: { bookingId } })
+              }}
+              onConfirm={async (bookingId) => {
+                await confirmBooking(bookingId)
+                void queryClient.invalidateQueries({ queryKey: ["bookings"] })
+              }}
+              onCancel={async (bookingId) => {
+                await cancelBooking(bookingId)
+                void queryClient.invalidateQueries({ queryKey: ["bookings"] })
+              }}
+              onStatusChange={async (bookingId, status) => {
+                if (status === "confirmed") await confirmBooking(bookingId)
+                if (status === "cancelled") await cancelBooking(bookingId)
+                void queryClient.invalidateQueries({ queryKey: ["bookings"] })
+              }}
+            />
+          ) : (
+            <BookingIssueList
+              items={pageItems}
+              statusCounts={statusCounts}
+              visibleStatuses={applied.status}
+              loading={bookingsQuery.isLoading}
+              emptyMessage={emptyMessage}
+              onOpen={(bookingId) => {
+                void navigate({ to: "/$bookingId", params: { bookingId } })
+              }}
+              onStatusChange={async (bookingId, status) => {
+                if (status === "confirmed") await confirmBooking(bookingId)
+                if (status === "cancelled") await cancelBooking(bookingId)
+                void queryClient.invalidateQueries({ queryKey: ["bookings"] })
+              }}
+            />
+          )}
+        </div>
 
-      <section className="flex flex-col gap-2 px-4 py-3">
-        <h2 className="text-xs font-medium">Bookings</h2>
-        {(bookingsQuery.data ?? []).map((booking) => (
-          <Card key={booking.id} size="sm">
-            <CardContent>
-              <Link
-                to="/$bookingId"
-                params={{ bookingId: booking.id }}
-                className="hover:underline"
-              >
-                {booking.carrierSlug} · {booking.mode.toUpperCase()} ·{" "}
-                {BOOKING_STATUS_LABELS[booking.status]}
-              </Link>
-            </CardContent>
-          </Card>
-        ))}
-      </section>
+        {layout === "list" ? (
+          <div className="shrink-0">
+            <BookingBrowsePagination
+              total={total}
+              pagination={{ pageIndex, pageSize: LIST_PAGE_SIZE }}
+              disabled={bookingsQuery.isLoading}
+              onPaginationChange={(next) => {
+                goSearch(applied, { page: next.pageIndex, layout })
+              }}
+            />
+          </div>
+        ) : null}
+      </div>
+
+      <BookingCreateDialog
+        open={createOpen}
+        quotes={quotesQuery.data ?? []}
+        initialQuoteId={search.quoteId}
+        pending={create.isPending}
+        onOpenChange={(open) => {
+          setCreateOpen(open)
+          if (!open && search.quoteId) goSearch(applied, { page: pageIndex })
+        }}
+        onCreate={(input) => create.mutate(input)}
+      />
     </div>
   )
 }

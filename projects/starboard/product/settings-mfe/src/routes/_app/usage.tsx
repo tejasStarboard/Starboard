@@ -1,18 +1,12 @@
-import { ChartLineUpIcon } from "@phosphor-icons/react"
 import { createFileRoute } from "@tanstack/react-router"
 
 import { SettingsPage } from "@/components/settings-page"
+import { getSectionMeta } from "@/lib/settings-meta"
 
 export const Route = createFileRoute("/_app/usage")({
   component: UsageSettingsPage,
 })
 
 function UsageSettingsPage() {
-  return (
-    <SettingsPage
-      title="Usage"
-      description="Seat usage, quotas, and consumption over time."
-      icon={ChartLineUpIcon}
-    />
-  )
+  return <SettingsPage {...getSectionMeta("usage")} />
 }

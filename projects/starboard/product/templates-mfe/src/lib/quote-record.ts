@@ -1,5 +1,11 @@
 import { apiRequest } from "@workspace/api-client"
-import type { BindableRecord, LetterheadFields } from "@workspace/documents"
+import {
+  proposalBindFields,
+  proposalEquipmentRows,
+  proposalPriceRows,
+  type BindableRecord,
+  type LetterheadFields,
+} from "@workspace/documents"
 
 type QuoteListItem = {
   id: string
@@ -52,83 +58,114 @@ export async function getCompanyLetterhead(): Promise<LetterheadFields> {
 }
 
 export function sampleFreightRecord(): BindableRecord {
+  const containers = [
+    { type: "20GP", freight: "5115.00" },
+    { type: "40GP", freight: "6315.00" },
+    { type: "40HC", freight: "6315.00" },
+  ]
+  const route = {
+    originName: "Shanghai",
+    originCode: "CNSHA",
+    originCountry: "CN",
+    destinationName: "Los Angeles",
+    destinationCode: "USLAX",
+    destinationCountry: "US",
+  }
+  const source = {
+    quote: {
+      quoteNumber: "Q-2026-8J885U",
+      shortId: "8J885U",
+      displayCurrency: "USD",
+      incoterm: null,
+      commodity: null,
+      validTo: "2026-12-31",
+      createdAt: "2026-12-18",
+      customerNameSnapshot: null,
+      customerEmailSnapshot: null,
+      totalSellAmount: "18075.00",
+    },
+    lanes: [
+      {
+        primaryServiceType: "ocean_fcl",
+        ...route,
+        cargos: containers.map((item) => ({
+          cargoType: "General",
+          containerType: item.type,
+          pieces: 1,
+        })),
+        legs: containers.map((item) => ({
+          ...route,
+          carrierNameSnapshot: "ZIM",
+          transitDaysMin: 14,
+          transitDaysMax: 14,
+          inScope: true,
+          isRateAlternative: false,
+          fcl: { containerType: item.type, containerQty: 1 },
+          chargeLines: [
+            {
+              name: "Ocean Freight",
+              kind: "freight",
+              currency: "USD",
+              sellAmount: item.freight,
+              isBaseFreight: true,
+              includedInTotal: true,
+            },
+            {
+              name: "File Charges",
+              kind: "surcharge",
+              currency: "USD",
+              sellAmount: "110.00",
+              isBaseFreight: false,
+              includedInTotal: true,
+            },
+          ],
+        })),
+      },
+    ],
+    chargeLines: [],
+  }
   return {
     fields: {
-      quoteNumber: "Q-2026-0001",
-      shortId: "SAMPLE",
+      ...source.quote,
       status: "draft",
-      displayCurrency: "USD",
-      customerNameSnapshot: "Northwind Logistics",
-      customerEmailSnapshot: "ops@northwind.example",
-      validTo: "2026-12-31",
-      totalSellAmount: "2450.00",
-      details: { incoterm: "FOB", commodity: "Auto parts" },
-      incoterm: "FOB",
-      commodity: "Auto parts",
+      details: { incoterm: null, commodity: null },
+      mode: "ocean_fcl",
+      ...route,
+      ...proposalBindFields(source),
     },
     collections: {
       quote: [
         {
-          details: { incoterm: "FOB", commodity: "Auto parts" },
+          details: { incoterm: null, commodity: null },
           displayCurrency: "USD",
         },
       ],
       routing: [
         {
-          mode: "fcl",
-          originName: "Nhava Sheva",
-          originCode: "INNSA",
-          destinationName: "Rotterdam",
-          destinationCode: "NLRTM",
+          mode: "ocean_fcl",
+          ...route,
         },
       ],
-      cargo: [
-        {
-          cargoType: "General",
-          pieces: 12,
-          weightKg: "8400",
-          volumeCbm: "28",
-          details: {
-            cargoType: "General",
-            pieces: 12,
-            weightKg: "8400",
-            volumeCbm: "28",
-            isHazmat: false,
-          },
-        },
-      ],
-      equipment: [
-        {
-          details: { containerType: "40HC", containerQty: 1, freeDays: 7 },
-          containerType: "40HC",
-          containerQty: 1,
-        },
-      ],
-      charge: [
-        {
-          code: "OFR",
-          name: "Ocean freight",
-          kind: "freight",
-          sellAmount: "2100.00",
-          currency: "USD",
-        },
-        {
-          code: "THC",
-          name: "Terminal handling",
-          kind: "surcharge",
-          sellAmount: "350.00",
-          currency: "USD",
-        },
-      ],
+      cargo: source.lanes[0]!.cargos.map((row) => ({ ...row, details: row })),
+      equipment: source.lanes[0]!.legs.map((row) => ({
+        ...row,
+        details: row.fcl,
+      })),
+      charge: source.lanes[0]!.legs.flatMap((leg) => leg.chargeLines),
       accessorial: [],
+      proposalEquipment: proposalEquipmentRows(source),
+      price: proposalPriceRows(source),
     },
   }
 }
 
 export function quoteToBindableRecord(detail: QuoteDetail): BindableRecord {
   const lane = detail.lanes[0]
-  const cargo = lane?.cargos[0] ?? {}
-  const leg = lane?.legs[0] ?? {}
+  const source = {
+    quote: detail.quote,
+    lanes: detail.lanes,
+    chargeLines: detail.chargeLines,
+  }
   return {
     fields: {
       ...detail.quote,
@@ -141,6 +178,9 @@ export function quoteToBindableRecord(detail: QuoteDetail): BindableRecord {
       originCode: lane?.originCode ?? null,
       destinationName: lane?.destinationName ?? null,
       destinationCode: lane?.destinationCode ?? null,
+      originCountry: lane?.originCountry ?? null,
+      destinationCountry: lane?.destinationCountry ?? null,
+      ...proposalBindFields(source),
     },
     collections: {
       quote: [
@@ -172,6 +212,8 @@ export function quoteToBindableRecord(detail: QuoteDetail): BindableRecord {
       accessorial: detail.chargeLines.filter(
         (line) => line.kind === "accessorial"
       ),
+      proposalEquipment: proposalEquipmentRows(source),
+      price: proposalPriceRows(source),
     },
   }
 }

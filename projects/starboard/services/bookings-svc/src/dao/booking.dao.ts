@@ -1,11 +1,17 @@
 import type { Db } from "@workspace/db"
+import { user } from "@workspace/db/auth-schema"
 import {
   bookingAmendments,
   bookingRecords,
 } from "@workspace/db/schema/bookings"
 import { quoteRecords, rfqs } from "@workspace/db/schema/quotes"
 import type { JsonObject } from "@workspace/module-kit"
-import { and, desc, eq } from "drizzle-orm"
+import { and, count, desc, eq, ilike, sql } from "drizzle-orm"
+
+export type CustomerSearchInput = {
+  q?: string
+  limit?: number
+}
 
 export class BookingDao {
   constructor(private readonly db: Db) {}
@@ -36,18 +42,89 @@ export class BookingDao {
       .then((rows) => rows[0] ?? null)
   }
 
+  async searchCustomers(
+    orgId: string,
+    input: CustomerSearchInput = {}
+  ): Promise<string[]> {
+    const q = input.q?.trim() ?? ""
+    const limit = q
+      ? Math.min(Math.max(input.limit ?? 20, 1), 50)
+      : Math.min(Math.max(input.limit ?? 5, 1), 5)
+
+    const conditions = [
+      eq(bookingRecords.orgId, orgId),
+      sql`trim(${quoteRecords.customerNameSnapshot}) <> ''`,
+    ]
+    if (q) {
+      conditions.push(ilike(quoteRecords.customerNameSnapshot, `%${q}%`))
+    }
+
+    const rows = await this.db
+      .select({
+        name: sql<string>`min(trim(${quoteRecords.customerNameSnapshot}))`,
+        bookingCount: count(),
+        lastUsed: sql<Date>`max(${bookingRecords.updatedAt})`,
+      })
+      .from(bookingRecords)
+      .innerJoin(quoteRecords, eq(bookingRecords.quoteId, quoteRecords.id))
+      .where(and(...conditions))
+      .groupBy(sql`lower(trim(${quoteRecords.customerNameSnapshot}))`)
+      .orderBy(desc(count()), desc(sql`max(${bookingRecords.updatedAt})`))
+      .limit(limit)
+
+    return rows
+      .map((row) => row.name?.trim())
+      .filter((name): name is string => Boolean(name))
+  }
+
   listBookings(orgId: string) {
     return this.db
-      .select()
+      .select({
+        id: bookingRecords.id,
+        orgId: bookingRecords.orgId,
+        quoteId: bookingRecords.quoteId,
+        packId: bookingRecords.packId,
+        status: bookingRecords.status,
+        details: bookingRecords.details,
+        createdAt: bookingRecords.createdAt,
+        updatedAt: bookingRecords.updatedAt,
+        quoteNumber: quoteRecords.quoteNumber,
+        quoteShortId: quoteRecords.shortId,
+        customerNameSnapshot: quoteRecords.customerNameSnapshot,
+        ownerUserId: quoteRecords.ownerUserId,
+        ownerName: user.name,
+      })
       .from(bookingRecords)
+      .innerJoin(quoteRecords, eq(bookingRecords.quoteId, quoteRecords.id))
+      .leftJoin(user, eq(quoteRecords.ownerUserId, user.id))
       .where(eq(bookingRecords.orgId, orgId))
       .orderBy(desc(bookingRecords.updatedAt))
   }
 
   getBooking(orgId: string, id: string) {
     return this.db
-      .select()
+      .select({
+        id: bookingRecords.id,
+        orgId: bookingRecords.orgId,
+        quoteId: bookingRecords.quoteId,
+        packId: bookingRecords.packId,
+        status: bookingRecords.status,
+        details: bookingRecords.details,
+        createdAt: bookingRecords.createdAt,
+        updatedAt: bookingRecords.updatedAt,
+        quoteNumber: quoteRecords.quoteNumber,
+        quoteShortId: quoteRecords.shortId,
+        customerNameSnapshot: quoteRecords.customerNameSnapshot,
+        ownerUserId: quoteRecords.ownerUserId,
+        ownerName: user.name,
+        quoteDetails: quoteRecords.details,
+        quoteValidFrom: quoteRecords.validFrom,
+        quoteValidTo: quoteRecords.validTo,
+        quoteDisplayCurrency: quoteRecords.displayCurrency,
+      })
       .from(bookingRecords)
+      .innerJoin(quoteRecords, eq(bookingRecords.quoteId, quoteRecords.id))
+      .leftJoin(user, eq(quoteRecords.ownerUserId, user.id))
       .where(and(eq(bookingRecords.orgId, orgId), eq(bookingRecords.id, id)))
       .limit(1)
       .then((rows) => rows[0] ?? null)
@@ -64,9 +141,8 @@ export class BookingDao {
   async insertBooking(input: {
     orgId: string
     quoteId: string
-    mode: string
-    carrierSlug: string
-    form: JsonObject
+    packId: string
+    details: JsonObject
   }) {
     const [row] = await this.db
       .insert(bookingRecords)
@@ -81,9 +157,7 @@ export class BookingDao {
     id: string,
     patch: {
       status?: string
-      form?: JsonObject
-      carrierSlug?: string
-      mode?: string
+      details?: JsonObject
     }
   ) {
     const [row] = await this.db
@@ -106,7 +180,7 @@ export class BookingDao {
     bookingId: string
     revision: number
     status: string
-    form: JsonObject
+    details: JsonObject
     reason: string | null
     createdByUserId: string | null
   }) {

@@ -1,3 +1,5 @@
+import { asParty, emptyParty, type BookingPartyDetails } from "../booking-form"
+
 export type BookingFormField = {
   key: string
   label: string
@@ -9,17 +11,29 @@ export type BookingFormSnapshot = {
   weight: string | null
   qty: number | null
   extras: Record<string, string>
+  cargoDescription: string | null
+  additionalServices: string | null
+  bookingParty: BookingPartyDetails
+  shipper: BookingPartyDetails
 }
 
 export abstract class AbstractBookingCarrierForm {
   containerTypes: string[]
   weight: string | null
   qty: number | null
+  cargoDescription: string | null
+  additionalServices: string | null
+  bookingParty: BookingPartyDetails
+  shipper: BookingPartyDetails
 
   constructor(input?: Partial<BookingFormSnapshot>) {
     this.containerTypes = input?.containerTypes ?? []
     this.weight = input?.weight ?? null
     this.qty = input?.qty ?? null
+    this.cargoDescription = input?.cargoDescription?.trim() || null
+    this.additionalServices = input?.additionalServices?.trim() || null
+    this.bookingParty = asParty(input?.bookingParty)
+    this.shipper = asParty(input?.shipper)
   }
 
   abstract readonly carrierSlug: string
@@ -35,6 +49,10 @@ export abstract class AbstractBookingCarrierForm {
       weight: this.weight,
       qty: this.qty,
       extras: this.extras(),
+      cargoDescription: this.cargoDescription,
+      additionalServices: this.additionalServices,
+      bookingParty: this.bookingParty,
+      shipper: this.shipper,
     }
   }
 }
@@ -68,3 +86,5 @@ export class UnlistedCarrierForm extends AbstractBookingCarrierForm {
     })
   }
 }
+
+export { emptyParty }

@@ -9,6 +9,7 @@
 @source "../../../../modules/**/*.{ts,tsx}";
 @source "../../../../domains/**/*.{ts,tsx}";
 @source "../**/*.{ts,tsx}";
+@source "../../product-shell/src/**/*.{ts,tsx}";
 
 @theme inline {
   --font-sans: ui-sans-serif, system-ui, sans-serif;

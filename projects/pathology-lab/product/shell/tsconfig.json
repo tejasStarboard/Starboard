@@ -6,7 +6,11 @@
   ],
   "compilerOptions": {
     "paths": {
-      "@/*": ["./src/*"],
+      "@/*": ["../../../../internals/product-shell/src/*"],
+      "@shell-host/remotes.manifest": ["./src/remotes.manifest.ts"],
+      "@shell-host/load-remote": ["./src/lib/load-remote.ts"],
+      "@shell-host/fallback-nav": ["./src/lib/fallback-nav.ts"],
+      "@shell-host/routeTree.gen": ["./src/routeTree.gen.ts"],
       "@workspace/ui/*": ["../../../../internals/ui/src/*"]
     }
   }

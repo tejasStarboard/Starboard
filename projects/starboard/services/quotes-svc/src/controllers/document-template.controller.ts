@@ -12,6 +12,7 @@ import { DocumentTemplateServiceError } from "../services/document-template.serv
 
 const createSchema = z.object({
   name: z.string().trim().min(1),
+  packKind: z.enum(["quote", "booking"]).optional(),
   packId: z.string().trim().min(1).optional(),
   document: z.unknown().optional(),
 })
@@ -48,6 +49,7 @@ export class DocumentTemplateController {
         if (!membership) return c.json({ error: "no_organization" }, 400)
         const items = await this.manager.list(
           membership.organizationId,
+          c.req.query("packKind"),
           c.req.query("packId")
         )
         return c.json({ items })
@@ -62,6 +64,7 @@ export class DocumentTemplateController {
         if (!membership) return c.json({ error: "no_organization" }, 400)
         const item = await this.manager.getDefault(
           membership.organizationId,
+          c.req.query("packKind"),
           c.req.query("packId")
         )
         return c.json({ item })
@@ -78,6 +81,7 @@ export class DocumentTemplateController {
         try {
           const item = await this.manager.create(membership.organizationId, {
             name: body.name,
+            packKind: body.packKind,
             packId: body.packId,
             document: body.document as TemplateDocument | undefined,
           })

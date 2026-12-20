@@ -1,8 +1,8 @@
-import { UsersIcon } from "@phosphor-icons/react"
 import { createFileRoute } from "@tanstack/react-router"
 
 import { SettingsPage } from "@/components/settings-page"
 import { TeamView } from "@/components/team-view"
+import { getSectionMeta } from "@/lib/settings-meta"
 
 export const Route = createFileRoute("/_app/team")({
   component: TeamSettingsPage,
@@ -10,11 +10,7 @@ export const Route = createFileRoute("/_app/team")({
 
 function TeamSettingsPage() {
   return (
-    <SettingsPage
-      title="Team"
-      description="Members, roles, and access controls."
-      icon={UsersIcon}
-    >
+    <SettingsPage {...getSectionMeta("team")}>
       <TeamView />
     </SettingsPage>
   )

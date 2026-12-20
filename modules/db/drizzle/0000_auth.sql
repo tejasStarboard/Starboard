@@ -152,7 +152,7 @@ CREATE UNIQUE INDEX "invitations_token_uidx" ON "auth"."invitations" USING btree
 CREATE INDEX "invitations_organization_id_idx" ON "auth"."invitations" USING btree ("organization_id");--> statement-breakpoint
 CREATE INDEX "invitations_email_idx" ON "auth"."invitations" USING btree ("email");--> statement-breakpoint
 CREATE UNIQUE INDEX "members_org_user_uidx" ON "auth"."members" USING btree ("organization_id","user_id");--> statement-breakpoint
-CREATE INDEX "members_user_id_idx" ON "auth"."members" USING btree ("user_id");--> statement-breakpoint
+CREATE UNIQUE INDEX "members_user_id_uidx" ON "auth"."members" USING btree ("user_id");--> statement-breakpoint
 CREATE INDEX "members_role_id_idx" ON "auth"."members" USING btree ("role_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "organizations_slug_uidx" ON "auth"."organizations" USING btree ("slug");--> statement-breakpoint
 CREATE UNIQUE INDEX "permission_groups_org_key_uidx" ON "auth"."permission_groups" USING btree ("organization_id","key");--> statement-breakpoint

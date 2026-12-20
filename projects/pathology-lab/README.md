@@ -4,7 +4,7 @@ Second quoting product. Packages use distinct names such as `@pathology-lab/quot
 
 Folders:
 
-- `product/` — pathology shell (`:5120`) and quotes remote (`:5124`)
+- `product/` — pathology launcher (`:5120`) for `@workspace/product-shell`, plus the quotes remote (`:5124`)
 - `services/` — pathology quotes API (`:5320`)
 - `workers/`
 - `domains/` — pathology quoting pack (`@pathology-lab/quotes`)

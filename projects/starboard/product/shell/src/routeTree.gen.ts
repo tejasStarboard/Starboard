@@ -8,32 +8,14 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from './routes/__root'
-import { Route as AppRouteRouteImport } from './routes/_app/route'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as SelectOrgRouteImport } from './routes/select-org'
-import { Route as SignupRouteImport } from './routes/signup'
-import { Route as AppIndexRouteImport } from './routes/_app/index'
-import { Route as AppAnalyticsIndexRouteImport } from './routes/_app/analytics/index'
-import { Route as AppAnalyticsSplatRouteImport } from './routes/_app/analytics/$'
-import { Route as AppBillingIndexRouteImport } from './routes/_app/billing/index'
-import { Route as AppBillingSplatRouteImport } from './routes/_app/billing/$'
-import { Route as AppBookingsIndexRouteImport } from './routes/_app/bookings/index'
-import { Route as AppBookingsSplatRouteImport } from './routes/_app/bookings/$'
-import { Route as AppCrmIndexRouteImport } from './routes/_app/crm/index'
-import { Route as AppCrmSplatRouteImport } from './routes/_app/crm/$'
-import { Route as AppNetworkIndexRouteImport } from './routes/_app/network/index'
-import { Route as AppNetworkSplatRouteImport } from './routes/_app/network/$'
-import { Route as AppOsIndexRouteImport } from './routes/_app/os/index'
-import { Route as AppOsSplatRouteImport } from './routes/_app/os/$'
-import { Route as AppQuotesIndexRouteImport } from './routes/_app/quotes/index'
-import { Route as AppQuotesSplatRouteImport } from './routes/_app/quotes/$'
-import { Route as AppRateManagementIndexRouteImport } from './routes/_app/rate-management/index'
-import { Route as AppRateManagementSplatRouteImport } from './routes/_app/rate-management/$'
-import { Route as AppSettingsIndexRouteImport } from './routes/_app/settings/index'
-import { Route as AppSettingsSplatRouteImport } from './routes/_app/settings/$'
-import { Route as AppTemplatesIndexRouteImport } from './routes/_app/templates/index'
-import { Route as AppTemplatesSplatRouteImport } from './routes/_app/templates/$'
+import { Route as rootRouteImport } from './../../../../../internals/product-shell/src/routes/__root'
+import { Route as AppRouteRouteImport } from './../../../../../internals/product-shell/src/routes/_app/route'
+import { Route as LoginRouteImport } from './../../../../../internals/product-shell/src/routes/login'
+import { Route as SelectOrgRouteImport } from './../../../../../internals/product-shell/src/routes/select-org'
+import { Route as SignupRouteImport } from './../../../../../internals/product-shell/src/routes/signup'
+import { Route as AppIndexRouteImport } from './../../../../../internals/product-shell/src/routes/_app/index'
+import { Route as AppAppIndexRouteImport } from './../../../../../internals/product-shell/src/routes/_app/$app/index'
+import { Route as AppAppSplatRouteImport } from './../../../../../internals/product-shell/src/routes/_app/$app/$'
 
 const AppRouteRoute = AppRouteRouteImport.update({
   id: '/_app',
@@ -59,104 +41,14 @@ const AppIndexRoute = AppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppRouteRoute,
 } as any)
-const AppAnalyticsIndexRoute = AppAnalyticsIndexRouteImport.update({
-  id: '/analytics/',
-  path: '/analytics/',
+const AppAppIndexRoute = AppAppIndexRouteImport.update({
+  id: '/$app/',
+  path: '/$app/',
   getParentRoute: () => AppRouteRoute,
 } as any)
-const AppAnalyticsSplatRoute = AppAnalyticsSplatRouteImport.update({
-  id: '/analytics/$',
-  path: '/analytics/$',
-  getParentRoute: () => AppRouteRoute,
-} as any)
-const AppBillingIndexRoute = AppBillingIndexRouteImport.update({
-  id: '/billing/',
-  path: '/billing/',
-  getParentRoute: () => AppRouteRoute,
-} as any)
-const AppBillingSplatRoute = AppBillingSplatRouteImport.update({
-  id: '/billing/$',
-  path: '/billing/$',
-  getParentRoute: () => AppRouteRoute,
-} as any)
-const AppBookingsIndexRoute = AppBookingsIndexRouteImport.update({
-  id: '/bookings/',
-  path: '/bookings/',
-  getParentRoute: () => AppRouteRoute,
-} as any)
-const AppBookingsSplatRoute = AppBookingsSplatRouteImport.update({
-  id: '/bookings/$',
-  path: '/bookings/$',
-  getParentRoute: () => AppRouteRoute,
-} as any)
-const AppCrmIndexRoute = AppCrmIndexRouteImport.update({
-  id: '/crm/',
-  path: '/crm/',
-  getParentRoute: () => AppRouteRoute,
-} as any)
-const AppCrmSplatRoute = AppCrmSplatRouteImport.update({
-  id: '/crm/$',
-  path: '/crm/$',
-  getParentRoute: () => AppRouteRoute,
-} as any)
-const AppNetworkIndexRoute = AppNetworkIndexRouteImport.update({
-  id: '/network/',
-  path: '/network/',
-  getParentRoute: () => AppRouteRoute,
-} as any)
-const AppNetworkSplatRoute = AppNetworkSplatRouteImport.update({
-  id: '/network/$',
-  path: '/network/$',
-  getParentRoute: () => AppRouteRoute,
-} as any)
-const AppOsIndexRoute = AppOsIndexRouteImport.update({
-  id: '/os/',
-  path: '/os/',
-  getParentRoute: () => AppRouteRoute,
-} as any)
-const AppOsSplatRoute = AppOsSplatRouteImport.update({
-  id: '/os/$',
-  path: '/os/$',
-  getParentRoute: () => AppRouteRoute,
-} as any)
-const AppQuotesIndexRoute = AppQuotesIndexRouteImport.update({
-  id: '/quotes/',
-  path: '/quotes/',
-  getParentRoute: () => AppRouteRoute,
-} as any)
-const AppQuotesSplatRoute = AppQuotesSplatRouteImport.update({
-  id: '/quotes/$',
-  path: '/quotes/$',
-  getParentRoute: () => AppRouteRoute,
-} as any)
-const AppRateManagementIndexRoute = AppRateManagementIndexRouteImport.update({
-  id: '/rate-management/',
-  path: '/rate-management/',
-  getParentRoute: () => AppRouteRoute,
-} as any)
-const AppRateManagementSplatRoute = AppRateManagementSplatRouteImport.update({
-  id: '/rate-management/$',
-  path: '/rate-management/$',
-  getParentRoute: () => AppRouteRoute,
-} as any)
-const AppSettingsIndexRoute = AppSettingsIndexRouteImport.update({
-  id: '/settings/',
-  path: '/settings/',
-  getParentRoute: () => AppRouteRoute,
-} as any)
-const AppSettingsSplatRoute = AppSettingsSplatRouteImport.update({
-  id: '/settings/$',
-  path: '/settings/$',
-  getParentRoute: () => AppRouteRoute,
-} as any)
-const AppTemplatesIndexRoute = AppTemplatesIndexRouteImport.update({
-  id: '/templates/',
-  path: '/templates/',
-  getParentRoute: () => AppRouteRoute,
-} as any)
-const AppTemplatesSplatRoute = AppTemplatesSplatRouteImport.update({
-  id: '/templates/$',
-  path: '/templates/$',
+const AppAppSplatRoute = AppAppSplatRouteImport.update({
+  id: '/$app/$',
+  path: '/$app/$',
   getParentRoute: () => AppRouteRoute,
 } as any)
 
@@ -165,52 +57,16 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/select-org': typeof SelectOrgRoute
   '/signup': typeof SignupRoute
-  '/analytics/$': typeof AppAnalyticsSplatRoute
-  '/billing/$': typeof AppBillingSplatRoute
-  '/bookings/$': typeof AppBookingsSplatRoute
-  '/crm/$': typeof AppCrmSplatRoute
-  '/network/$': typeof AppNetworkSplatRoute
-  '/os/$': typeof AppOsSplatRoute
-  '/quotes/$': typeof AppQuotesSplatRoute
-  '/rate-management/$': typeof AppRateManagementSplatRoute
-  '/settings/$': typeof AppSettingsSplatRoute
-  '/templates/$': typeof AppTemplatesSplatRoute
-  '/analytics/': typeof AppAnalyticsIndexRoute
-  '/billing/': typeof AppBillingIndexRoute
-  '/bookings/': typeof AppBookingsIndexRoute
-  '/crm/': typeof AppCrmIndexRoute
-  '/network/': typeof AppNetworkIndexRoute
-  '/os/': typeof AppOsIndexRoute
-  '/quotes/': typeof AppQuotesIndexRoute
-  '/rate-management/': typeof AppRateManagementIndexRoute
-  '/settings/': typeof AppSettingsIndexRoute
-  '/templates/': typeof AppTemplatesIndexRoute
+  '/$app/$': typeof AppAppSplatRoute
+  '/$app/': typeof AppAppIndexRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/select-org': typeof SelectOrgRoute
   '/signup': typeof SignupRoute
   '/': typeof AppIndexRoute
-  '/analytics/$': typeof AppAnalyticsSplatRoute
-  '/billing/$': typeof AppBillingSplatRoute
-  '/bookings/$': typeof AppBookingsSplatRoute
-  '/crm/$': typeof AppCrmSplatRoute
-  '/network/$': typeof AppNetworkSplatRoute
-  '/os/$': typeof AppOsSplatRoute
-  '/quotes/$': typeof AppQuotesSplatRoute
-  '/rate-management/$': typeof AppRateManagementSplatRoute
-  '/settings/$': typeof AppSettingsSplatRoute
-  '/templates/$': typeof AppTemplatesSplatRoute
-  '/analytics': typeof AppAnalyticsIndexRoute
-  '/billing': typeof AppBillingIndexRoute
-  '/bookings': typeof AppBookingsIndexRoute
-  '/crm': typeof AppCrmIndexRoute
-  '/network': typeof AppNetworkIndexRoute
-  '/os': typeof AppOsIndexRoute
-  '/quotes': typeof AppQuotesIndexRoute
-  '/rate-management': typeof AppRateManagementIndexRoute
-  '/settings': typeof AppSettingsIndexRoute
-  '/templates': typeof AppTemplatesIndexRoute
+  '/$app/$': typeof AppAppSplatRoute
+  '/$app': typeof AppAppIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -219,80 +75,14 @@ export interface FileRoutesById {
   '/select-org': typeof SelectOrgRoute
   '/signup': typeof SignupRoute
   '/_app/': typeof AppIndexRoute
-  '/_app/analytics/$': typeof AppAnalyticsSplatRoute
-  '/_app/billing/$': typeof AppBillingSplatRoute
-  '/_app/bookings/$': typeof AppBookingsSplatRoute
-  '/_app/crm/$': typeof AppCrmSplatRoute
-  '/_app/network/$': typeof AppNetworkSplatRoute
-  '/_app/os/$': typeof AppOsSplatRoute
-  '/_app/quotes/$': typeof AppQuotesSplatRoute
-  '/_app/rate-management/$': typeof AppRateManagementSplatRoute
-  '/_app/settings/$': typeof AppSettingsSplatRoute
-  '/_app/templates/$': typeof AppTemplatesSplatRoute
-  '/_app/analytics/': typeof AppAnalyticsIndexRoute
-  '/_app/billing/': typeof AppBillingIndexRoute
-  '/_app/bookings/': typeof AppBookingsIndexRoute
-  '/_app/crm/': typeof AppCrmIndexRoute
-  '/_app/network/': typeof AppNetworkIndexRoute
-  '/_app/os/': typeof AppOsIndexRoute
-  '/_app/quotes/': typeof AppQuotesIndexRoute
-  '/_app/rate-management/': typeof AppRateManagementIndexRoute
-  '/_app/settings/': typeof AppSettingsIndexRoute
-  '/_app/templates/': typeof AppTemplatesIndexRoute
+  '/_app/$app/$': typeof AppAppSplatRoute
+  '/_app/$app/': typeof AppAppIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths:
-    | '/'
-    | '/login'
-    | '/select-org'
-    | '/signup'
-    | '/analytics/$'
-    | '/billing/$'
-    | '/bookings/$'
-    | '/crm/$'
-    | '/network/$'
-    | '/os/$'
-    | '/quotes/$'
-    | '/rate-management/$'
-    | '/settings/$'
-    | '/templates/$'
-    | '/analytics/'
-    | '/billing/'
-    | '/bookings/'
-    | '/crm/'
-    | '/network/'
-    | '/os/'
-    | '/quotes/'
-    | '/rate-management/'
-    | '/settings/'
-    | '/templates/'
+  fullPaths: '/' | '/login' | '/select-org' | '/signup' | '/$app/$' | '/$app/'
   fileRoutesByTo: FileRoutesByTo
-  to:
-    | '/login'
-    | '/select-org'
-    | '/signup'
-    | '/'
-    | '/analytics/$'
-    | '/billing/$'
-    | '/bookings/$'
-    | '/crm/$'
-    | '/network/$'
-    | '/os/$'
-    | '/quotes/$'
-    | '/rate-management/$'
-    | '/settings/$'
-    | '/templates/$'
-    | '/analytics'
-    | '/billing'
-    | '/bookings'
-    | '/crm'
-    | '/network'
-    | '/os'
-    | '/quotes'
-    | '/rate-management'
-    | '/settings'
-    | '/templates'
+  to: '/login' | '/select-org' | '/signup' | '/' | '/$app/$' | '/$app'
   id:
     | '__root__'
     | '/_app'
@@ -300,26 +90,8 @@ export interface FileRouteTypes {
     | '/select-org'
     | '/signup'
     | '/_app/'
-    | '/_app/analytics/$'
-    | '/_app/billing/$'
-    | '/_app/bookings/$'
-    | '/_app/crm/$'
-    | '/_app/network/$'
-    | '/_app/os/$'
-    | '/_app/quotes/$'
-    | '/_app/rate-management/$'
-    | '/_app/settings/$'
-    | '/_app/templates/$'
-    | '/_app/analytics/'
-    | '/_app/billing/'
-    | '/_app/bookings/'
-    | '/_app/crm/'
-    | '/_app/network/'
-    | '/_app/os/'
-    | '/_app/quotes/'
-    | '/_app/rate-management/'
-    | '/_app/settings/'
-    | '/_app/templates/'
+    | '/_app/$app/$'
+    | '/_app/$app/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -366,144 +138,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRouteRoute
     }
-    '/_app/analytics/': {
-      id: '/_app/analytics/'
-      path: '/analytics'
-      fullPath: '/analytics/'
-      preLoaderRoute: typeof AppAnalyticsIndexRouteImport
+    '/_app/$app/': {
+      id: '/_app/$app/'
+      path: '/$app'
+      fullPath: '/$app/'
+      preLoaderRoute: typeof AppAppIndexRouteImport
       parentRoute: typeof AppRouteRoute
     }
-    '/_app/analytics/$': {
-      id: '/_app/analytics/$'
-      path: '/analytics/$'
-      fullPath: '/analytics/$'
-      preLoaderRoute: typeof AppAnalyticsSplatRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/_app/billing/': {
-      id: '/_app/billing/'
-      path: '/billing'
-      fullPath: '/billing/'
-      preLoaderRoute: typeof AppBillingIndexRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/_app/billing/$': {
-      id: '/_app/billing/$'
-      path: '/billing/$'
-      fullPath: '/billing/$'
-      preLoaderRoute: typeof AppBillingSplatRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/_app/bookings/': {
-      id: '/_app/bookings/'
-      path: '/bookings'
-      fullPath: '/bookings/'
-      preLoaderRoute: typeof AppBookingsIndexRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/_app/bookings/$': {
-      id: '/_app/bookings/$'
-      path: '/bookings/$'
-      fullPath: '/bookings/$'
-      preLoaderRoute: typeof AppBookingsSplatRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/_app/crm/': {
-      id: '/_app/crm/'
-      path: '/crm'
-      fullPath: '/crm/'
-      preLoaderRoute: typeof AppCrmIndexRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/_app/crm/$': {
-      id: '/_app/crm/$'
-      path: '/crm/$'
-      fullPath: '/crm/$'
-      preLoaderRoute: typeof AppCrmSplatRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/_app/network/': {
-      id: '/_app/network/'
-      path: '/network'
-      fullPath: '/network/'
-      preLoaderRoute: typeof AppNetworkIndexRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/_app/network/$': {
-      id: '/_app/network/$'
-      path: '/network/$'
-      fullPath: '/network/$'
-      preLoaderRoute: typeof AppNetworkSplatRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/_app/os/': {
-      id: '/_app/os/'
-      path: '/os'
-      fullPath: '/os/'
-      preLoaderRoute: typeof AppOsIndexRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/_app/os/$': {
-      id: '/_app/os/$'
-      path: '/os/$'
-      fullPath: '/os/$'
-      preLoaderRoute: typeof AppOsSplatRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/_app/quotes/': {
-      id: '/_app/quotes/'
-      path: '/quotes'
-      fullPath: '/quotes/'
-      preLoaderRoute: typeof AppQuotesIndexRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/_app/quotes/$': {
-      id: '/_app/quotes/$'
-      path: '/quotes/$'
-      fullPath: '/quotes/$'
-      preLoaderRoute: typeof AppQuotesSplatRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/_app/rate-management/': {
-      id: '/_app/rate-management/'
-      path: '/rate-management'
-      fullPath: '/rate-management/'
-      preLoaderRoute: typeof AppRateManagementIndexRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/_app/rate-management/$': {
-      id: '/_app/rate-management/$'
-      path: '/rate-management/$'
-      fullPath: '/rate-management/$'
-      preLoaderRoute: typeof AppRateManagementSplatRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/_app/settings/': {
-      id: '/_app/settings/'
-      path: '/settings'
-      fullPath: '/settings/'
-      preLoaderRoute: typeof AppSettingsIndexRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/_app/settings/$': {
-      id: '/_app/settings/$'
-      path: '/settings/$'
-      fullPath: '/settings/$'
-      preLoaderRoute: typeof AppSettingsSplatRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/_app/templates/': {
-      id: '/_app/templates/'
-      path: '/templates'
-      fullPath: '/templates/'
-      preLoaderRoute: typeof AppTemplatesIndexRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/_app/templates/$': {
-      id: '/_app/templates/$'
-      path: '/templates/$'
-      fullPath: '/templates/$'
-      preLoaderRoute: typeof AppTemplatesSplatRouteImport
+    '/_app/$app/$': {
+      id: '/_app/$app/$'
+      path: '/$app/$'
+      fullPath: '/$app/$'
+      preLoaderRoute: typeof AppAppSplatRouteImport
       parentRoute: typeof AppRouteRoute
     }
   }
@@ -511,50 +157,14 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteRouteChildren {
   AppIndexRoute: typeof AppIndexRoute
-  AppAnalyticsSplatRoute: typeof AppAnalyticsSplatRoute
-  AppBillingSplatRoute: typeof AppBillingSplatRoute
-  AppBookingsSplatRoute: typeof AppBookingsSplatRoute
-  AppCrmSplatRoute: typeof AppCrmSplatRoute
-  AppNetworkSplatRoute: typeof AppNetworkSplatRoute
-  AppOsSplatRoute: typeof AppOsSplatRoute
-  AppQuotesSplatRoute: typeof AppQuotesSplatRoute
-  AppRateManagementSplatRoute: typeof AppRateManagementSplatRoute
-  AppSettingsSplatRoute: typeof AppSettingsSplatRoute
-  AppTemplatesSplatRoute: typeof AppTemplatesSplatRoute
-  AppAnalyticsIndexRoute: typeof AppAnalyticsIndexRoute
-  AppBillingIndexRoute: typeof AppBillingIndexRoute
-  AppBookingsIndexRoute: typeof AppBookingsIndexRoute
-  AppCrmIndexRoute: typeof AppCrmIndexRoute
-  AppNetworkIndexRoute: typeof AppNetworkIndexRoute
-  AppOsIndexRoute: typeof AppOsIndexRoute
-  AppQuotesIndexRoute: typeof AppQuotesIndexRoute
-  AppRateManagementIndexRoute: typeof AppRateManagementIndexRoute
-  AppSettingsIndexRoute: typeof AppSettingsIndexRoute
-  AppTemplatesIndexRoute: typeof AppTemplatesIndexRoute
+  AppAppSplatRoute: typeof AppAppSplatRoute
+  AppAppIndexRoute: typeof AppAppIndexRoute
 }
 
 const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppIndexRoute: AppIndexRoute,
-  AppAnalyticsSplatRoute: AppAnalyticsSplatRoute,
-  AppBillingSplatRoute: AppBillingSplatRoute,
-  AppBookingsSplatRoute: AppBookingsSplatRoute,
-  AppCrmSplatRoute: AppCrmSplatRoute,
-  AppNetworkSplatRoute: AppNetworkSplatRoute,
-  AppOsSplatRoute: AppOsSplatRoute,
-  AppQuotesSplatRoute: AppQuotesSplatRoute,
-  AppRateManagementSplatRoute: AppRateManagementSplatRoute,
-  AppSettingsSplatRoute: AppSettingsSplatRoute,
-  AppTemplatesSplatRoute: AppTemplatesSplatRoute,
-  AppAnalyticsIndexRoute: AppAnalyticsIndexRoute,
-  AppBillingIndexRoute: AppBillingIndexRoute,
-  AppBookingsIndexRoute: AppBookingsIndexRoute,
-  AppCrmIndexRoute: AppCrmIndexRoute,
-  AppNetworkIndexRoute: AppNetworkIndexRoute,
-  AppOsIndexRoute: AppOsIndexRoute,
-  AppQuotesIndexRoute: AppQuotesIndexRoute,
-  AppRateManagementIndexRoute: AppRateManagementIndexRoute,
-  AppSettingsIndexRoute: AppSettingsIndexRoute,
-  AppTemplatesIndexRoute: AppTemplatesIndexRoute,
+  AppAppSplatRoute: AppAppSplatRoute,
+  AppAppIndexRoute: AppAppIndexRoute,
 }
 
 const AppRouteRouteWithChildren = AppRouteRoute._addFileChildren(

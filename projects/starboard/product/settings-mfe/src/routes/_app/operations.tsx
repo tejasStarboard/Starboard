@@ -1,18 +1,12 @@
-import { FactoryIcon } from "@phosphor-icons/react"
 import { createFileRoute } from "@tanstack/react-router"
 
 import { SettingsPage } from "@/components/settings-page"
+import { getSectionMeta } from "@/lib/settings-meta"
 
 export const Route = createFileRoute("/_app/operations")({
   component: OperationsSettingsPage,
 })
 
 function OperationsSettingsPage() {
-  return (
-    <SettingsPage
-      title="Operations"
-      description="Operational defaults for freight workflows."
-      icon={FactoryIcon}
-    />
-  )
+  return <SettingsPage {...getSectionMeta("operations")} />
 }

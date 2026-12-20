@@ -29,7 +29,6 @@ import {
   FieldLegend,
   FieldSet,
 } from "@workspace/ui/components/field"
-import { Input } from "@workspace/ui/components/input"
 import { Textarea } from "@workspace/ui/components/textarea"
 
 export function TemplateInspector({
@@ -94,10 +93,11 @@ export function TemplateInspector({
           block.role !== "price-card" ? (
             <Field>
               <FieldLabel htmlFor="block-text">Text</FieldLabel>
-              <Input
+              <Textarea
                 id="block-text"
                 value={block.text ?? ""}
                 onChange={(event) => onChange({ text: event.target.value })}
+                className="min-h-20"
               />
             </Field>
           ) : null}

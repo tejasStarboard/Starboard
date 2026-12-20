@@ -1,8 +1,8 @@
-import { UserIcon } from "@phosphor-icons/react"
 import { createFileRoute } from "@tanstack/react-router"
 
 import { ProfileView } from "@/components/profile-view"
 import { SettingsPage } from "@/components/settings-page"
+import { getSectionMeta } from "@/lib/settings-meta"
 
 export const Route = createFileRoute("/_app/profile")({
   component: ProfileSettingsPage,
@@ -10,11 +10,7 @@ export const Route = createFileRoute("/_app/profile")({
 
 function ProfileSettingsPage() {
   return (
-    <SettingsPage
-      title="Profile"
-      description="Your profile, preferences, and notification defaults."
-      icon={UserIcon}
-    >
+    <SettingsPage {...getSectionMeta("profile")}>
       <ProfileView />
     </SettingsPage>
   )

@@ -7,20 +7,25 @@ import { Hono } from "hono"
 import { cors } from "hono/cors"
 import { logger } from "hono/logger"
 
+import { DocumentSectionController } from "./controllers/document-section.controller"
 import { DocumentTemplateController } from "./controllers/document-template.controller"
 import { HealthController } from "./controllers/health.controller"
 import { InternalController } from "./controllers/internal.controller"
 import { PackCatalogController } from "./controllers/pack-catalog.controller"
 import { PricingTierController } from "./controllers/pricing-tier.controller"
 import { QuoteController } from "./controllers/quote.controller"
+import { DocumentSectionDao } from "./dao/document-section.dao"
 import { DocumentTemplateDao } from "./dao/document-template.dao"
 import { PackCatalogDao } from "./dao/pack-catalog.dao"
 import { PricingTierDao } from "./dao/pricing-tier.dao"
 import { QuoteDao } from "./dao/quote.dao"
+import { DocumentSectionManager } from "./managers/document-section.manager"
 import { DocumentTemplateManager } from "./managers/document-template.manager"
 import { PackCatalogManager } from "./managers/pack-catalog.manager"
 import { PricingTierManager } from "./managers/pricing-tier.manager"
 import { QuoteManager } from "./managers/quote.manager"
+import { BookingPackCatalogService } from "./services/booking-pack-catalog.service"
+import { DocumentSectionService } from "./services/document-section.service"
 import { DocumentTemplateService } from "./services/document-template.service"
 import { PackCatalogService } from "./services/pack-catalog.service"
 import { PricingTierService } from "./services/pricing-tier.service"
@@ -32,6 +37,7 @@ export type QuotesSvcDeps = {
   pricingTierController: PricingTierController
   packCatalogController: PackCatalogController
   documentTemplateController: DocumentTemplateController
+  documentSectionController: DocumentSectionController
   internalController: InternalController
 }
 
@@ -61,13 +67,26 @@ export function createQuotesSvcDeps(options: QuotesSvcOptions): QuotesSvcDeps {
     new PricingTierService(pricingTierDao)
   )
   const packCatalogService = new PackCatalogService(
-    new PackCatalogDao(options.db)
+    new PackCatalogDao(options.db, "quote")
+  )
+  const bookingPackCatalogService = new BookingPackCatalogService(
+    new PackCatalogDao(options.db, "booking")
   )
   const packCatalogManager = new PackCatalogManager(packCatalogService)
+  const documentSectionDao = new DocumentSectionDao(options.db)
   const documentTemplateManager = new DocumentTemplateManager(
     new DocumentTemplateService(
       new DocumentTemplateDao(options.db),
-      packCatalogService
+      documentSectionDao,
+      packCatalogService,
+      bookingPackCatalogService
+    )
+  )
+  const documentSectionManager = new DocumentSectionManager(
+    new DocumentSectionService(
+      documentSectionDao,
+      packCatalogService,
+      bookingPackCatalogService
     )
   )
 
@@ -84,6 +103,10 @@ export function createQuotesSvcDeps(options: QuotesSvcOptions): QuotesSvcDeps {
     ),
     documentTemplateController: new DocumentTemplateController(
       documentTemplateManager,
+      options.permissions
+    ),
+    documentSectionController: new DocumentSectionController(
+      documentSectionManager,
       options.permissions
     ),
     internalController: new InternalController(
@@ -112,6 +135,7 @@ export class QuotesSvcApplication {
     app.route("/", this.deps.quoteController.routes())
     app.route("/", this.deps.pricingTierController.routes())
     app.route("/", this.deps.packCatalogController.routes())
+    app.route("/", this.deps.documentSectionController.routes())
     app.route("/", this.deps.documentTemplateController.routes())
     app.route("/", this.deps.internalController.routes())
 

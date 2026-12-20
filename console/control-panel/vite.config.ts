@@ -58,6 +58,7 @@ export default defineConfig(({ mode }) => {
         // SPA owns /admin/* and /feature-flags/* — do not proxy those.
         "/auth": gateway,
         "/orgs": gateway,
+        "/invites": gateway,
         "/session": gateway,
         "/ai": gateway,
         "/health": gateway,
@@ -72,6 +73,7 @@ export default defineConfig(({ mode }) => {
       proxy: {
         "/auth": gateway,
         "/orgs": gateway,
+        "/invites": gateway,
         "/session": gateway,
         "/ai": gateway,
         "/health": gateway,

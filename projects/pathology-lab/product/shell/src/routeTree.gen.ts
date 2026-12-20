@@ -8,14 +8,14 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from './routes/__root'
-import { Route as AppRouteRouteImport } from './routes/_app/route'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as SelectOrgRouteImport } from './routes/select-org'
-import { Route as SignupRouteImport } from './routes/signup'
-import { Route as AppIndexRouteImport } from './routes/_app/index'
-import { Route as AppQuotesIndexRouteImport } from './routes/_app/quotes/index'
-import { Route as AppQuotesSplatRouteImport } from './routes/_app/quotes/$'
+import { Route as rootRouteImport } from './../../../../../internals/product-shell/src/routes/__root'
+import { Route as AppRouteRouteImport } from './../../../../../internals/product-shell/src/routes/_app/route'
+import { Route as LoginRouteImport } from './../../../../../internals/product-shell/src/routes/login'
+import { Route as SelectOrgRouteImport } from './../../../../../internals/product-shell/src/routes/select-org'
+import { Route as SignupRouteImport } from './../../../../../internals/product-shell/src/routes/signup'
+import { Route as AppIndexRouteImport } from './../../../../../internals/product-shell/src/routes/_app/index'
+import { Route as AppAppIndexRouteImport } from './../../../../../internals/product-shell/src/routes/_app/$app/index'
+import { Route as AppAppSplatRouteImport } from './../../../../../internals/product-shell/src/routes/_app/$app/$'
 
 const AppRouteRoute = AppRouteRouteImport.update({
   id: '/_app',
@@ -41,14 +41,14 @@ const AppIndexRoute = AppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppRouteRoute,
 } as any)
-const AppQuotesIndexRoute = AppQuotesIndexRouteImport.update({
-  id: '/quotes/',
-  path: '/quotes/',
+const AppAppIndexRoute = AppAppIndexRouteImport.update({
+  id: '/$app/',
+  path: '/$app/',
   getParentRoute: () => AppRouteRoute,
 } as any)
-const AppQuotesSplatRoute = AppQuotesSplatRouteImport.update({
-  id: '/quotes/$',
-  path: '/quotes/$',
+const AppAppSplatRoute = AppAppSplatRouteImport.update({
+  id: '/$app/$',
+  path: '/$app/$',
   getParentRoute: () => AppRouteRoute,
 } as any)
 
@@ -57,16 +57,16 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/select-org': typeof SelectOrgRoute
   '/signup': typeof SignupRoute
-  '/quotes/$': typeof AppQuotesSplatRoute
-  '/quotes/': typeof AppQuotesIndexRoute
+  '/$app/$': typeof AppAppSplatRoute
+  '/$app/': typeof AppAppIndexRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/select-org': typeof SelectOrgRoute
   '/signup': typeof SignupRoute
   '/': typeof AppIndexRoute
-  '/quotes/$': typeof AppQuotesSplatRoute
-  '/quotes': typeof AppQuotesIndexRoute
+  '/$app/$': typeof AppAppSplatRoute
+  '/$app': typeof AppAppIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -75,15 +75,14 @@ export interface FileRoutesById {
   '/select-org': typeof SelectOrgRoute
   '/signup': typeof SignupRoute
   '/_app/': typeof AppIndexRoute
-  '/_app/quotes/$': typeof AppQuotesSplatRoute
-  '/_app/quotes/': typeof AppQuotesIndexRoute
+  '/_app/$app/$': typeof AppAppSplatRoute
+  '/_app/$app/': typeof AppAppIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths:
-    '/' | '/login' | '/select-org' | '/signup' | '/quotes/$' | '/quotes/'
+  fullPaths: '/' | '/login' | '/select-org' | '/signup' | '/$app/$' | '/$app/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/login' | '/select-org' | '/signup' | '/' | '/quotes/$' | '/quotes'
+  to: '/login' | '/select-org' | '/signup' | '/' | '/$app/$' | '/$app'
   id:
     | '__root__'
     | '/_app'
@@ -91,8 +90,8 @@ export interface FileRouteTypes {
     | '/select-org'
     | '/signup'
     | '/_app/'
-    | '/_app/quotes/$'
-    | '/_app/quotes/'
+    | '/_app/$app/$'
+    | '/_app/$app/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -139,18 +138,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRouteRoute
     }
-    '/_app/quotes/': {
-      id: '/_app/quotes/'
-      path: '/quotes'
-      fullPath: '/quotes/'
-      preLoaderRoute: typeof AppQuotesIndexRouteImport
+    '/_app/$app/': {
+      id: '/_app/$app/'
+      path: '/$app'
+      fullPath: '/$app/'
+      preLoaderRoute: typeof AppAppIndexRouteImport
       parentRoute: typeof AppRouteRoute
     }
-    '/_app/quotes/$': {
-      id: '/_app/quotes/$'
-      path: '/quotes/$'
-      fullPath: '/quotes/$'
-      preLoaderRoute: typeof AppQuotesSplatRouteImport
+    '/_app/$app/$': {
+      id: '/_app/$app/$'
+      path: '/$app/$'
+      fullPath: '/$app/$'
+      preLoaderRoute: typeof AppAppSplatRouteImport
       parentRoute: typeof AppRouteRoute
     }
   }
@@ -158,14 +157,14 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteRouteChildren {
   AppIndexRoute: typeof AppIndexRoute
-  AppQuotesSplatRoute: typeof AppQuotesSplatRoute
-  AppQuotesIndexRoute: typeof AppQuotesIndexRoute
+  AppAppSplatRoute: typeof AppAppSplatRoute
+  AppAppIndexRoute: typeof AppAppIndexRoute
 }
 
 const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppIndexRoute: AppIndexRoute,
-  AppQuotesSplatRoute: AppQuotesSplatRoute,
-  AppQuotesIndexRoute: AppQuotesIndexRoute,
+  AppAppSplatRoute: AppAppSplatRoute,
+  AppAppIndexRoute: AppAppIndexRoute,
 }
 
 const AppRouteRouteWithChildren = AppRouteRoute._addFileChildren(

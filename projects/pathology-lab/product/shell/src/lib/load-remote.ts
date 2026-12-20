@@ -15,10 +15,12 @@ const contributionLoaders: Record<
   () => Promise<ContributionsModule>
 > = {
   "quotes-mfe": () => import("quotes-mfe/contributions"),
+  // <turbo-gen:contribution-loaders>
 }
 
 const routeTreeLoaders: Record<RemoteName, () => Promise<RouteTreeModule>> = {
   "quotes-mfe": () => import("quotes-mfe/routeTree"),
+  // <turbo-gen:route-tree-loaders>
 }
 
 export async function loadRemoteContributions(name: RemoteName) {

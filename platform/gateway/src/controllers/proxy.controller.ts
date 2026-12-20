@@ -62,6 +62,22 @@ export class ProxyController {
         url: c.req.url,
       })
     )
+    app.all("/invites", (c) =>
+      this.manager.proxyTo(authBase, {
+        method: c.req.method,
+        headers: c.req.raw.headers,
+        body: c.req.raw.body,
+        url: c.req.url,
+      })
+    )
+    app.all("/invites/*", (c) =>
+      this.manager.proxyTo(authBase, {
+        method: c.req.method,
+        headers: c.req.raw.headers,
+        body: c.req.raw.body,
+        url: c.req.url,
+      })
+    )
     // Platform-admin routes owned by auth (orgs list, impersonation, SA grants).
     // Gateway-local admin APIs stay under /api/v1/admin/{vault,audit,...}.
     for (const path of [

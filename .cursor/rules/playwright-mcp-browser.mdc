@@ -1,0 +1,23 @@
+---
+description: Prefer Playwright MCP over Cursor's built-in browser for UI access
+alwaysApply: true
+---
+
+# Browser UI access
+
+Use the Playwright MCP (`user-playwright`) to open, inspect, and exercise browser UI. Prefer it over Cursor's built-in browser (`cursor-ide-browser`).
+
+## Required
+
+- Discover Playwright tools with `GetDynamicTools` before the first call in a session, then invoke them with `CallDynamicTool`.
+- Use Playwright for navigation, snapshots, clicks, typing, form fill, screenshots, tabs, resize, console, and network checks.
+- Keep one Playwright session for a verification flow. Reuse the current page instead of opening Cursor's browser beside it.
+
+## Fallback
+
+Use `cursor-ide-browser` only when Playwright MCP is missing, needs auth, errors as unavailable, or cannot complete the same action after one retry.
+
+## Do not
+
+- Default to `cursor-ide-browser` when `user-playwright` is ready.
+- Mix both browsers in one flow unless Playwright failed and you switched to the fallback.

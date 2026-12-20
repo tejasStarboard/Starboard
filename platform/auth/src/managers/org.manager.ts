@@ -9,13 +9,6 @@ export class OrgManager {
     return this.orgService.listForUser(userId)
   }
 
-  create(
-    headers: Headers,
-    input: { name: string; userId: string }
-  ): Promise<{ organization: OrganizationSummary; session: Session }> {
-    return this.orgService.create(headers, input)
-  }
-
   setActiveOrganization(
     headers: Headers,
     input: { userId: string; organizationId: string }

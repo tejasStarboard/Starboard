@@ -5,21 +5,26 @@ import type { DocumentTemplateService } from "../services/document-template.serv
 export class DocumentTemplateManager {
   constructor(private readonly service: DocumentTemplateService) {}
 
-  list(orgId: string, packId?: string) {
-    return this.service.list(orgId, packId)
+  list(orgId: string, packKind?: string, packId?: string) {
+    return this.service.list(orgId, packKind, packId)
   }
 
   get(orgId: string, id: string) {
     return this.service.get(orgId, id)
   }
 
-  getDefault(orgId: string, packId?: string) {
-    return this.service.getDefault(orgId, packId)
+  getDefault(orgId: string, packKind?: string, packId?: string) {
+    return this.service.getDefault(orgId, packKind, packId)
   }
 
   create(
     orgId: string,
-    input: { name: string; packId?: string; document?: TemplateDocument }
+    input: {
+      name: string
+      packKind?: string
+      packId?: string
+      document?: TemplateDocument
+    }
   ) {
     return this.service.create(orgId, input)
   }

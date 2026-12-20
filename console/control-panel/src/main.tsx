@@ -10,10 +10,14 @@ import {
 import { Toaster, toast as uiToast } from "@workspace/ui/components/toast"
 
 import { App } from "./App"
-import { bootstrapRemoteContributions } from "./bootstrap-remotes"
+import {
+  bootstrapRemoteContributions,
+  registerFallbackNav,
+} from "./bootstrap-remotes"
 import { ThemeProvider } from "@/components/theme-provider"
 
 provideToastHostFromManager(uiToast)
+registerFallbackNav()
 void bootstrapRemoteContributions()
 
 createRoot(document.getElementById("root")!).render(

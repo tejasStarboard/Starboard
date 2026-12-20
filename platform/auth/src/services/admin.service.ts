@@ -15,6 +15,7 @@ import {
 } from "@workspace/db"
 import { and, desc, eq, sql } from "drizzle-orm"
 
+import { createOrganizationWithDefaults } from "../lib/org-seed"
 import { superadminActor } from "../lib/superadmin-actor"
 
 export type AdminOrgSummary = {
@@ -123,6 +124,22 @@ export class AdminService {
       memberCount: Number(row.memberCount ?? 0),
       plan: row.plan?.trim() || "free",
     }))
+  }
+
+  async createOrg(headers: Headers, name: string): Promise<AdminOrgDetail> {
+    const session = await this.requireSuperAdmin(headers)
+    const seeded = await createOrganizationWithDefaults(this.db, { name })
+    const org = await this.getOrg(seeded.organizationId)
+    if (!org) throw new Error("organization missing after create")
+
+    await this.audit.record({
+      actor: superadminActor(this.actorEmail(session)),
+      action: "admin.org.create",
+      resource: "admin",
+      metadata: { organizationId: org.id, name: org.name },
+    })
+
+    return org
   }
 
   async getOrg(organizationId: string): Promise<AdminOrgDetail | null> {
