@@ -18,14 +18,14 @@ import { detailsColumn, detailsObjectCheck } from "./quotes-details"
 
 export { packsSchema } from "./packs-schema"
 
-export const packKinds = ["quote", "booking"] as const
+export const packKinds = ["quote", "booking", "catalog", "crm"] as const
 export type PackKind = (typeof packKinds)[number]
 
 function packKindCheck(name: string, column: AnyPgColumn) {
-  return check(name, sql`${column} in ('quote', 'booking')`)
+  return check(name, sql`${column} in ('quote', 'booking', 'catalog', 'crm')`)
 }
 
-/** Shipped pack catalog, e.g. Starboard quote `freight` and booking `freight`. */
+/** Shipped pack catalog, e.g. Starboard quote `freight`, booking `freight`, catalog `freight`, and CRM `freight`. */
 export const packs = packsSchema.table(
   "packs",
   {

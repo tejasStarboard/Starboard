@@ -26,9 +26,9 @@ export const remotes = [
     varName: "VITE_REMOTE_SETTINGS_MFE_URL",
   },
   {
-    name: "rate-management-mfe",
-    basepath: "/rate-management",
-    varName: "VITE_REMOTE_RATE_MANAGEMENT_MFE_URL",
+    name: "contract-mfe",
+    basepath: "/contracts",
+    varName: "VITE_REMOTE_CONTRACT_MFE_URL",
   },
   {
     name: "crm-mfe",
@@ -84,4 +84,18 @@ export function getDefaultEntryRemote(): (typeof remotes)[number] | null {
     )
   }
   return marked[0] ?? remotes[0] ?? null
+}
+
+/** Old desk URLs before the Contracts rename. */
+export function legacyAppRedirect(
+  app: string,
+  splat?: string
+): string | null {
+  if (app !== "catalog") return null
+  const path = (splat ?? "").replace(/^\/+|\/+$/g, "")
+  if (!path) return "/contracts/search"
+  if (path === "contracts") return "/contracts"
+  const match = /^contracts\/([^/]+)$/.exec(path)
+  if (match) return `/contracts/${match[1]}`
+  return "/contracts/search"
 }

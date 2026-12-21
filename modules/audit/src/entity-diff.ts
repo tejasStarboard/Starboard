@@ -168,7 +168,7 @@ export function rebuildEntityAt(
   current: unknown,
   rowsNewestFirst: EntityHistoryRebuildRow[],
   historyId: string
-): unknown | null {
+): unknown {
   const targetIndex = rowsNewestFirst.findIndex((row) => row.id === historyId)
   if (targetIndex < 0) return null
   if (targetIndex === 0) return cloneJson(current)

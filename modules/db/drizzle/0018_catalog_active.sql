@@ -1,0 +1,2 @@
+ALTER TABLE "catalog"."items" ADD COLUMN "is_active" boolean DEFAULT true NOT NULL;--> statement-breakpoint
+CREATE INDEX "catalog_items_org_active_idx" ON "catalog"."items" USING btree ("org_id","is_active");

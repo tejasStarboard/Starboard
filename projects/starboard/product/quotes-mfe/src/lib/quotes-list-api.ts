@@ -89,11 +89,13 @@ export async function searchLocations(
 export async function getLocationByCode(
   code: string
 ): Promise<LocationRecord | null> {
-  try {
-    const hit = await getGeodataLocation(code)
-    if (hit) return toLocationRecord(hit)
-  } catch {
-    // Fall through to quotes location search.
+  if (/^[A-Za-z]{2}[A-Za-z0-9]{3}$/.test(code.trim())) {
+    try {
+      const hit = await getGeodataLocation(code)
+      if (hit) return toLocationRecord(hit)
+    } catch {
+      // Fall through to quotes location search.
+    }
   }
   const locations = await searchLocations(code, 5)
   return (

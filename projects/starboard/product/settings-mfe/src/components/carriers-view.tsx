@@ -78,9 +78,9 @@ export function CarriersView() {
       <div className="flex flex-col gap-4">
         <Skeleton className="h-8 w-full max-w-xl" />
         <div className="flex flex-wrap gap-4">
-          <Skeleton className="h-52 min-w-[18rem] flex-1" />
-          <Skeleton className="h-52 min-w-[18rem] flex-1" />
-          <Skeleton className="h-52 min-w-[18rem] flex-1" />
+          <Skeleton className="h-52 min-w-0 flex-1 sm:min-w-[18rem]" />
+          <Skeleton className="h-52 min-w-0 flex-1 sm:min-w-[18rem]" />
+          <Skeleton className="h-52 min-w-0 flex-1 sm:min-w-[18rem]" />
         </div>
       </div>
     )
@@ -127,7 +127,7 @@ export function CarriersView() {
   return (
     <div className="flex h-full flex-col gap-4">
       <div className="flex flex-wrap items-start gap-2">
-        <InputGroup className="max-w-md min-w-[16rem] flex-1">
+        <InputGroup className="max-w-md min-w-0 flex-1 sm:min-w-[16rem]">
           <InputGroupAddon>
             <MagnifyingGlassIcon />
           </InputGroupAddon>
@@ -145,7 +145,7 @@ export function CarriersView() {
           onValueChange={(value) => setSelectedTypes(value ?? [])}
         >
           <ComboboxChips
-            className="max-w-xs min-w-[12rem]"
+            className="max-w-xs min-w-0 sm:min-w-[12rem]"
             aria-label="Filter by type"
           >
             <ComboboxValue>

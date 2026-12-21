@@ -4,6 +4,7 @@ import { TooltipProvider } from "@workspace/ui/components/tooltip"
 import type { CSSProperties } from "react"
 
 import { ActivityBar } from "./activity-bar"
+import { MobileNav } from "./mobile-nav"
 import { StatusBar } from "./status-bar"
 import { TopBar } from "./top-bar"
 
@@ -30,8 +31,11 @@ export function ShellLayout() {
         <div className="print:hidden">
           <TopBar />
         </div>
+        <div className="md:hidden print:hidden">
+          <MobileNav />
+        </div>
         <div className="flex min-h-0 flex-1 print:block">
-          <div className="print:hidden">
+          <div className="hidden md:block print:hidden">
             <ActivityBar />
           </div>
           <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden print:overflow-visible">
@@ -43,7 +47,7 @@ export function ShellLayout() {
                 <Outlet />
               </div>
             </main>
-            <div className="print:hidden">
+            <div className="hidden md:block print:hidden">
               <StatusBar />
             </div>
           </div>

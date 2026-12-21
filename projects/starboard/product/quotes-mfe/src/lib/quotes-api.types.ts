@@ -140,6 +140,8 @@ export type Leg = {
   destinationName: string | null
   destinationCode: string | null
   carrierNameSnapshot: string | null
+  vendorNameSnapshot: string | null
+  vendorCompanyId: string | null
   transitDaysMin: number | null
   transitDaysMax: number | null
   rateOptionLabel: string | null
@@ -181,6 +183,7 @@ export type QuoteDetail = {
     commodity: string | null
     validFrom: string | null
     validTo: string | null
+    customerCompanyId: string | null
     customerNameSnapshot: string | null
     customerEmailSnapshot: string | null
     customerCompanyType: string | null

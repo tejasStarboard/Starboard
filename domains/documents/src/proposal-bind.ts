@@ -73,11 +73,11 @@ const MONTHS = [
 ]
 
 function text(value: unknown): string {
-  return typeof value === "string"
-    ? value.trim()
-    : value == null
-      ? ""
-      : String(value)
+  if (typeof value === "string") return value.trim()
+  if (typeof value === "number" || typeof value === "boolean") {
+    return String(value)
+  }
+  return ""
 }
 
 function amountNumber(value: unknown): number {

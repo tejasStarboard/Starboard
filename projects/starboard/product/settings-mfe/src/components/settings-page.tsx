@@ -23,7 +23,7 @@ export function SettingsPage({
   children?: ReactNode
 }) {
   return (
-    <div className="mx-auto flex min-h-full w-full max-w-screen-md flex-col gap-4 p-6">
+    <div className="mx-auto flex min-h-full w-full max-w-screen-md flex-col gap-4 p-4 md:p-6">
       <div className="flex items-start gap-3">
         <div className="flex size-10 items-center justify-center bg-muted">
           <Icon className="size-5" weight="duotone" />
@@ -48,12 +48,17 @@ export function SettingsPage({
               </EmptyDescription>
             </EmptyHeader>
             <EmptyContent className="flex-row flex-wrap justify-center gap-2">
-              <Button size="sm" render={<a href="/quotes" />}>
+              <Button
+                size="sm"
+                nativeButton={false}
+                render={<a href="/quotes" />}
+              >
                 Open Quotes
               </Button>
               <Button
                 size="sm"
                 variant="outline"
+                nativeButton={false}
                 render={<a href="/settings/profile" />}
               >
                 Open Profile

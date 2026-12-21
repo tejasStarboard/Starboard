@@ -15,7 +15,11 @@ export const quoteKeys = {
   meta: () => [...quoteKeys.all, "meta"] as const,
   customerSearch: (query: string) =>
     [...quoteKeys.all, "customers", query] as const,
+  crmCustomers: () => ["crm", "accounts", "customer"] as const,
+  rateRequests: (quoteId: string) => ["crm", "rate-requests", quoteId] as const,
   pack: () => [...quoteKeys.all, "pack"] as const,
+  defaultTemplate: () => [...quoteKeys.all, "templates", "default"] as const,
+  sections: () => [...quoteKeys.all, "templates", "sections"] as const,
   company: () => ["settings", "company"] as const,
   locationSearch: (query: string) =>
     ["geodata", "locations", "search", query] as const,

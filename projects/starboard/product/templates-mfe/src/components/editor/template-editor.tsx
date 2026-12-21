@@ -6,21 +6,18 @@ import {
   canvasTemplateDocument,
   createCanvasNode,
   createShapeNode,
-  localPageY,
   migrateCanvasDocument,
-  pageForY,
   refreshGroupBounds,
-  type BindableRecord,
-  type CanvasDocument,
   type CanvasNode,
 } from "@workspace/documents"
 import { toast, useQueryErrorToast } from "@workspace/shell-kit"
 import { Button } from "@workspace/ui/components/button"
+import { useMobileChromeViewport } from "@workspace/ui/components/mobile-chrome"
 import { RemoteTopBar } from "@workspace/ui/components/remote-top-bar"
-import { Skeleton } from "@workspace/ui/components/skeleton"
 import { useState } from "react"
 
 import { CanvasInspector } from "@/components/editor/canvas-inspector"
+import { EditorLoading } from "@/components/editor/editor-loading"
 import { CanvasSelectionInspector } from "@/components/editor/canvas-selection-inspector"
 import {
   CanvasPalette,
@@ -35,20 +32,16 @@ import { QuotePreviewSelect } from "@/components/editor/quote-preview-select"
 import { useDocumentHistory } from "@/components/editor/use-document-history"
 import { useTemplateSelection } from "@/components/editor/use-template-selection"
 import { TemplateEditorLayout } from "@/components/editor/template-editor-layout"
-import {
-  bookingToBindableRecord,
-  getBookingDetail,
-  listBookingOptions,
-  sampleBookingRecord,
-} from "@/lib/booking-record"
+import { getBookingDetail, listBookingOptions } from "@/lib/booking-record"
+import { patchCanvasNode } from "@/lib/canvas-node-edit"
 import {
   FALLBACK_LETTERHEAD,
   getCompanyLetterhead,
   getQuoteDetail,
   listQuoteOptions,
-  quoteToBindableRecord,
-  sampleFreightRecord,
 } from "@/lib/quote-record"
+import { previewItems, previewRecord } from "@/lib/template-preview"
+import { templateKeys } from "@/lib/templates-query-keys"
 import {
   getInstalledPack,
   getTemplate,
@@ -57,34 +50,35 @@ import {
 } from "@/lib/templates-api"
 
 export function TemplateEditor({ templateId }: { templateId: string }) {
+  const mobile = useMobileChromeViewport()
   const queryClient = useQueryClient()
   const templateQuery = useQuery({
-    queryKey: ["templates", templateId],
+    queryKey: templateKeys.detail(templateId),
     queryFn: () => getTemplate(templateId),
   })
   const packKind = templateQuery.data?.packKind ?? "quote"
   const packQuery = useQuery({
-    queryKey: ["pack", packKind],
+    queryKey: templateKeys.pack(packKind),
     queryFn: () => getInstalledPack(packKind),
     enabled: Boolean(templateQuery.data),
   })
   const sectionsQuery = useQuery({
-    queryKey: ["sections", packKind],
+    queryKey: templateKeys.sectionList(packKind),
     queryFn: () => listSections(packKind),
     enabled: Boolean(templateQuery.data),
   })
   const quotesQuery = useQuery({
-    queryKey: ["template-quotes"],
+    queryKey: templateKeys.quoteOptions(),
     queryFn: listQuoteOptions,
     enabled: packKind === "quote",
   })
   const bookingsQuery = useQuery({
-    queryKey: ["template-bookings"],
+    queryKey: templateKeys.bookingOptions(),
     queryFn: listBookingOptions,
     enabled: packKind === "booking",
   })
   const letterheadQuery = useQuery({
-    queryKey: ["letterhead"],
+    queryKey: templateKeys.letterhead(),
     queryFn: getCompanyLetterhead,
   })
 
@@ -95,25 +89,22 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
   const [view, setView] = useState<CanvasViewMode>("unpaged")
   const [previewId, setPreviewId] = useState("")
   const quoteQuery = useQuery({
-    queryKey: ["template-quote", previewId],
+    queryKey: templateKeys.quotePreview(previewId),
     queryFn: () => getQuoteDetail(previewId),
     enabled: packKind === "quote" && Boolean(previewId),
   })
   const bookingQuery = useQuery({
-    queryKey: ["template-booking", previewId],
+    queryKey: templateKeys.bookingPreview(previewId),
     queryFn: () => getBookingDetail(previewId),
     enabled: packKind === "booking" && Boolean(previewId),
   })
 
   const pack = packQuery.data
-  const record: BindableRecord =
-    packKind === "booking"
-      ? bookingQuery.data
-        ? bookingToBindableRecord(bookingQuery.data)
-        : sampleBookingRecord()
-      : quoteQuery.data
-        ? quoteToBindableRecord(quoteQuery.data)
-        : sampleFreightRecord()
+  const record = previewRecord({
+    packKind,
+    quote: quoteQuery.data,
+    booking: bookingQuery.data,
+  })
   const letterhead = letterheadQuery.data ?? FALLBACK_LETTERHEAD
   const sourceDocument = templateQuery.data
     ? asCanvasDocument(templateQuery.data.document)
@@ -130,7 +121,7 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
     },
     onSuccess: () => {
       toast.success("Template saved")
-      void queryClient.invalidateQueries({ queryKey: ["templates"] })
+      void queryClient.invalidateQueries({ queryKey: templateKeys.all })
     },
     onError: (err: Error) => toast.error(err.message),
   })
@@ -149,28 +140,7 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
 
   function changeNode(id: string, patch: Partial<CanvasNode>) {
     if (!document) return
-    history.commit({
-      ...document,
-      nodes: refreshGroupBounds(
-        document.nodes.map((node) => {
-          if (node.id !== id) return node
-          const next = { ...node, ...patch }
-          if (patch.repeat === "every-page") {
-            next.y = localPageY(node.y)
-            next.page = 1
-            next.repeat = "every-page"
-            return next
-          }
-          if (next.repeat === "every-page") {
-            next.page = 1
-            return next
-          }
-          next.y = Math.max(0, next.y)
-          next.page = pageForY(next.y)
-          return next
-        })
-      ),
-    })
+    history.commit(patchCanvasNode(document, id, patch))
   }
 
   function addPayload(payload: PalettePayload, x = 14, y = 40) {
@@ -199,31 +169,47 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
   }
 
   if (!templateQuery.data || !pack || !document) {
-    return (
-      <div className="flex min-h-0 flex-1 flex-col">
-        <RemoteTopBar
-          icon={<FileTextIcon />}
-          rootLabel="Templates"
-          rootLink={<Link to="/" />}
-          current={{ label: "Loading…" }}
-        />
-        <div className="flex flex-1 gap-3 p-4">
-          <Skeleton className="h-full w-60" />
-          <Skeleton className="h-full flex-1" />
-          <Skeleton className="h-full w-72" />
-        </div>
-      </div>
-    )
+    return <EditorLoading rootTo="/" />
   }
 
-  const previewItems =
-    packKind === "booking"
-      ? (bookingsQuery.data ?? []).map((item) => ({
-          id: item.id,
-          quoteNumber: item.quoteShortId || item.quoteNumber,
-          customerNameSnapshot: item.customerNameSnapshot,
-        }))
-      : (quotesQuery.data ?? [])
+  const previewRecords = previewItems({
+    packKind,
+    quotes: quotesQuery.data ?? [],
+    bookings: bookingsQuery.data ?? [],
+  })
+
+  const saveButton = (
+    <Button size="sm" onClick={() => save.mutate()} disabled={save.isPending}>
+      Save
+    </Button>
+  )
+  const viewControls = (
+    <>
+      <div className="flex border p-0.5">
+        <Button
+          size="sm"
+          variant={view === "unpaged" ? "default" : "ghost"}
+          onClick={() => setView("unpaged")}
+        >
+          Unpaged
+        </Button>
+        <Button
+          size="sm"
+          variant={view === "paged" ? "default" : "ghost"}
+          onClick={() => setView("paged")}
+        >
+          Paged
+        </Button>
+      </div>
+      <QuotePreviewSelect
+        quoteId={previewId}
+        quotes={previewRecords}
+        sampleLabel={packKind === "booking" ? "Sample booking" : "Sample quote"}
+        ariaLabel={packKind === "booking" ? "Preview booking" : "Preview quote"}
+        onChange={setPreviewId}
+      />
+    </>
+  )
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -233,44 +219,21 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
         rootLink={<Link to="/" />}
         current={{ label: templateQuery.data.name }}
         trailing={
-          <>
-            <div className="flex rounded-md border p-0.5">
-              <Button
-                size="sm"
-                variant={view === "unpaged" ? "default" : "ghost"}
-                onClick={() => setView("unpaged")}
-              >
-                Unpaged
-              </Button>
-              <Button
-                size="sm"
-                variant={view === "paged" ? "default" : "ghost"}
-                onClick={() => setView("paged")}
-              >
-                Paged
-              </Button>
-            </div>
-            <QuotePreviewSelect
-              quoteId={previewId}
-              quotes={previewItems}
-              sampleLabel={
-                packKind === "booking" ? "Sample booking" : "Sample quote"
-              }
-              ariaLabel={
-                packKind === "booking" ? "Preview booking" : "Preview quote"
-              }
-              onChange={setPreviewId}
-            />
-            <Button
-              size="sm"
-              onClick={() => save.mutate()}
-              disabled={save.isPending}
-            >
-              Save
-            </Button>
-          </>
+          mobile ? (
+            saveButton
+          ) : (
+            <>
+              {viewControls}
+              {saveButton}
+            </>
+          )
         }
       />
+      {mobile ? (
+        <div className="flex shrink-0 items-center gap-2 overflow-x-auto border-b px-3 py-2">
+          {viewControls}
+        </div>
+      ) : null}
       <TemplateEditorLayout
         left={
           <CanvasPalette

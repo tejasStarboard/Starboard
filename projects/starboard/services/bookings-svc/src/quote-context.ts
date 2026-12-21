@@ -27,6 +27,13 @@ function amount(value: unknown): string | null {
   return text(value)
 }
 
+function weight(value: unknown): string | null {
+  const raw = amount(value)
+  if (!raw) return null
+  const n = Number(raw)
+  return Number.isFinite(n) ? n.toFixed(3) : raw
+}
+
 function intOrNull(value: unknown): number | null {
   if (typeof value === "number" && Number.isInteger(value)) return value
   if (typeof value === "string" && value.trim()) {
@@ -53,9 +60,9 @@ function cargoItem(row: Record<string, unknown>): BookingCargoItem {
   return {
     cargoType: text(row.cargoType),
     pieces: intOrNull(row.pieces),
-    weightKg: amount(row.weightKg),
+    weightKg: weight(row.weightKg),
     volumeCbm: amount(row.volumeCbm),
-    chargeableWeightKg: amount(row.chargeableWeightKg),
+    chargeableWeightKg: weight(row.chargeableWeightKg),
     isHazmat: row.isHazmat === true,
     notes: text(row.notes),
   }
@@ -71,7 +78,7 @@ function containersFromLane(
       {
         containerType,
         qty: intOrNull(cargo.pieces) ?? 1,
-        weightKg: amount(cargo.weightKg),
+        weightKg: weight(cargo.weightKg),
       },
     ]
   })

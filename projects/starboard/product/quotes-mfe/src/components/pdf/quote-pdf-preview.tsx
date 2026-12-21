@@ -4,6 +4,7 @@ import { asCanvasDocument, isCanvasDocument } from "@workspace/documents"
 import { CanvasDocumentView } from "@workspace/documents/canvas-view"
 import { useQueryErrorToast } from "@workspace/shell-kit"
 import { Button } from "@workspace/ui/components/button"
+import { FitWidth } from "@workspace/ui/components/fit-width"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { useLayoutEffect } from "react"
 
@@ -41,7 +42,7 @@ export function QuotePdfPreview({ quoteId }: { quoteId: string }) {
     queryFn: getCompanyLetterhead,
   })
   const templateQuery = useQuery({
-    queryKey: ["quotes", "templates", "default"],
+    queryKey: quoteKeys.defaultTemplate(),
     queryFn: getDefaultTemplate,
   })
   const packQuery = useQuery({
@@ -49,7 +50,7 @@ export function QuotePdfPreview({ quoteId }: { quoteId: string }) {
     queryFn: getInstalledPack,
   })
   const sectionsQuery = useQuery({
-    queryKey: ["quotes", "templates", "sections"],
+    queryKey: quoteKeys.sections(),
     queryFn: () => listSections(),
   })
 
@@ -89,8 +90,10 @@ export function QuotePdfPreview({ quoteId }: { quoteId: string }) {
     return (
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-muted">
         <QuotesTopBar current={{ label: "Loading…", className: "font-mono" }} />
-        <div className="flex flex-1 justify-center overflow-auto py-8">
-          <Skeleton className="h-[297mm] w-[210mm]" />
+        <div className="flex flex-1 justify-center overflow-auto px-3 py-4 md:py-8">
+          <FitWidth>
+            <Skeleton className="h-[297mm] w-[210mm]" />
+          </FitWidth>
         </div>
       </div>
     )
@@ -116,17 +119,19 @@ export function QuotePdfPreview({ quoteId }: { quoteId: string }) {
           </Button>
         }
       />
-      <div className="min-h-0 flex-1 overflow-auto py-8 print:overflow-visible print:p-0">
-        <CanvasDocumentView
-          document={
-            isCanvasDocument(defaultTemplate.document) ? canvas : canvas
-          }
-          pack={pack}
-          packKind="quote"
-          record={quoteToBindableRecord(detail)}
-          letterhead={company}
-          sections={sections}
-        />
+      <div className="min-h-0 flex-1 overflow-auto px-3 py-4 md:py-8 print:overflow-visible print:p-0">
+        <FitWidth>
+          <CanvasDocumentView
+            document={
+              isCanvasDocument(defaultTemplate.document) ? canvas : canvas
+            }
+            pack={pack}
+            packKind="quote"
+            record={quoteToBindableRecord(detail)}
+            letterhead={company}
+            sections={sections}
+          />
+        </FitWidth>
       </div>
     </div>
   )

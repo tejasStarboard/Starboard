@@ -33,10 +33,19 @@ function HomePage() {
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent className="flex-row flex-wrap justify-center gap-2">
-            <Button size="sm" render={<a href="/quotes" />}>
+            <Button
+              size="sm"
+              nativeButton={false}
+              render={<a href="/quotes" />}
+            >
               Open Quotes
             </Button>
-            <Button size="sm" variant="outline" render={<a href="/settings" />}>
+            <Button
+              size="sm"
+              variant="outline"
+              nativeButton={false}
+              render={<a href="/settings" />}
+            >
               Open Settings
             </Button>
           </EmptyContent>

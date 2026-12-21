@@ -1,4 +1,4 @@
-import { formatAmount } from "@workspace/quotes"
+import { formatAmount, formatQuantity } from "@workspace/quotes"
 import { Button } from "@workspace/ui/components/button"
 import { Checkbox } from "@workspace/ui/components/checkbox"
 import {
@@ -21,6 +21,8 @@ import {
 } from "@workspace/ui/components/select"
 import { useEffect, useMemo, useState } from "react"
 
+import { FilterCombobox } from "@/components/shared/filter-combobox"
+import { currencyOptions } from "@/hooks/use-crm-company-options"
 import { CURRENCIES } from "@/lib/quote-form-schema"
 
 export type ChargeOrganization =
@@ -144,9 +146,15 @@ export function AddChargeDialog({
           : ALL_EQUIPMENT
       )
       setRate(initialDraft.rate)
-      setFreeQty(initialDraft.freeQty)
-      setMinQty(initialDraft.minQty)
-      setMaxQty(initialDraft.maxQty)
+      setFreeQty(
+        initialDraft.freeQty.trim() ? formatQuantity(initialDraft.freeQty) : ""
+      )
+      setMinQty(
+        initialDraft.minQty.trim() ? formatQuantity(initialDraft.minQty) : ""
+      )
+      setMaxQty(
+        initialDraft.maxQty.trim() ? formatQuantity(initialDraft.maxQty) : ""
+      )
       setIncludedInTotal(initialDraft.includedInTotal)
       return
     }
@@ -163,8 +171,8 @@ export function AddChargeDialog({
   }, [defaultCurrency, equipmentOptions, initialDraft, open])
 
   const currencyItems = useMemo(
-    () => CURRENCIES.map((code) => ({ value: code, label: code })),
-    []
+    () => currencyOptions(CURRENCIES, currency),
+    [currency]
   )
   const organizationItems = useMemo(
     () =>
@@ -238,7 +246,7 @@ export function AddChargeDialog({
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="flex min-w-0 flex-col gap-1.5">
               <Label>Organization</Label>
               <Select
@@ -285,24 +293,17 @@ export function AddChargeDialog({
 
             <div className="flex min-w-0 flex-col gap-1.5">
               <Label>Currency</Label>
-              <Select
-                items={currencyItems}
+              <FilterCombobox
                 value={currency}
+                options={currencyItems}
+                includeEmpty={false}
+                placeholder="Search currency"
+                emptyLabel="No matching currency."
+                aria-label="Currency"
                 onValueChange={(value) => {
                   if (value) setCurrency(value)
                 }}
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {CURRENCIES.map((code) => (
-                    <SelectItem key={code} value={code}>
-                      {code}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              />
             </div>
 
             <div className="flex min-w-0 flex-col gap-1.5">
@@ -345,7 +346,7 @@ export function AddChargeDialog({
             />
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="flex min-w-0 flex-col gap-1.5">
               <Label htmlFor="charge-free">Free</Label>
               <Input
@@ -354,6 +355,9 @@ export function AddChargeDialog({
                 inputMode="numeric"
                 placeholder="—"
                 onChange={(event) => setFreeQty(event.target.value)}
+                onBlur={() => {
+                  if (freeQty.trim()) setFreeQty(formatQuantity(freeQty))
+                }}
               />
             </div>
             <div className="flex min-w-0 flex-col gap-1.5">
@@ -364,6 +368,9 @@ export function AddChargeDialog({
                 inputMode="numeric"
                 placeholder="—"
                 onChange={(event) => setMinQty(event.target.value)}
+                onBlur={() => {
+                  if (minQty.trim()) setMinQty(formatQuantity(minQty))
+                }}
               />
             </div>
             <div className="flex min-w-0 flex-col gap-1.5">
@@ -374,6 +381,9 @@ export function AddChargeDialog({
                 inputMode="numeric"
                 placeholder="—"
                 onChange={(event) => setMaxQty(event.target.value)}
+                onBlur={() => {
+                  if (maxQty.trim()) setMaxQty(formatQuantity(maxQty))
+                }}
               />
             </div>
           </div>

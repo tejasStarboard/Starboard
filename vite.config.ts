@@ -42,6 +42,10 @@ export default defineConfig({
   lint: {
     plugins: ["typescript", "unicorn", "oxc"],
     ignorePatterns: [
+      // Vendored agent skills; their scripts are not ours to lint.
+      ".agents/skills/**",
+      ".cursor/skills/**",
+      ".github/skills/**",
       "dist/**",
       "coverage/**",
       ".turbo/**",

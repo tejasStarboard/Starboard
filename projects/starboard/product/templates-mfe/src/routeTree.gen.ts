@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as TemplateIdRouteImport } from './routes/$templateId'
+import { Route as SectionsIndexRouteImport } from './routes/sections.index'
 import { Route as SectionsSectionIdRouteImport } from './routes/sections.$sectionId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -23,6 +24,11 @@ const TemplateIdRoute = TemplateIdRouteImport.update({
   path: '/$templateId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SectionsIndexRoute = SectionsIndexRouteImport.update({
+  id: '/sections/',
+  path: '/sections/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SectionsSectionIdRoute = SectionsSectionIdRouteImport.update({
   id: '/sections/$sectionId',
   path: '/sections/$sectionId',
@@ -33,30 +39,34 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$templateId': typeof TemplateIdRoute
   '/sections/$sectionId': typeof SectionsSectionIdRoute
+  '/sections/': typeof SectionsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$templateId': typeof TemplateIdRoute
   '/sections/$sectionId': typeof SectionsSectionIdRoute
+  '/sections': typeof SectionsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/$templateId': typeof TemplateIdRoute
   '/sections/$sectionId': typeof SectionsSectionIdRoute
+  '/sections/': typeof SectionsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/$templateId' | '/sections/$sectionId'
+  fullPaths: '/' | '/$templateId' | '/sections/$sectionId' | '/sections/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/$templateId' | '/sections/$sectionId'
-  id: '__root__' | '/' | '/$templateId' | '/sections/$sectionId'
+  to: '/' | '/$templateId' | '/sections/$sectionId' | '/sections'
+  id: '__root__' | '/' | '/$templateId' | '/sections/$sectionId' | '/sections/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   TemplateIdRoute: typeof TemplateIdRoute
   SectionsSectionIdRoute: typeof SectionsSectionIdRoute
+  SectionsIndexRoute: typeof SectionsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -75,6 +85,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TemplateIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sections/': {
+      id: '/sections/'
+      path: '/sections'
+      fullPath: '/sections/'
+      preLoaderRoute: typeof SectionsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sections/$sectionId': {
       id: '/sections/$sectionId'
       path: '/sections/$sectionId'
@@ -89,6 +106,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   TemplateIdRoute: TemplateIdRoute,
   SectionsSectionIdRoute: SectionsSectionIdRoute,
+  SectionsIndexRoute: SectionsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

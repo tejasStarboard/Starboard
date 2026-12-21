@@ -1,4 +1,4 @@
-import { parseNumeric, sumChargeLines } from "@workspace/quotes"
+import { formatQuantity, parseNumeric, sumChargeLines } from "@workspace/quotes"
 import { useEffect, useMemo, useRef, useState } from "react"
 
 import type { AddChargeDraft } from "@/components/rates/add-charge-dialog"
@@ -6,6 +6,7 @@ import type { ManualRateDraft } from "@/components/rates/manual-rate-dialog"
 import {
   applyDraftToLine,
   createLineFromChargeDraft,
+  createManualOption,
   createOptionFromManual,
   createOptionFromOffer,
   GROUP_ORDER,
@@ -20,6 +21,7 @@ import {
   serializeRateDraft,
   type RateDraftSnapshot,
 } from "@/lib/quote-rate-save"
+import type { AppliedRateOption } from "@/lib/crm-accounts-api"
 import type { ChargeLine, Leg } from "@/lib/quotes-api"
 
 function seedKeyFor(input: {
@@ -250,6 +252,39 @@ export function useRateOptionsState(input: {
     setActiveId(next.id)
   }
 
+  function addSourcedOption(option: AppliedRateOption) {
+    const next = createManualOption({
+      currency: option.currency || currency,
+      origin: option.origin ?? origin,
+      destination: option.destination ?? destination,
+      label: option.label,
+      carrierName: option.carrierName,
+      vendorName: option.vendorNameSnapshot,
+      vendorCompanyId: option.vendorCompanyId,
+      kind: "sourced",
+      lines: option.charges.map((charge) => ({
+        key: crypto.randomUUID(),
+        id: null,
+        name: charge.name,
+        kind: charge.kind,
+        currency: charge.currency,
+        buyAmount: charge.buyAmount,
+        sellAmount: charge.buyAmount,
+        quantity: formatQuantity(charge.quantity),
+        unit: charge.unit ?? "Flat",
+        calcMethod: charge.calcMethod,
+        isBaseFreight: charge.isBaseFreight,
+        includedInTotal: true,
+        split: false,
+        containerLabel: option.equipment ?? "—",
+        group: null,
+        source: "manual" as const,
+      })),
+    })
+    setOptions((prev) => [...prev, next])
+    setActiveId(next.id)
+  }
+
   function removeOption(id: string) {
     if (options.length <= 1) return
     const next = options.filter((option) => option.id !== id)
@@ -350,6 +385,7 @@ export function useRateOptionsState(input: {
     addChargeFromDialog,
     addOffersFromSheet,
     addManualFromDialog,
+    addSourcedOption,
     removeOption,
     toggleSelectAll,
     setMarkupManual,

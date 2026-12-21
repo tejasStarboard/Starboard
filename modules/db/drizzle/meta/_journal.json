@@ -120,6 +120,27 @@
       "when": 1797787838821,
       "tag": "0016_documents_canvas",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797798723725,
+      "tag": "0017_catalog",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797862372701,
+      "tag": "0018_catalog_active",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797864716279,
+      "tag": "0019_crm",
+      "breakpoints": true
     }
   ]
 }

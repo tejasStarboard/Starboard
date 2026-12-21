@@ -32,13 +32,18 @@ export function formatConnectorValue(
           currency: currency || "USD",
         }).format(amount)
       } catch {
-        return String(value)
+        return typeof value === "string" ? value : String(amount)
       }
     }
   }
   if (format === "date") {
-    const date = new Date(String(value))
-    if (!Number.isNaN(date.getTime())) {
+    const date =
+      value instanceof Date
+        ? value
+        : typeof value === "string" || typeof value === "number"
+          ? new Date(String(value))
+          : null
+    if (date && !Number.isNaN(date.getTime())) {
       return date.toLocaleDateString("en-GB", {
         day: "2-digit",
         month: "short",

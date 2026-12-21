@@ -1,4 +1,3 @@
-import { MagnifyingGlassIcon } from "@phosphor-icons/react"
 import { formatAmount } from "@workspace/quotes"
 import { Button } from "@workspace/ui/components/button"
 import { Checkbox } from "@workspace/ui/components/checkbox"
@@ -22,10 +21,18 @@ import {
 import { Switch } from "@workspace/ui/components/switch"
 import { useMemo, useState } from "react"
 
+import { CustomerCombobox } from "@/components/shared/customer-combobox"
+import { FilterCombobox } from "@/components/shared/filter-combobox"
+import {
+  currencyOptions,
+  useCrmCarrierOptions,
+  useVendorOptions,
+} from "@/hooks/use-crm-company-options"
 import { CURRENCIES } from "@/lib/quote-form-schema"
 
 export type ManualRateDraft = {
   vendor: string
+  vendorCompanyId: string | null
   carrier: string
   currency: string
   validFrom: string
@@ -53,6 +60,7 @@ export function ManualRateDialog({
   onAdd,
 }: ManualRateDialogProps) {
   const [vendor, setVendor] = useState("")
+  const [vendorCompanyId, setVendorCompanyId] = useState<string | null>(null)
   const [carrier, setCarrier] = useState("")
   const [currency, setCurrency] = useState(defaultCurrency)
   const [validFrom, setValidFrom] = useState("")
@@ -65,12 +73,16 @@ export function ManualRateDialog({
   const [buyAmount, setBuyAmount] = useState("")
 
   const currencyItems = useMemo(
-    () => CURRENCIES.map((code) => ({ value: code, label: code })),
-    []
+    () => currencyOptions(CURRENCIES, currency),
+    [currency]
   )
+  const vendors = useVendorOptions({ enabled: open })
+  const carriers = useCrmCarrierOptions({ enabled: open })
+  const vendorOptions = vendors.options
 
   function reset() {
     setVendor("")
+    setVendorCompanyId(null)
     setCarrier("")
     setCurrency(defaultCurrency)
     setValidFrom("")
@@ -90,6 +102,7 @@ export function ManualRateDialog({
     if (!equipmentEnabled) return
     onAdd({
       vendor: vendor.trim(),
+      vendorCompanyId,
       carrier: carrier.trim(),
       currency,
       validFrom,
@@ -114,48 +127,45 @@ export function ManualRateDialog({
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="manual-vendor">Vendor</Label>
-            <div className="relative">
-              <MagnifyingGlassIcon className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                id="manual-vendor"
-                value={vendor}
-                placeholder="Search vendor…"
-                className="pl-8"
-                onChange={(event) => setVendor(event.target.value)}
-              />
-            </div>
+            <CustomerCombobox
+              value={vendorCompanyId || vendor}
+              options={vendorOptions}
+              placeholder="Search vendor…"
+              aria-label="Vendor"
+              onValueChange={(next) => {
+                const match = vendorOptions.find(
+                  (option) => option.value === next || option.label === next
+                )
+                setVendor(match?.label ?? next)
+                setVendorCompanyId(match?.value ?? null)
+              }}
+            />
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="manual-carrier">Carrier</Label>
-            <Input
-              id="manual-carrier"
+            <Label>Carrier</Label>
+            <CustomerCombobox
               value={carrier}
-              placeholder="Carrier name"
-              onChange={(event) => setCarrier(event.target.value)}
+              options={carriers.options}
+              placeholder="Search carrier…"
+              aria-label="Carrier"
+              onValueChange={setCarrier}
             />
           </div>
 
           <div className="flex flex-col gap-1.5">
             <Label>Currency</Label>
-            <Select
-              items={currencyItems}
+            <FilterCombobox
               value={currency}
+              options={currencyItems}
+              includeEmpty={false}
+              placeholder="Search currency"
+              emptyLabel="No matching currency."
+              aria-label="Currency"
               onValueChange={(value) => {
                 if (value) setCurrency(value)
               }}
-            >
-              <SelectTrigger className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {CURRENCIES.map((code) => (
-                  <SelectItem key={code} value={code}>
-                    {code}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            />
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">

@@ -9,8 +9,8 @@ export default defineProductShellConfig(({ mode }) => {
   const quotesMfeEntry = env.VITE_REMOTE_QUOTES_MFE_URL ?? remoteEntryUrl(5104)
   const settingsMfeEntry =
     env.VITE_REMOTE_SETTINGS_MFE_URL ?? remoteEntryUrl(5105)
-  const rateManagementMfeEntry =
-    env.VITE_REMOTE_RATE_MANAGEMENT_MFE_URL ?? remoteEntryUrl(5106)
+  const contractMfeEntry =
+    env.VITE_REMOTE_CONTRACT_MFE_URL ?? remoteEntryUrl(5106)
   const crmMfeEntry = env.VITE_REMOTE_CRM_MFE_URL ?? remoteEntryUrl(5103)
   const osMfeEntry = env.VITE_REMOTE_OS_MFE_URL ?? remoteEntryUrl(5107)
   const networkMfeEntry =
@@ -39,10 +39,10 @@ export default defineProductShellConfig(({ mode }) => {
         name: "settings-mfe",
         entry: settingsMfeEntry,
       },
-      "rate-management-mfe": {
+      "contract-mfe": {
         type: "module",
-        name: "rate-management-mfe",
-        entry: rateManagementMfeEntry,
+        name: "contract-mfe",
+        entry: contractMfeEntry,
       },
       "crm-mfe": {
         type: "module",

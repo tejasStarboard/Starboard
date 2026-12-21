@@ -31,6 +31,7 @@ export {
 } from "./status"
 export {
   formatAmount,
+  formatQuantity,
   formatMoney,
   parseNumeric,
   sumChargeLines,

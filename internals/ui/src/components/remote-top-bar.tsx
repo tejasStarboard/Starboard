@@ -1,3 +1,4 @@
+import { ArrowLeftIcon } from "@phosphor-icons/react"
 import type { ReactElement, ReactNode } from "react"
 
 import {
@@ -8,6 +9,11 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@workspace/ui/components/breadcrumb"
+import { Button } from "@workspace/ui/components/button"
+import {
+  MobileChromePortal,
+  useMobileChromeViewport,
+} from "@workspace/ui/components/mobile-chrome"
 import { Separator } from "@workspace/ui/components/separator"
 import { cn } from "@workspace/ui/lib/utils"
 
@@ -29,6 +35,38 @@ export function RemoteTopBar({
   trailing?: ReactNode
   className?: string
 }) {
+  const title = current?.label ?? rootLabel
+  const mobile = useMobileChromeViewport()
+
+  if (mobile) {
+    return (
+      <MobileChromePortal
+        back={
+          current && rootLink ? (
+            <Button
+              variant="ghost"
+              className="h-11 min-w-11 px-2"
+              aria-label={`Back to ${rootLabel}`}
+              nativeButton={false}
+              render={rootLink}
+            >
+              <ArrowLeftIcon className="size-5" />
+            </Button>
+          ) : null
+        }
+        title={
+          <span
+            className={cn("truncate text-sm font-medium", current?.className)}
+            title={title}
+          >
+            {title}
+          </span>
+        }
+        actions={trailing}
+      />
+    )
+  }
+
   return (
     <header
       className={cn(
@@ -81,7 +119,9 @@ export function RemoteTopBar({
       {trailing ? (
         <>
           <Separator orientation="vertical" />
-          <div className="flex shrink-0 items-center gap-2">{trailing}</div>
+          <div className="flex min-w-0 items-center justify-end gap-2">
+            {trailing}
+          </div>
         </>
       ) : null}
     </header>

@@ -1,4 +1,4 @@
-import { parseNumeric } from "@workspace/quotes"
+import { formatQuantity, parseNumeric } from "@workspace/quotes"
 
 import type {
   ChargeLineDraft,
@@ -35,6 +35,8 @@ export type RateLegSave = {
   rateOptionKind: string
   isRateAlternative: boolean
   carrierNameSnapshot: string | null
+  vendorNameSnapshot: string | null
+  vendorCompanyId: string | null
   transitDaysMin: number | null
   transitDaysMax: number | null
   chargeLines: RateChargeLineSave[]
@@ -58,6 +60,8 @@ export function serializeRateDraft(snapshot: RateDraftSnapshot): string {
       label: option.label,
       kind: option.kind,
       carrierName: option.carrierName,
+      vendorName: option.vendorName,
+      vendorCompanyId: option.vendorCompanyId,
       origin: option.origin,
       destination: option.destination,
       transitDaysMin: option.transitDaysMin,
@@ -68,7 +72,7 @@ export function serializeRateDraft(snapshot: RateDraftSnapshot): string {
         currency: line.currency,
         buyAmount: line.buyAmount,
         sellAmount: line.sellAmount,
-        quantity: line.quantity,
+        quantity: formatQuantity(line.quantity),
         unit: line.unit,
         calcMethod: line.calcMethod,
         isBaseFreight: line.isBaseFreight,
@@ -138,7 +142,7 @@ function mapDraftLine(line: ChargeLineDraft, sortOrder: number) {
     currency: line.currency,
     buyAmount: line.buyAmount || "0",
     sellAmount: line.sellAmount || "0",
-    quantity: line.quantity || "1",
+    quantity: formatQuantity(line.quantity),
     unit: line.unit || null,
     calcMethod: line.calcMethod || "flat",
     isBaseFreight: line.isBaseFreight,
@@ -159,6 +163,8 @@ function rateLegFromOption(
     rateOptionKind: option.kind,
     isRateAlternative: isAlternative,
     carrierNameSnapshot: option.carrierName,
+    vendorNameSnapshot: option.vendorName,
+    vendorCompanyId: option.vendorCompanyId,
     transitDaysMin: parseTransitDays(option.transitDaysMin),
     transitDaysMax: parseTransitDays(option.transitDaysMax),
     chargeLines: lines.map((line, index) => {
@@ -194,7 +200,7 @@ function preserveChargeLine(line: ChargeLine, sortOrder: number) {
     currency: line.currency,
     buyAmount: line.buyAmount ?? "0",
     sellAmount: line.sellAmount ?? "0",
-    quantity: line.quantity ?? "1",
+    quantity: formatQuantity(line.quantity),
     unit: line.unit,
     calcMethod: line.calcMethod || "flat",
     isBaseFreight: line.isBaseFreight,
@@ -325,6 +331,8 @@ export function legsForLaneSave(input: {
       originName: input.modes.originName,
       destinationName: input.modes.destinationName,
       carrierNameSnapshot: leg.carrierNameSnapshot,
+      vendorNameSnapshot: leg.vendorNameSnapshot,
+      vendorCompanyId: leg.vendorCompanyId,
       transitDaysMin: leg.transitDaysMin,
       transitDaysMax: leg.transitDaysMax,
       rateOptionLabel: leg.rateOptionLabel,
@@ -349,6 +357,8 @@ export function legsForLaneSave(input: {
         originName: input.modes.originName,
         destinationName: input.modes.destinationName,
         carrierNameSnapshot: null,
+        vendorNameSnapshot: null,
+        vendorCompanyId: null,
         transitDaysMin: transit.transitDaysMin,
         transitDaysMax: transit.transitDaysMax,
         rateOptionLabel: null,
@@ -376,6 +386,8 @@ export function legsForLaneSave(input: {
       originName: input.modes.originName,
       destinationName: input.modes.destinationName,
       carrierNameSnapshot: leg.carrierNameSnapshot,
+      vendorNameSnapshot: leg.vendorNameSnapshot,
+      vendorCompanyId: leg.vendorCompanyId,
       transitDaysMin: leg.transitDaysMin,
       transitDaysMax: leg.transitDaysMax,
       rateOptionLabel: leg.rateOptionLabel,

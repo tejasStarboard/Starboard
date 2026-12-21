@@ -2,6 +2,7 @@ import { describe, expect, test } from "vite-plus/test"
 
 import {
   formatAmount,
+  formatQuantity,
   formatMoney,
   parseNumeric,
   sumChargeLines,
@@ -67,6 +68,15 @@ describe("parseNumeric / toNumericString / formatMoney", () => {
   test("toNumericString uses 4 decimal places", () => {
     expect(toNumericString(10)).toBe("10.0000")
     expect(toNumericString(2.4)).toBe("2.4000")
+  })
+
+  test("formatQuantity uses a whole number", () => {
+    expect(formatQuantity("1.0000")).toBe("1")
+    expect(formatQuantity(2.4)).toBe("2")
+    expect(formatQuantity("2.6")).toBe("3")
+    expect(formatQuantity("")).toBe("1")
+    expect(formatQuantity(null)).toBe("1")
+    expect(formatQuantity(0)).toBe("0")
   })
 
   test("formatAmount uses 2 decimal places", () => {

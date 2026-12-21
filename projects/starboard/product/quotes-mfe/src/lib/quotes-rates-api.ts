@@ -7,7 +7,7 @@ export async function searchRates(input?: {
   destination?: string
 }): Promise<RateOffer[]> {
   const body = await apiRequest<{ items: RateOffer[] }>(
-    "/api/v1/rate-management/rates/search",
+    "/api/v1/contracts/rates/search",
     {
       method: "POST",
       body: JSON.stringify(input ?? {}),

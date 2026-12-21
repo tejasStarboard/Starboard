@@ -4,8 +4,8 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "dev": "bun --watch src/server.ts",
-    "start": "bun dist/server.js",
+    "dev": "bun --env-file=../../../../.env --watch src/server.ts",
+    "start": "bun --env-file=../../../../.env dist/server.js",
     "build": "bun build ./src/server.ts --outdir ./dist --target bun --packages=external",
     "lint": "vp lint .",
     "format": "vp fmt .",
@@ -13,7 +13,13 @@
   },
   "dependencies": {
     "@workspace/auth": "workspace:*",
+    "@workspace/crm": "workspace:*",
+    "@workspace/crm-kernel": "workspace:*",
+    "@workspace/db": "workspace:*",
+    "@workspace/quotes": "workspace:*",
+    "drizzle-orm": "^0.45.1",
     "hono": "^4.11.1",
+    "postgres": "^3.4.8",
     "zod": "^4.6.7"
   },
   "devDependencies": {

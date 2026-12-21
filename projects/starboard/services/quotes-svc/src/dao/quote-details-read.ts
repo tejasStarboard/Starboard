@@ -10,6 +10,8 @@ import {
   type FreightQuoteDetails,
 } from "@workspace/quotes"
 
+import { toQuantityString, toWeightString } from "../schemas/quote.schemas"
+
 function text(value: unknown): string | null {
   return typeof value === "string" && value.trim() ? value : null
 }
@@ -17,6 +19,13 @@ function text(value: unknown): string | null {
 function amount(value: unknown): string | null {
   if (typeof value === "string" && value.trim()) return value
   if (typeof value === "number" && Number.isFinite(value)) return String(value)
+  return null
+}
+
+function weight(value: unknown): string | null {
+  if (typeof value === "string" || typeof value === "number") {
+    return toWeightString(value)
+  }
   return null
 }
 
@@ -42,7 +51,7 @@ export type ChargeLineDetails = {
 export function readChargeLineDetails(details: JsonObject): ChargeLineDetails {
   return {
     legId: text(details.legId),
-    quantity: amount(details.quantity),
+    quantity: toQuantityString(amount(details.quantity)),
     unit: text(details.unit),
     calcMethod: text(details.calcMethod) ?? "flat",
     isBaseFreight: details.isBaseFreight === true,
@@ -92,9 +101,9 @@ export function readCargoDetails(details: JsonObject): FreightCargoDetails {
     cargoType: text(details.cargoType),
     containerType: text(details.containerType),
     pieces: intOrNull(details.pieces),
-    weightKg: amount(details.weightKg),
+    weightKg: weight(details.weightKg),
     volumeCbm: amount(details.volumeCbm),
-    chargeableWeightKg: amount(details.chargeableWeightKg),
+    chargeableWeightKg: weight(details.chargeableWeightKg),
     isHazmat: details.isHazmat === true,
     notes: text(details.notes),
   })
@@ -151,8 +160,8 @@ export function readLegDetails(details: JsonObject): FreightLegDetails {
       ? {
           airlineCode: text(air.airlineCode),
           flightNumber: text(air.flightNumber),
-          chargeableWeightKg: amount(air.chargeableWeightKg),
-          volumeWeightKg: amount(air.volumeWeightKg),
+          chargeableWeightKg: weight(air.chargeableWeightKg),
+          volumeWeightKg: weight(air.volumeWeightKg),
           uldType: text(air.uldType),
         }
       : null,

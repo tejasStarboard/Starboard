@@ -13,9 +13,9 @@ pnpm --filter @workspace/geodata-worker job:load-registry -- ../../../../.tmp/ge
 
 ## Layout
 
-- Template packages stay at the repo root: `modules/`, `internals/`, `platform/`, `console/`, `domains/quotes` (quoting kernel), `domains/bookings` (booking kernel).
+- Template packages stay at the repo root: `modules/`, `internals/`, `platform/`, `console/`, `domains/quotes` (quoting kernel), `domains/bookings` (booking kernel), `domains/catalog` (catalog kernel), `domains/crm` (CRM kernel).
 - Shared product chrome, auth pages, and remote mounting live in `internals/product-shell`. Each product still launches `projects/<name>/product/shell` on its own port, with that product's remotes, nav, and branding.
-- Starboard product code lives in `projects/starboard/{product,services,workers,domains}`, including the freight quote pack, the freight booking pack, and the UN/LOCODE geodata catalog.
+- Starboard product code lives in `projects/starboard/{product,services,workers,domains}`, including the freight quote pack, the freight booking pack, the freight contract and CRM packs, and the UN/LOCODE geodata catalog.
 - Pathology lab lives in `projects/pathology-lab/`. Default `pnpm dev` runs Starboard. Use `pnpm dev:pathology` for the pathology desk (`:5120` / quotes-svc `:5320`). Do not run both products on gateway `:5200` at the same time.
 
 ## Local dev

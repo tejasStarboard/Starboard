@@ -2,6 +2,7 @@ import { useQueries } from "@tanstack/react-query"
 import type { PackCatalog } from "@workspace/quotes"
 import { useMemo } from "react"
 
+import { listCrmAccounts } from "@/lib/crm-accounts-api"
 import { quoteKeys } from "@/lib/quote-query-keys"
 import {
   getQuote,
@@ -41,6 +42,10 @@ export function useQuoteDetailQueries(quoteId: string) {
         queryKey: quoteKeys.pack(),
         queryFn: () => getInstalledPack(),
       },
+      {
+        queryKey: quoteKeys.crmCustomers(),
+        queryFn: () => listCrmAccounts({ role: "customer" }),
+      },
     ],
   })
 
@@ -49,33 +54,52 @@ export function useQuoteDetailQueries(quoteId: string) {
   const events = (results[2].data as QuoteEvent[] | undefined) ?? []
   const meta = results[3].data as QuoteMeta | undefined
   const pack = results[4].data as PackCatalog | undefined
+  const crmCustomers = results[5].data as
+    | Array<{ id: string; name: string }>
+    | undefined
 
   const owners: QuoteOwnerOption[] = meta?.owners ?? []
 
   const { customerOptions, labelSuggestions } = useMemo(() => {
-    const customers = new Map<string, string>()
+    const customers = new Map<string, { value: string; label: string }>()
     const labels = new Map<string, string>()
+    for (const account of crmCustomers ?? []) {
+      const name = account.name.trim()
+      if (name) customers.set(account.id, { value: account.id, label: name })
+    }
     for (const name of meta?.customers ?? []) {
       const trimmed = name.trim()
-      if (trimmed) customers.set(trimmed.toLowerCase(), trimmed)
+      if (
+        trimmed &&
+        ![...customers.values()].some(
+          (item) => item.label.toLowerCase() === trimmed.toLowerCase()
+        )
+      ) {
+        customers.set(trimmed.toLowerCase(), { value: trimmed, label: trimmed })
+      }
     }
     for (const label of meta?.labels ?? []) {
       const trimmed = label.trim()
       if (trimmed) labels.set(trimmed.toLowerCase(), trimmed)
     }
     const current = detail?.quote.customerNameSnapshot?.trim()
-    if (current) customers.set(current.toLowerCase(), current)
+    const currentId = detail?.quote.customerCompanyId?.trim()
+    if (currentId && current) {
+      customers.set(currentId, { value: currentId, label: current })
+    } else if (current) {
+      customers.set(current.toLowerCase(), { value: current, label: current })
+    }
     for (const label of detail?.quote.labels ?? []) {
       const trimmed = label.trim()
       if (trimmed) labels.set(trimmed.toLowerCase(), trimmed)
     }
     return {
-      customerOptions: [...customers.values()]
-        .sort((a, b) => a.localeCompare(b))
-        .map((name) => ({ value: name, label: name })),
+      customerOptions: [...customers.values()].sort((a, b) =>
+        a.label.localeCompare(b.label)
+      ),
       labelSuggestions: [...labels.values()].sort((a, b) => a.localeCompare(b)),
     }
-  }, [detail, meta])
+  }, [crmCustomers, detail, meta])
 
   const defaultTierId = tiers.find((tier) => tier.isGlobalDefault)?.id ?? ""
   const loading = results[0].isLoading

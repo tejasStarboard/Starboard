@@ -29,7 +29,9 @@ import {
   RateSearchSheet,
   type SelectedRateOffer,
 } from "@/components/rates/rate-search-sheet"
+import { QuoteRateSourcing } from "@/components/rates/quote-rate-sourcing"
 import { useRateOptionsState } from "@/hooks/use-rate-options-state"
+import type { AppliedRateOption } from "@/lib/crm-accounts-api"
 import {
   serializeRateDraft,
   type RateDraftSnapshot,
@@ -43,6 +45,7 @@ type RateOptionsSectionProps = {
   currency: string
   serviceMode?: QuoteListMode | null
   equipmentTypes?: readonly string[]
+  quoteId?: string
   origin?: string | null
   destination?: string | null
   carrierName?: string | null
@@ -59,6 +62,7 @@ export function RateOptionsSection({
   currency,
   serviceMode = "fcl",
   equipmentTypes = [],
+  quoteId,
   origin = null,
   destination = null,
   carrierName = null,
@@ -116,6 +120,10 @@ export function RateOptionsSection({
     state.addManualFromDialog(draft)
   }
 
+  function addSourcedOption(option: AppliedRateOption) {
+    state.addSourcedOption(option)
+  }
+
   if (!active) return null
 
   return (
@@ -132,11 +140,11 @@ export function RateOptionsSection({
         onAddManual={() => setManualDialogOpen(true)}
       />
 
-      <div className="overflow-hidden border">
+      <div className="overflow-x-auto border">
         <Table>
           <TableHeader>
             <TableRow className="bg-muted/30 hover:bg-muted/30">
-              <TableHead className="w-10 px-2">
+              <TableHead className="sticky left-0 z-10 w-10 bg-muted/30 px-2">
                 <div className="flex items-center justify-center">
                   <Checkbox
                     checked={state.allSelected}
@@ -149,7 +157,9 @@ export function RateOptionsSection({
                   />
                 </div>
               </TableHead>
-              <TableHead className="min-w-48">Description</TableHead>
+              <TableHead className="sticky left-10 z-10 min-w-40 bg-muted/30 md:min-w-48">
+                Description
+              </TableHead>
               <TableHead>Container</TableHead>
               <TableHead>Units</TableHead>
               <TableHead>Unit Cost</TableHead>
@@ -279,6 +289,17 @@ export function RateOptionsSection({
             setAddChargeOpen(open)
             if (!open) setEditingLineKey(null)
           }}
+        />
+      ) : null}
+
+      {quoteId ? (
+        <QuoteRateSourcing
+          quoteId={quoteId}
+          origin={origin}
+          destination={destination}
+          mode={mode}
+          disabled={disabled}
+          onApply={addSourcedOption}
         />
       ) : null}
     </div>

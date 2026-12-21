@@ -4,7 +4,7 @@ import {
   PencilSimpleIcon,
   TrashIcon,
 } from "@phosphor-icons/react"
-import { formatAmount, formatMoney } from "@workspace/quotes"
+import { formatAmount, formatMoney, formatQuantity } from "@workspace/quotes"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import { Checkbox } from "@workspace/ui/components/checkbox"
@@ -116,10 +116,10 @@ export function ChargeGroupRows({
                     />
                   }
                 >
-                  <TableCell className="w-10 px-2">
+                  <TableCell className="sticky left-0 z-10 w-10 bg-background px-2">
                     <div
                       className={cn(
-                        "flex items-center justify-center opacity-0 transition-opacity group-focus-within/row:opacity-100 group-hover/row:opacity-100",
+                        "flex items-center justify-center opacity-100 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within/row:opacity-100 [@media(hover:hover)]:group-hover/row:opacity-100",
                         selected && "opacity-100"
                       )}
                     >
@@ -134,7 +134,7 @@ export function ChargeGroupRows({
                       />
                     </div>
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="sticky left-10 z-10 bg-background">
                     <div className="flex min-w-0 items-center gap-2">
                       {line.source === "rate" && group ? (
                         <Badge
@@ -192,11 +192,16 @@ export function ChargeGroupRows({
                     <Input
                       value={line.quantity}
                       disabled={disabled}
-                      inputMode="decimal"
+                      inputMode="numeric"
                       aria-label="Quantity"
                       className="ml-auto h-7 w-16 tabular-nums"
                       onChange={(event) =>
                         onPatch(line.key, { quantity: event.target.value })
+                      }
+                      onBlur={(event) =>
+                        onPatch(line.key, {
+                          quantity: formatQuantity(event.currentTarget.value),
+                        })
                       }
                     />
                   </TableCell>

@@ -3,6 +3,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import {
   canAmendBooking,
+  type BookingAmendment,
+  type BookingDetailRow,
   type BookingFormSnapshot,
   type BookingStatus,
 } from "@workspace/bookings"
@@ -17,7 +19,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@workspace/ui/components/sheet"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 
 import { BookingCenter } from "@/components/detail/booking-center"
 import {
@@ -26,6 +28,7 @@ import {
   useIsDesktop,
 } from "@/components/detail/booking-detail-layout"
 import { BookingPropertiesPanel } from "@/components/detail/booking-properties-panel"
+import { bookingKeys } from "@/lib/booking-query-keys"
 import {
   amendBooking,
   cancelBooking,
@@ -35,43 +38,61 @@ import {
 } from "@/lib/bookings-api"
 
 export function BookingDetail({ bookingId }: { bookingId: string }) {
-  const queryClient = useQueryClient()
   const query = useQuery({
-    queryKey: ["bookings", bookingId],
+    queryKey: bookingKeys.detail(bookingId),
     queryFn: () => getBooking(bookingId),
   })
   useQueryErrorToast(query.error)
 
   const booking = query.data?.booking
-  const [form, setForm] = useState<BookingFormSnapshot | null>(null)
+  if (!booking) return <BookingDetailLoading />
+
+  return (
+    <BookingDetailScreen
+      key={`${booking.id}:${booking.updatedAt}`}
+      bookingId={bookingId}
+      booking={booking}
+      amendments={query.data?.amendments ?? []}
+    />
+  )
+}
+
+function BookingDetailScreen({
+  bookingId,
+  booking,
+  amendments,
+}: {
+  bookingId: string
+  booking: BookingDetailRow
+  amendments: BookingAmendment[]
+}) {
+  const queryClient = useQueryClient()
+  const [form, setForm] = useState<BookingFormSnapshot>(booking.form)
   const [reason, setReason] = useState("Updated booking details")
-  const [externalBookingId, setExternalBookingId] = useState("")
-  const [externalQuoteId, setExternalQuoteId] = useState("")
+  const [externalBookingId, setExternalBookingId] = useState(
+    booking.externalBookingId
+  )
+  const [externalQuoteId, setExternalQuoteId] = useState(
+    booking.externalQuoteId
+  )
   const [detailsOpen, setDetailsOpen] = useState(false)
   const isDesktop = useIsDesktop()
 
-  useEffect(() => {
-    if (!booking) return
-    setForm(booking.form)
-    setExternalBookingId(booking.externalBookingId)
-    setExternalQuoteId(booking.externalQuoteId)
-  }, [booking])
-
   const invalidate = () => {
-    void queryClient.invalidateQueries({ queryKey: ["bookings"] })
-    void queryClient.invalidateQueries({ queryKey: ["bookings", bookingId] })
+    void queryClient.invalidateQueries({ queryKey: bookingKeys.all })
+    void queryClient.invalidateQueries({
+      queryKey: bookingKeys.detail(bookingId),
+    })
   }
 
   const amend = useMutation({
-    mutationFn: () => {
-      if (!form) throw new Error("Form is empty")
-      return amendBooking(bookingId, {
+    mutationFn: () =>
+      amendBooking(bookingId, {
         form,
         reason,
         externalBookingId,
         externalQuoteId,
-      })
-    },
+      }),
     onSuccess: () => {
       toast.success("Amendment saved")
       invalidate()
@@ -94,10 +115,6 @@ export function BookingDetail({ bookingId }: { bookingId: string }) {
     }
   }
 
-  if (!booking || !form) {
-    return <BookingDetailLoading />
-  }
-
   const editable = canAmendBooking(booking.status)
   const crumb = booking.quoteShortId || booking.id.slice(0, 6).toUpperCase()
 
@@ -105,7 +122,7 @@ export function BookingDetail({ bookingId }: { bookingId: string }) {
     <BookingPropertiesPanel
       booking={booking}
       form={form}
-      amendments={query.data?.amendments ?? []}
+      amendments={amendments}
       externalBookingId={externalBookingId}
       externalQuoteId={externalQuoteId}
       disabled={!editable}
@@ -170,7 +187,7 @@ export function BookingDetail({ bookingId }: { bookingId: string }) {
       <BookingDetailLayout
         main={
           <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden">
-            <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-6">
+            <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-4 md:p-6">
               <BookingCenter
                 booking={booking}
                 form={form}

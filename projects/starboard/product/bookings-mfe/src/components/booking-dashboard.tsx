@@ -13,7 +13,7 @@ import {
   ButtonGroup,
   ButtonGroupSeparator,
 } from "@workspace/ui/components/button-group"
-import { useEffect, useMemo, useState } from "react"
+import { useMemo, useState } from "react"
 
 import { BookingBoard } from "@/components/browse/booking-board"
 import { BookingBrowsePagination } from "@/components/browse/booking-browse-pagination"
@@ -33,6 +33,7 @@ import {
   parseBookingListSearch,
   searchFromFilters,
 } from "@/lib/booking-list-search"
+import { bookingKeys } from "@/lib/booking-query-keys"
 import {
   cancelBooking,
   confirmBooking,
@@ -50,24 +51,26 @@ export function BookingDashboard() {
   const applied = useMemo(() => filtersFromSearch(search), [search])
   const layout: BrowseLayout = search.layout ?? readBrowseLayout()
   const pageIndex = search.page ?? 0
-  const [draft, setDraft] = useState(applied)
-  const [createOpen, setCreateOpen] = useState(Boolean(search.quoteId))
+  const appliedKey = JSON.stringify(applied)
+  const [draftState, setDraftState] = useState({
+    appliedKey,
+    filters: applied,
+  })
+  if (draftState.appliedKey !== appliedKey) {
+    setDraftState({ appliedKey, filters: applied })
+  }
+  const draft =
+    draftState.appliedKey === appliedKey ? draftState.filters : applied
+  const [createOpen, setCreateOpen] = useState(false)
+  const dialogOpen = createOpen || Boolean(search.quoteId)
   const queryClient = useQueryClient()
 
-  useEffect(() => {
-    setDraft(applied)
-  }, [applied])
-
-  useEffect(() => {
-    if (search.quoteId) setCreateOpen(true)
-  }, [search.quoteId])
-
   const quotesQuery = useQuery({
-    queryKey: ["won-quotes"],
+    queryKey: bookingKeys.wonQuotes(),
     queryFn: listWonQuotes,
   })
   const bookingsQuery = useQuery({
-    queryKey: ["bookings", applied],
+    queryKey: bookingKeys.list(applied),
     queryFn: () =>
       listBookings({
         q: applied.q,
@@ -113,14 +116,17 @@ export function BookingDashboard() {
   }
 
   function applyFilters(next: BookingListFilters) {
-    setDraft(next)
+    setDraftState({ appliedKey, filters: next })
     goSearch(next, { page: 0, quoteId: search.quoteId })
   }
+
+  const invalidateBookings = () =>
+    queryClient.invalidateQueries({ queryKey: bookingKeys.all })
 
   const create = useMutation({
     mutationFn: createBooking,
     onSuccess: (item) => {
-      void queryClient.invalidateQueries({ queryKey: ["bookings"] })
+      void invalidateBookings()
       setCreateOpen(false)
       void navigate({ to: "/$bookingId", params: { bookingId: item.id } })
     },
@@ -144,11 +150,11 @@ export function BookingDashboard() {
           </Button>
         }
       />
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden p-6">
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden p-4 md:p-6">
         <div className="shrink-0">
           <BookingFilters
             filters={draft}
-            onChange={setDraft}
+            onChange={(next) => setDraftState({ appliedKey, filters: next })}
             onApply={applyFilters}
             trailing={
               <div className="flex items-center gap-2">
@@ -207,16 +213,16 @@ export function BookingDashboard() {
               }}
               onConfirm={async (bookingId) => {
                 await confirmBooking(bookingId)
-                void queryClient.invalidateQueries({ queryKey: ["bookings"] })
+                void invalidateBookings()
               }}
               onCancel={async (bookingId) => {
                 await cancelBooking(bookingId)
-                void queryClient.invalidateQueries({ queryKey: ["bookings"] })
+                void invalidateBookings()
               }}
               onStatusChange={async (bookingId, status) => {
                 if (status === "confirmed") await confirmBooking(bookingId)
                 if (status === "cancelled") await cancelBooking(bookingId)
-                void queryClient.invalidateQueries({ queryKey: ["bookings"] })
+                void invalidateBookings()
               }}
             />
           ) : (
@@ -232,7 +238,7 @@ export function BookingDashboard() {
               onStatusChange={async (bookingId, status) => {
                 if (status === "confirmed") await confirmBooking(bookingId)
                 if (status === "cancelled") await cancelBooking(bookingId)
-                void queryClient.invalidateQueries({ queryKey: ["bookings"] })
+                void invalidateBookings()
               }}
             />
           )}
@@ -253,7 +259,7 @@ export function BookingDashboard() {
       </div>
 
       <BookingCreateDialog
-        open={createOpen}
+        open={dialogOpen}
         quotes={quotesQuery.data ?? []}
         initialQuoteId={search.quoteId}
         pending={create.isPending}

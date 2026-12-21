@@ -114,8 +114,8 @@ export class ProxyController {
     )
     this.mountAuthedService(
       app,
-      "/api/v1/rate-management",
-      process.env.RATE_MANAGEMENT_SVC_SERVICE_URL ?? "http://localhost:5302"
+      "/api/v1/contracts",
+      process.env.CONTRACT_SVC_SERVICE_URL ?? "http://localhost:5302"
     )
 
     this.mountAuthedService(

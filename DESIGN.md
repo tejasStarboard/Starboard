@@ -166,7 +166,7 @@ Body copy is 16px system sans. Settings page titles and the Quotes list crumb ar
 
 ## Layout
 
-The product shell is a full-viewport column: optional 40px superadmin top bar, a 48px icon activity rail, the main surface, and a 24px status bar. Settings content sits in a centered column capped near the medium screen width, with 24px padding. Quote browse uses the remaining width. Quote detail splits a main editor and a properties rail on desktop, and a bottom sheet on smaller screens.
+The product shell is a full-viewport column: optional 40px superadmin top bar, a 48px icon activity rail, the main surface, and a 24px status bar. Below 768px the rail and status bar give way to a 48px menu header and a labeled navigation sheet, so the work surface keeps the full width. That header also carries the page title, back control, and page actions; remotes do not add a second breadcrumb bar. Settings and template library rails hide on that same breakpoint; settings uses a section picker and templates use Templates / Sections tabs. Settings content sits in a centered column capped near the medium screen width, with 16px padding on small screens and 24px from the medium step. Quote browse uses the remaining width. Quote detail splits a main editor and a properties rail on desktop, and a bottom sheet on smaller screens. Template and section editors keep a three-pane desk from 768px and, below that, a fitted canvas with Blocks and Inspect sheets.
 
 Spacing rhythm is 4 / 8 / 16 / 24. Default control height is 32px; small buttons are 28px. Observed breakpoints follow the default 640px and 768px steps.
 

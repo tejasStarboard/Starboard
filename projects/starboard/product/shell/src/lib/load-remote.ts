@@ -16,7 +16,7 @@ const contributionLoaders: Record<
 > = {
   "quotes-mfe": () => import("quotes-mfe/contributions"),
   "settings-mfe": () => import("settings-mfe/contributions"),
-  "rate-management-mfe": () => import("rate-management-mfe/contributions"),
+  "contract-mfe": () => import("contract-mfe/contributions"),
   "crm-mfe": () => import("crm-mfe/contributions"),
   "os-mfe": () => import("os-mfe/contributions"),
   "network-mfe": () => import("network-mfe/contributions"),
@@ -30,7 +30,7 @@ const contributionLoaders: Record<
 const routeTreeLoaders: Record<RemoteName, () => Promise<RouteTreeModule>> = {
   "quotes-mfe": () => import("quotes-mfe/routeTree"),
   "settings-mfe": () => import("settings-mfe/routeTree"),
-  "rate-management-mfe": () => import("rate-management-mfe/routeTree"),
+  "contract-mfe": () => import("contract-mfe/routeTree"),
   "crm-mfe": () => import("crm-mfe/routeTree"),
   "os-mfe": () => import("os-mfe/routeTree"),
   "network-mfe": () => import("network-mfe/routeTree"),

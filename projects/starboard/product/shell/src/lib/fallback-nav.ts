@@ -47,10 +47,10 @@ export const fallbackActivityBar: ActivityBarItem[] = [
     order: 25,
   },
   {
-    id: "rate-management-mfe",
-    title: "Rate Management",
+    id: "contract-mfe",
+    title: "Contracts",
     icon: InvoiceIcon,
-    to: "/rate-management",
+    to: "/contracts",
     order: 30,
   },
   {

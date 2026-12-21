@@ -1,4 +1,4 @@
-/** Shared shape for rate-management / network search hits → charge_line snapshots. */
+/** Shared shape for catalog / network search hits → charge_line snapshots. */
 export type OfferChargeLine = {
   name: string
   kind?: string

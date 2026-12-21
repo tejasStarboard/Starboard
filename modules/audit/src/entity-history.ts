@@ -26,7 +26,7 @@ export type RecordEntityHistoryInput = {
   action: string
   actor?: string | null
   payload?: JsonObject | null
-  before: unknown | null
+  before: unknown
   after: unknown
 }
 

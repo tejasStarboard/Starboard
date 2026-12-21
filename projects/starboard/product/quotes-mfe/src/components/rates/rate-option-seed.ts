@@ -12,7 +12,8 @@ function kindFromLeg(leg: Leg): RateOptionKind {
   if (
     leg.rateOptionKind === "contract" ||
     leg.rateOptionKind === "spot" ||
-    leg.rateOptionKind === "manual"
+    leg.rateOptionKind === "manual" ||
+    leg.rateOptionKind === "sourced"
   ) {
     return leg.rateOptionKind
   }
@@ -41,6 +42,8 @@ function optionFromLeg(
     label,
     kind: kindFromLeg(leg),
     carrierName: carrier,
+    vendorName: leg.vendorNameSnapshot?.trim() || null,
+    vendorCompanyId: leg.vendorCompanyId ?? null,
     origin: input.origin ?? null,
     destination: input.destination ?? null,
     transitDaysMin:

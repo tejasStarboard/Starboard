@@ -171,17 +171,43 @@ export type CargoBody = z.infer<typeof cargoSchema>
 export type LegBody = z.infer<typeof legSchema>
 export type LaneBody = z.infer<typeof laneSchema>
 
-export function toAmountString(
-  value: string | number | null | undefined
+function toFixedString(
+  value: string | number | null | undefined,
+  digits: number
 ): string | null {
   if (value == null) return null
   if (typeof value === "number") {
-    return Number.isFinite(value) ? value.toFixed(4) : null
+    return Number.isFinite(value) ? value.toFixed(digits) : null
   }
   const trimmed = value.trim()
   if (!trimmed) return null
   const n = Number(trimmed)
-  return Number.isFinite(n) ? n.toFixed(4) : trimmed
+  return Number.isFinite(n) ? n.toFixed(digits) : trimmed
+}
+
+export function toAmountString(
+  value: string | number | null | undefined
+): string | null {
+  return toFixedString(value, 4)
+}
+
+export function toQuantityString(
+  value: string | number | null | undefined
+): string | null {
+  if (value == null) return null
+  if (typeof value === "number") {
+    return Number.isFinite(value) ? String(Math.round(value)) : null
+  }
+  const trimmed = value.trim()
+  if (!trimmed) return null
+  const n = Number(trimmed)
+  return Number.isFinite(n) ? String(Math.round(n)) : trimmed
+}
+
+export function toWeightString(
+  value: string | number | null | undefined
+): string | null {
+  return toFixedString(value, 3)
 }
 
 export function mapChargeLineBody(line: ChargeLineBody) {
@@ -193,7 +219,7 @@ export function mapChargeLineBody(line: ChargeLineBody) {
     currency: line.currency,
     buyAmount: toAmountString(line.buyAmount),
     sellAmount: toAmountString(line.sellAmount),
-    quantity: toAmountString(line.quantity),
+    quantity: toQuantityString(line.quantity),
     unit: line.unit ?? null,
     calcMethod: line.calcMethod ?? "flat",
     isBaseFreight: line.isBaseFreight ?? false,
@@ -211,9 +237,9 @@ export function mapCargoBody(cargo: CargoBody) {
     cargoType: cargo.cargoType ?? null,
     containerType: cargo.containerType ?? null,
     pieces: cargo.pieces ?? null,
-    weightKg: toAmountString(cargo.weightKg),
+    weightKg: toWeightString(cargo.weightKg),
     volumeCbm: toAmountString(cargo.volumeCbm),
-    chargeableWeightKg: toAmountString(cargo.chargeableWeightKg),
+    chargeableWeightKg: toWeightString(cargo.chargeableWeightKg),
     isHazmat: cargo.isHazmat ?? false,
     notes: cargo.notes ?? null,
   }
@@ -258,8 +284,8 @@ export function mapLegBody(leg: LegBody) {
       ? {
           airlineCode: leg.air.airlineCode ?? null,
           flightNumber: leg.air.flightNumber ?? null,
-          chargeableWeightKg: toAmountString(leg.air.chargeableWeightKg),
-          volumeWeightKg: toAmountString(leg.air.volumeWeightKg),
+          chargeableWeightKg: toWeightString(leg.air.chargeableWeightKg),
+          volumeWeightKg: toWeightString(leg.air.volumeWeightKg),
           uldType: leg.air.uldType ?? null,
         }
       : null,

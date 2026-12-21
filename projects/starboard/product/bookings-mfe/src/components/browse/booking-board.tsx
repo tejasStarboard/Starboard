@@ -72,7 +72,7 @@ export function BookingBoard({
         {columns.map((status) => (
           <div
             key={status}
-            className="flex h-full w-72 shrink-0 flex-col gap-2"
+            className="flex h-full w-[min(18rem,calc(100vw-2.5rem))] shrink-0 flex-col gap-2"
           >
             <Skeleton className="h-5 w-32" />
             <Skeleton className="min-h-0 w-full flex-1" />
@@ -100,7 +100,7 @@ export function BookingBoard({
           <div
             key={status}
             className={cn(
-              "flex h-full min-h-0 w-72 shrink-0 flex-col gap-2 border bg-muted/20 p-3 transition-colors",
+              "flex h-full min-h-0 w-[min(18rem,calc(100vw-2.5rem))] shrink-0 flex-col gap-2 border bg-muted/20 p-3 transition-colors",
               isOver && "border-foreground/40 bg-muted/40"
             )}
             onDragEnter={(event) => {

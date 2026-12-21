@@ -19,10 +19,10 @@ export type BookingListSearch = {
 }
 
 function csv(value: unknown): string[] {
-  if (value == null || value === "") return []
   if (Array.isArray(value)) {
     return value.map((item) => String(item).trim()).filter(Boolean)
   }
+  if (typeof value !== "string" && typeof value !== "number") return []
   return String(value)
     .split(",")
     .map((item) => item.trim())

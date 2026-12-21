@@ -79,17 +79,34 @@ export function QuotePropertyFields({
   return (
     <div className="flex flex-col gap-0.5">
       <PropertyItem icon={<BuildingsIcon />} label="Customer">
-        <form.Field name="customerName">
-          {(field) => (
-            <CustomerCombobox
-              value={fieldString(field.state.value)}
-              options={customerOptions}
-              disabled={disabled}
-              placeholder="Select customer"
-              aria-label="Customer"
-              className="w-full max-w-full"
-              onValueChange={(next) => field.handleChange(next as never)}
-            />
+        <form.Field name="customerCompanyId">
+          {(idField) => (
+            <form.Field name="customerName">
+              {(field) => (
+                <CustomerCombobox
+                  value={
+                    fieldString(idField.state.value) ||
+                    fieldString(field.state.value)
+                  }
+                  options={customerOptions}
+                  disabled={disabled}
+                  placeholder="Select customer"
+                  aria-label="Customer"
+                  className="w-full max-w-full"
+                  onValueChange={(next) => {
+                    const match = customerOptions.find(
+                      (option) => option.value === next || option.label === next
+                    )
+                    field.handleChange((match?.label ?? next) as never)
+                    idField.handleChange(
+                      (match && match.value !== match.label
+                        ? match.value
+                        : "") as never
+                    )
+                  }}
+                />
+              )}
+            </form.Field>
           )}
         </form.Field>
       </PropertyItem>

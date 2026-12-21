@@ -14,6 +14,7 @@ import {
   type DocumentSection,
   type LetterheadFields,
 } from "@workspace/documents"
+import { FitWidth } from "@workspace/ui/components/fit-width"
 import { useRef, useState } from "react"
 
 import { CanvasPageGuides } from "@/components/editor/canvas-page-guides"
@@ -80,23 +81,31 @@ export function CanvasStage({
 
   if (view === "unpaged") {
     return (
-      <div className="py-6">
-        <CanvasSheet pages={pages + 1} originY={0} showBreaks {...sheetProps} />
+      <div className="px-3 py-4 md:px-0 md:py-6">
+        <FitWidth>
+          <CanvasSheet
+            pages={pages + 1}
+            originY={0}
+            showBreaks
+            {...sheetProps}
+          />
+        </FitWidth>
       </div>
     )
   }
 
   return (
-    <div className="flex flex-col gap-6 py-6">
+    <div className="flex flex-col gap-6 px-3 py-4 md:px-0 md:py-6">
       {Array.from({ length: pages }, (_, index) => (
-        <CanvasSheet
-          key={index}
-          pages={1}
-          originY={index * PAGE_HEIGHT_MM}
-          showBreaks={false}
-          pageLabel={index + 1}
-          {...sheetProps}
-        />
+        <FitWidth key={index}>
+          <CanvasSheet
+            pages={1}
+            originY={index * PAGE_HEIGHT_MM}
+            showBreaks={false}
+            pageLabel={index + 1}
+            {...sheetProps}
+          />
+        </FitWidth>
       ))}
     </div>
   )

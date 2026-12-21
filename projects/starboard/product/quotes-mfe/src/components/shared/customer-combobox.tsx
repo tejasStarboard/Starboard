@@ -38,16 +38,27 @@ export function CustomerCombobox({
     const byValue = new Map<string, CustomerOption>()
     for (const option of options) {
       const label = option.label.trim()
+      const optionValue = option.value.trim() || label
       if (!label) continue
-      byValue.set(label.toLowerCase(), { value: label, label })
+      byValue.set(optionValue, { value: optionValue, label })
     }
     const current = value.trim()
-    if (current) {
-      byValue.set(current.toLowerCase(), { value: current, label: current })
+    if (
+      current &&
+      ![...byValue.values()].some(
+        (item) => item.value === current || item.label === current
+      )
+    ) {
+      byValue.set(current, { value: current, label: current })
     }
     const typed = query.trim()
-    if (typed && !byValue.has(typed.toLowerCase())) {
-      byValue.set(typed.toLowerCase(), { value: typed, label: typed })
+    if (
+      typed &&
+      ![...byValue.values()].some(
+        (item) => item.label.toLowerCase() === typed.toLowerCase()
+      )
+    ) {
+      byValue.set(typed, { value: typed, label: typed })
     }
     return [...byValue.values()].sort((a, b) => a.label.localeCompare(b.label))
   }, [options, query, value])
@@ -56,7 +67,9 @@ export function CustomerCombobox({
     const current = value.trim()
     if (!current) return null
     return (
-      items.find((item) => item.value === current) ?? {
+      items.find(
+        (item) => item.value === current || item.label === current
+      ) ?? {
         value: current,
         label: current,
       }

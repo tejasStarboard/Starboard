@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router"
 
-import { TemplateDashboard } from "@/components/dashboard/template-dashboard"
+import { TemplateBrowse } from "@/components/browse/template-browse"
 
 export const Route = createFileRoute("/")({
-  component: TemplateDashboard,
+  component: TemplateBrowse,
 })

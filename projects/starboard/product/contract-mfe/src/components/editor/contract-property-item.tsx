@@ -1,0 +1,53 @@
+import { cn } from "@workspace/ui/lib/utils"
+import type { ReactNode } from "react"
+
+export function ContractPropertyItem({
+  icon,
+  label,
+  htmlFor,
+  children,
+  className,
+}: {
+  icon: ReactNode
+  label: string
+  htmlFor?: string
+  children: ReactNode
+  className?: string
+}) {
+  return (
+    <div
+      className={cn(
+        "grid min-h-8 grid-cols-[minmax(7.75rem,0.95fr)_minmax(0,1.15fr)] items-center gap-2 px-1 py-0.5",
+        className
+      )}
+    >
+      <label
+        htmlFor={htmlFor}
+        className="flex min-w-0 items-center gap-1.5 text-muted-foreground"
+      >
+        <span className="flex size-4 shrink-0 items-center justify-center [&_svg]:size-3.5">
+          {icon}
+        </span>
+        <span className="text-xs leading-tight">{label}</span>
+      </label>
+      <div className="flex min-w-0 items-center justify-end">{children}</div>
+    </div>
+  )
+}
+
+export function ContractPropertyGroup({
+  title,
+  children,
+}: {
+  title: string
+  children: ReactNode
+}) {
+  return (
+    <div className="flex flex-col gap-0.5">
+      <p className="px-1 pt-2 pb-1 text-xs font-semibold tracking-wide text-foreground uppercase first:pt-0">
+        {title}
+      </p>
+      {children}
+    </div>
+  )
+}

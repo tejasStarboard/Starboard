@@ -1,4 +1,9 @@
-import { formatAmount, lineAmounts, parseNumeric } from "@workspace/quotes"
+import {
+  formatAmount,
+  formatQuantity,
+  lineAmounts,
+  parseNumeric,
+} from "@workspace/quotes"
 
 import {
   chargeTypeToCalc,
@@ -10,7 +15,7 @@ import type { ChargeLine, RateOffer } from "@/lib/quotes-api"
 
 export type ChargeGroup = "ORIGIN" | "DESTINATION" | "GLOBALS"
 
-export type RateOptionKind = "contract" | "spot" | "manual"
+export type RateOptionKind = "contract" | "spot" | "manual" | "sourced"
 
 export type ChargeLineDraft = {
   key: string
@@ -36,6 +41,8 @@ export type RateOption = {
   label: string
   kind: RateOptionKind
   carrierName: string | null
+  vendorName: string | null
+  vendorCompanyId: string | null
   origin: string | null
   destination: string | null
   transitDaysMin: string
@@ -72,7 +79,7 @@ export function toDraft(line: ChargeLine): ChargeLineDraft {
     currency: line.currency,
     buyAmount: formatAmount(line.buyAmount),
     sellAmount: formatAmount(line.sellAmount),
-    quantity: line.quantity ?? "1",
+    quantity: formatQuantity(line.quantity),
     unit: line.unit ?? "Per Eq",
     calcMethod: line.calcMethod || "flat",
     isBaseFreight: line.isBaseFreight,
@@ -111,7 +118,7 @@ export function createLineFromChargeDraft(
     currency: draft.currency,
     buyAmount: formatAmount(draft.rate),
     sellAmount: formatAmount(draft.rate),
-    quantity: draft.minQty || "1",
+    quantity: formatQuantity(draft.minQty),
     unit: calc.unit,
     calcMethod: calc.calcMethod,
     isBaseFreight: draft.organization === "freight",
@@ -170,7 +177,7 @@ export function draftFromLine(line: ChargeLineDraft): AddChargeDraft {
     equipmentType: line.containerLabel === "—" ? null : line.containerLabel,
     rate: formatAmount(line.buyAmount),
     freeQty: "",
-    minQty: line.quantity,
+    minQty: formatQuantity(line.quantity),
     maxQty: "",
     includedInTotal: line.includedInTotal,
   }
@@ -205,14 +212,19 @@ export function createManualOption(input: {
   lines?: ChargeLineDraft[]
   label?: string
   carrierName?: string | null
+  vendorName?: string | null
+  vendorCompanyId?: string | null
+  kind?: RateOptionKind
   transitDaysMin?: string
   transitDaysMax?: string
 }): RateOption {
   return {
     id: crypto.randomUUID(),
     label: input.label ?? "Manual",
-    kind: "manual",
+    kind: input.kind ?? "manual",
     carrierName: input.carrierName ?? null,
+    vendorName: input.vendorName ?? null,
+    vendorCompanyId: input.vendorCompanyId ?? null,
     origin: input.origin ?? null,
     destination: input.destination ?? null,
     transitDaysMin: input.transitDaysMin ?? "",
@@ -258,7 +270,7 @@ function offerLinesToDrafts(
       currency: line.currency || offer.currency || fallbackCurrency,
       buyAmount: formatAmount(line.buyAmount),
       sellAmount: formatAmount(line.sellAmount ?? line.buyAmount),
-      quantity: String(line.quantity ?? 1),
+      quantity: formatQuantity(line.quantity ?? 1),
       unit: line.unit ?? "Per Eq",
       calcMethod: "per_unit",
       isBaseFreight: Boolean(line.isBaseFreight) || index === 0,
@@ -285,6 +297,8 @@ export function createOptionFromOffer(
     label: uniqueOptionLabel(baseLabel, existing),
     kind: offer.rateKind,
     carrierName: offer.carrierName,
+    vendorName: offer.vendorName ?? null,
+    vendorCompanyId: null,
     origin: offer.origin,
     destination: offer.destination,
     transitDaysMin:
@@ -310,6 +324,8 @@ export function createOptionFromManual(
     origin,
     destination,
     carrierName: draft.carrier.trim() || draft.vendor.trim() || null,
+    vendorName: draft.vendor.trim() || null,
+    vendorCompanyId: draft.vendorCompanyId ?? null,
     label,
     lines: [
       {
@@ -368,6 +384,8 @@ export function seedOptions(input: {
         label: carrier,
         kind: "contract",
         carrierName: carrier,
+        vendorName: null,
+        vendorCompanyId: null,
         origin: input.origin ?? null,
         destination: input.destination ?? null,
         transitDaysMin,

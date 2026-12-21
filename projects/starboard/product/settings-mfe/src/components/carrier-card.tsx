@@ -63,7 +63,7 @@ export function CarrierCard({
         }
       }}
       className={cn(
-        "min-h-52 w-full max-w-96 min-w-[18rem] flex-1 cursor-pointer gap-0 py-0 transition-[box-shadow,ring-color]",
+        "min-h-52 w-full max-w-96 min-w-0 flex-1 cursor-pointer gap-0 py-0 transition-[box-shadow,ring-color] sm:min-w-[18rem]",
         "hover:ring-foreground/20",
         selected && "shadow-md ring-foreground/40"
       )}

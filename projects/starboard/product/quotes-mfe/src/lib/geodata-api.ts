@@ -103,6 +103,37 @@ export async function getGeodataLocation(
   }
 }
 
+export async function resolveLaneEndpoint(value: string | null | undefined) {
+  const raw = value?.trim() ?? ""
+  if (!raw) {
+    return { value: "", code: null, name: null, countryCode: null }
+  }
+  if (/^[A-Za-z]{2}[A-Za-z0-9]{3}$/.test(raw)) {
+    const byCode = await getGeodataLocation(raw)
+    if (byCode) {
+      return {
+        value: raw,
+        code: byCode.code,
+        name: byCode.name,
+        countryCode: byCode.countryCode,
+      }
+    }
+  }
+  const hits = await searchGeodataLocations(raw, 5).catch(() => [])
+  const match =
+    hits.find(
+      (hit) =>
+        hit.code.toLowerCase() === raw.toLowerCase() ||
+        hit.name.toLowerCase() === raw.toLowerCase()
+    ) ?? hits[0]
+  return {
+    value: raw,
+    code: match?.code ?? raw,
+    name: match?.name ?? raw,
+    countryCode: match?.countryCode ?? null,
+  }
+}
+
 export async function resolveGeodataLocation(input: {
   text: string
   countryHint?: string

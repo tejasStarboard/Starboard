@@ -68,6 +68,10 @@ export default defineConfig({
     "./src/schema/documents.ts",
     "./src/schema/bookings-schema.ts",
     "./src/schema/bookings.ts",
+    "./src/schema/catalog-schema.ts",
+    "./src/schema/catalog.ts",
+    "./src/schema/crm-schema.ts",
+    "./src/schema/crm.ts",
   ],
   out: "./drizzle",
   dbCredentials: {
@@ -90,6 +94,8 @@ export default defineConfig({
     "geodata",
     "documents",
     "bookings",
+    "catalog",
+    "crm",
   ],
   breakpoints: true,
 })

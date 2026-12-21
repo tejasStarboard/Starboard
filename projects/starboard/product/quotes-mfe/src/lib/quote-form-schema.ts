@@ -69,6 +69,7 @@ const laneDraftSchema = z.object({
 export const quoteDraftFormSchema = z
   .object({
     customerName: z.string(),
+    customerCompanyId: z.string(),
     companyType: z.union([z.enum(companyTypeValues), z.literal("")]),
     validFrom: optionalDateString,
     validTo: optionalDateString,

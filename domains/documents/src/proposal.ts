@@ -345,7 +345,6 @@ export function proposalSourceFromDetail(detail: {
 }
 
 export function sampleProposalQuote(): ProposalQuoteSource {
-  const expiry = "2045-07-31"
   const route = {
     originName: "Shanghai",
     originCode: "CNSHA",

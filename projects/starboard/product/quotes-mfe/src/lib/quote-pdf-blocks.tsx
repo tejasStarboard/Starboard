@@ -1,4 +1,4 @@
-import { formatMoney, parseNumeric } from "@workspace/quotes"
+import { formatMoney, formatQuantity, parseNumeric } from "@workspace/quotes"
 
 import { freightCargoPdfLabel } from "@/lib/freight/pdf"
 import { locationLabel, modeLabel } from "@/lib/quote-display"
@@ -20,9 +20,7 @@ function money(amount: string | null, currency: string): string {
 
 function quantityLabel(value: string | null): string {
   if (!value?.trim()) return "—"
-  const amount = parseNumeric(value)
-  if (!Number.isFinite(amount)) return value
-  return String(amount)
+  return formatQuantity(value)
 }
 
 function formatDate(value: string | null): string {

@@ -26,6 +26,7 @@ export {
   quoteStatusCapabilities,
   type QuoteStatusCapabilities,
   formatAmount,
+  formatQuantity,
   formatMoney,
   parseNumeric,
   toNumericString,

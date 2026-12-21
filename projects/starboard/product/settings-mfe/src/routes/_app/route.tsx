@@ -12,6 +12,7 @@ import type { CSSProperties } from "react"
 
 import { AppSidebar } from "@/components/app-sidebar"
 import { RemoteError, RemoteNotFound } from "@/components/route-states"
+import { SettingsMobileNav } from "@/components/settings-mobile-nav"
 import { getSectionMeta, sectionFromPath } from "@/lib/settings-meta"
 
 export const Route = createFileRoute("/_app")({
@@ -36,6 +37,7 @@ function SettingsLayout() {
           rootLink={<Link to="/profile" />}
           current={current}
         />
+        <SettingsMobileNav />
         <SidebarProvider
           className="h-full min-h-0! flex-1 overflow-hidden"
           style={
@@ -44,7 +46,7 @@ function SettingsLayout() {
             } as CSSProperties
           }
         >
-          <AppSidebar className="h-full border-r" />
+          <AppSidebar className="hidden h-full border-r md:flex" />
           <SidebarInset className="h-full min-h-0 overflow-hidden">
             <div className="h-full min-h-0 flex-1 overflow-auto">
               <Outlet />

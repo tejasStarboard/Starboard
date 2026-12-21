@@ -20,6 +20,7 @@
     "@tanstack/react-table": "^9.3.1",
     "@workspace/api-client": "workspace:*",
     "@workspace/auth": "workspace:*",
+    "@workspace/crm": "workspace:*",
     "@workspace/documents": "workspace:*",
     "@workspace/quotes": "workspace:*",
     "@workspace/shell-kit": "workspace:*",

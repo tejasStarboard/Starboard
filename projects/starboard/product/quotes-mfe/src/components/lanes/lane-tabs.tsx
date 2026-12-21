@@ -312,7 +312,7 @@ export function LaneTabs({
                             size="icon-sm"
                             variant="ghost"
                             disabled={disabled || lanes.length <= 1}
-                            className="size-7 shrink-0 text-muted-foreground opacity-0 group-hover/command-item:opacity-100 hover:text-destructive focus-visible:opacity-100"
+                            className="size-7 shrink-0 text-muted-foreground opacity-100 hover:text-destructive focus-visible:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/command-item:opacity-100"
                             aria-label={`Delete ${label}`}
                             onPointerDown={(event) => {
                               event.preventDefault()

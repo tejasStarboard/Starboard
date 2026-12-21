@@ -72,7 +72,7 @@ export function useDeleteFlag() {
     mutationFn: (key: string) => deleteFlag(key),
     onSuccess: async (_void, key) => {
       await queryClient.invalidateQueries({ queryKey: flagKeys.list() })
-      await queryClient.removeQueries({ queryKey: flagKeys.detail(key) })
+      queryClient.removeQueries({ queryKey: flagKeys.detail(key) })
     },
   })
 }

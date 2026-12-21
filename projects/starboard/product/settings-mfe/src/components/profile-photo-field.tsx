@@ -117,7 +117,7 @@ export function ProfilePhotoField({
                 {initials}
               </span>
             )}
-            <span className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/55 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+            <span className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/55 text-white opacity-100 transition-opacity group-focus-visible:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100">
               <CameraIcon className="size-6" weight="bold" />
               <span className="text-xs font-medium">
                 {uploading

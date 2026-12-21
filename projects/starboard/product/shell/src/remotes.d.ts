@@ -28,18 +28,18 @@ declare module "settings-mfe/contributions" {
   export function register(): void
 }
 
-declare module "rate-management-mfe/App" {
+declare module "contract-mfe/App" {
   import type { ComponentType } from "react"
   const App: ComponentType
   export default App
 }
 
-declare module "rate-management-mfe/routeTree" {
+declare module "contract-mfe/routeTree" {
   import type { AnyRoute } from "@tanstack/react-router"
   export const routeTree: AnyRoute
 }
 
-declare module "rate-management-mfe/contributions" {
+declare module "contract-mfe/contributions" {
   export function register(): void
 }
 

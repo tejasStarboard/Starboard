@@ -4,12 +4,14 @@ import { asCanvasDocument } from "@workspace/documents"
 import { CanvasDocumentView } from "@workspace/documents/canvas-view"
 import { useQueryErrorToast } from "@workspace/shell-kit"
 import { Button } from "@workspace/ui/components/button"
+import { FitWidth } from "@workspace/ui/components/fit-width"
 import { RemoteTopBar } from "@workspace/ui/components/remote-top-bar"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { Link } from "@tanstack/react-router"
 import { BoatIcon } from "@phosphor-icons/react"
 
 import { bookingToBindableRecord } from "@/lib/booking-bindable-record"
+import { bookingKeys } from "@/lib/booking-query-keys"
 import { getBooking } from "@/lib/bookings-api"
 import { apiRequest } from "@workspace/api-client"
 import type {
@@ -43,23 +45,23 @@ async function getInstalledPack(): Promise<PackCatalog> {
 
 export function BookingPdfPreview({ bookingId }: { bookingId: string }) {
   const bookingQuery = useQuery({
-    queryKey: ["bookings", bookingId],
+    queryKey: bookingKeys.detail(bookingId),
     queryFn: () => getBooking(bookingId),
   })
   const companyQuery = useQuery({
-    queryKey: ["letterhead"],
+    queryKey: bookingKeys.letterhead(),
     queryFn: getCompanyLetterhead,
   })
   const templateQuery = useQuery({
-    queryKey: ["bookings", "templates", "default"],
+    queryKey: bookingKeys.defaultTemplate(),
     queryFn: getDefaultTemplate,
   })
   const packQuery = useQuery({
-    queryKey: ["bookings", "pack"],
+    queryKey: bookingKeys.pack(),
     queryFn: getInstalledPack,
   })
   const sectionsQuery = useQuery({
-    queryKey: ["bookings", "templates", "sections"],
+    queryKey: bookingKeys.sections(),
     queryFn: listSections,
   })
   useQueryErrorToast(bookingQuery.error)
@@ -85,8 +87,10 @@ export function BookingPdfPreview({ bookingId }: { bookingId: string }) {
           rootLink={<Link to="/" />}
           current={{ label: "Loading…" }}
         />
-        <div className="flex flex-1 justify-center py-8">
-          <Skeleton className="h-[297mm] w-[210mm]" />
+        <div className="flex flex-1 justify-center overflow-auto px-3 py-4 md:py-8">
+          <FitWidth>
+            <Skeleton className="h-[297mm] w-[210mm]" />
+          </FitWidth>
         </div>
       </div>
     )
@@ -114,15 +118,17 @@ export function BookingPdfPreview({ bookingId }: { bookingId: string }) {
           </Button>
         }
       />
-      <div className="min-h-0 flex-1 overflow-auto py-8">
-        <CanvasDocumentView
-          document={asCanvasDocument(template.document)}
-          pack={pack}
-          packKind="booking"
-          record={bookingToBindableRecord(booking)}
-          letterhead={company}
-          sections={sections}
-        />
+      <div className="min-h-0 flex-1 overflow-auto px-3 py-4 md:py-8">
+        <FitWidth>
+          <CanvasDocumentView
+            document={asCanvasDocument(template.document)}
+            pack={pack}
+            packKind="booking"
+            record={bookingToBindableRecord(booking)}
+            letterhead={company}
+            sections={sections}
+          />
+        </FitWidth>
       </div>
     </div>
   )

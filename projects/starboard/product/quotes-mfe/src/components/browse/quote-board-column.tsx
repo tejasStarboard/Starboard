@@ -96,7 +96,7 @@ export function QuoteBoardColumn({
   return (
     <div
       className={cn(
-        "flex h-full min-h-0 w-72 shrink-0 flex-col gap-2 rounded-none border bg-muted/20 p-3 transition-colors",
+        "flex h-full min-h-0 w-[min(18rem,calc(100vw-2.5rem))] shrink-0 flex-col gap-2 rounded-none border bg-muted/20 p-3 transition-colors",
         isOver && "border-foreground/40 bg-muted/40"
       )}
       onDragEnter={(event) => {

@@ -64,7 +64,7 @@ export function QuoteHistoryPage({ quoteId }: { quoteId: string }) {
     return (
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
         <QuotesTopBar current={{ label: "History", className: "font-mono" }} />
-        <div className="flex min-h-0 flex-1 gap-4 p-6">
+        <div className="flex min-h-0 flex-1 gap-4 p-4 md:p-6">
           <Skeleton className="h-full flex-1" />
           <Skeleton className="hidden h-full w-80 lg:block" />
         </div>
@@ -110,7 +110,7 @@ export function QuoteHistoryPage({ quoteId }: { quoteId: string }) {
               </p>
             </div>
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto p-6">
+          <div className="min-h-0 flex-1 overflow-y-auto p-4 md:p-6">
             {preview ? (
               <QuoteHistoryPreview detail={preview} />
             ) : (

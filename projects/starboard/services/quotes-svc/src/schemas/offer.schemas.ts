@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-import { toAmountString } from "./quote.schemas"
+import { toAmountString, toQuantityString } from "./quote.schemas"
 
 const optionalText = z.string().trim().nullable().optional()
 const amountInput = z.union([z.string(), z.number(), z.null()]).optional()
@@ -41,7 +41,7 @@ export function mapOfferChargeLines(body: ApplyOfferBody) {
     currency: line.currency,
     buyAmount: toAmountString(line.buyAmount),
     sellAmount: toAmountString(line.sellAmount),
-    quantity: toAmountString(line.quantity),
+    quantity: toQuantityString(line.quantity),
     unit: line.unit ?? null,
     calcMethod: line.quantity != null ? "per_unit" : "flat",
     isBaseFreight: line.isBaseFreight ?? false,

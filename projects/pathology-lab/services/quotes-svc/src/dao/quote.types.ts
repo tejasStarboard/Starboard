@@ -1,7 +1,6 @@
 import type {
   PathologyLineDetails,
   PathologyQuoteDetails,
-  QuoteStatus,
 } from "@pathology-lab/quotes"
 
 export type PathologyChargeLine = {
@@ -23,7 +22,7 @@ export type PathologyQuote = {
   rfqId: string
   quoteNumber: string
   shortId: string
-  status: QuoteStatus | string
+  status: string
   version: number
   displayCurrency: string
   customerNameSnapshot: string | null

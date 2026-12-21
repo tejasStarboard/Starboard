@@ -3,20 +3,17 @@ import { FileTextIcon } from "@phosphor-icons/react"
 import { Link } from "@tanstack/react-router"
 import {
   createCanvasNode,
-  resolvedNodeStyle,
   rowConnectors,
-  snapMm,
   type CanvasNode,
 } from "@workspace/documents"
-import { CanvasNodeView } from "@workspace/documents/canvas-view"
 import { toast, useQueryErrorToast } from "@workspace/shell-kit"
 import { Button } from "@workspace/ui/components/button"
 import { RemoteTopBar } from "@workspace/ui/components/remote-top-bar"
-import { Skeleton } from "@workspace/ui/components/skeleton"
-import { useRef, useState } from "react"
+import { useState } from "react"
 
 import { CanvasInspector } from "@/components/editor/canvas-inspector"
-import { CanvasTextEditor } from "@/components/editor/canvas-text-editor"
+import { EditorLoading } from "@/components/editor/editor-loading"
+import { SectionBand } from "@/components/editor/section-band"
 import { useDocumentHistory } from "@/components/editor/use-document-history"
 import { TemplateEditorLayout } from "@/components/editor/template-editor-layout"
 import { sampleBookingRecord } from "@/lib/booking-record"
@@ -25,6 +22,7 @@ import {
   getCompanyLetterhead,
   sampleFreightRecord,
 } from "@/lib/quote-record"
+import { templateKeys } from "@/lib/templates-query-keys"
 import {
   getInstalledPack,
   getSection,
@@ -34,17 +32,17 @@ import {
 export function SectionEditor({ sectionId }: { sectionId: string }) {
   const queryClient = useQueryClient()
   const sectionQuery = useQuery({
-    queryKey: ["sections", sectionId],
+    queryKey: templateKeys.section(sectionId),
     queryFn: () => getSection(sectionId),
   })
   const packKind = sectionQuery.data?.packKind ?? "quote"
   const packQuery = useQuery({
-    queryKey: ["pack", packKind],
+    queryKey: templateKeys.pack(packKind),
     queryFn: () => getInstalledPack(packKind),
     enabled: Boolean(sectionQuery.data),
   })
   const letterheadQuery = useQuery({
-    queryKey: ["letterhead"],
+    queryKey: templateKeys.letterhead(),
     queryFn: getCompanyLetterhead,
   })
   useQueryErrorToast(sectionQuery.error)
@@ -71,7 +69,7 @@ export function SectionEditor({ sectionId }: { sectionId: string }) {
     },
     onSuccess: () => {
       toast.success("Section saved")
-      void queryClient.invalidateQueries({ queryKey: ["sections"] })
+      void queryClient.invalidateQueries({ queryKey: templateKeys.sections() })
     },
     onError: (err: Error) => toast.error(err.message),
   })
@@ -93,20 +91,7 @@ export function SectionEditor({ sectionId }: { sectionId: string }) {
   }
 
   if (!sectionQuery.data || !pack || !document) {
-    return (
-      <div className="flex min-h-0 flex-1 flex-col">
-        <RemoteTopBar
-          icon={<FileTextIcon />}
-          rootLabel="Templates"
-          rootLink={<Link to="/" />}
-          current={{ label: "Loading…" }}
-        />
-        <div className="flex flex-1 gap-3 p-4">
-          <Skeleton className="h-full w-60" />
-          <Skeleton className="h-full flex-1" />
-        </div>
-      </div>
-    )
+    return <EditorLoading rootTo="/sections" showPalette={false} />
   }
 
   const connectors = rowConnectors(pack, sectionQuery.data.collectionKey)
@@ -118,7 +103,7 @@ export function SectionEditor({ sectionId }: { sectionId: string }) {
       <RemoteTopBar
         icon={<FileTextIcon />}
         rootLabel="Templates"
-        rootLink={<Link to="/" />}
+        rootLink={<Link to="/sections" />}
         current={{ label: sectionQuery.data.name }}
         trailing={
           <Button
@@ -180,7 +165,7 @@ export function SectionEditor({ sectionId }: { sectionId: string }) {
           </div>
         }
         center={
-          <div className="h-full overflow-auto bg-muted p-6">
+          <div className="h-full overflow-auto bg-muted p-3 md:p-6">
             <SectionBand
               title="Header"
               height={document.headerHeight}
@@ -271,143 +256,6 @@ export function SectionEditor({ sectionId }: { sectionId: string }) {
           </div>
         }
       />
-    </div>
-  )
-}
-
-function SectionBand({
-  title,
-  height,
-  nodes,
-  pack,
-  packKind,
-  record,
-  letterhead,
-  row,
-  selectedId,
-  onSelect,
-  onChange,
-  onGestureStart,
-  onGestureEnd,
-}: {
-  title: string
-  height: number
-  nodes: CanvasNode[]
-  pack: Awaited<ReturnType<typeof getInstalledPack>>
-  packKind: "quote" | "booking"
-  record: ReturnType<typeof sampleFreightRecord>
-  letterhead: typeof FALLBACK_LETTERHEAD
-  row?: Record<string, unknown>
-  selectedId: string | null
-  onSelect: (id: string | null) => void
-  onChange: (id: string, patch: Partial<CanvasNode>) => void
-  onGestureStart: () => void
-  onGestureEnd: () => void
-}) {
-  const [editingId, setEditingId] = useState<string | null>(null)
-  const textGesture = useRef(false)
-
-  function endTextGesture() {
-    if (!textGesture.current) return
-    textGesture.current = false
-    onGestureEnd()
-  }
-
-  return (
-    <div className="mx-auto mb-4 w-[182mm]">
-      <p className="mb-1 text-xs text-muted-foreground">{title}</p>
-      <div
-        className="relative bg-white shadow"
-        style={{ height: `${height}mm` }}
-        onClick={() => {
-          setEditingId(null)
-          onSelect(null)
-        }}
-      >
-        {nodes.map((node) => (
-          <div
-            key={node.id}
-            className={`absolute border ${
-              editingId === node.id ? "cursor-text" : "cursor-move"
-            } ${
-              selectedId === node.id ? "border-sky-600" : "border-transparent"
-            }`}
-            style={{
-              left: `${node.x}mm`,
-              top: `${node.y}mm`,
-              width: `${node.w}mm`,
-              height: `${node.h}mm`,
-            }}
-            onClick={(event) => {
-              event.stopPropagation()
-              onSelect(node.id)
-            }}
-            onDoubleClick={(event) => {
-              if (node.kind !== "text") return
-              event.stopPropagation()
-              onSelect(node.id)
-              setEditingId(node.id)
-            }}
-            onPointerDown={(event) => {
-              if (editingId === node.id) return
-              const parent = event.currentTarget.parentElement
-              if (!parent) return
-              onGestureStart()
-              const rect = parent.getBoundingClientRect()
-              const startX = ((event.clientX - rect.left) / rect.width) * 182
-              const dx = startX - node.x
-              const move = (next: PointerEvent) => {
-                const x = snapMm(
-                  ((next.clientX - rect.left) / rect.width) * 182 - dx
-                )
-                onChange(node.id, { x: Math.max(0, x) })
-              }
-              const up = () => {
-                window.removeEventListener("pointermove", move)
-                window.removeEventListener("pointerup", up)
-                onGestureEnd()
-              }
-              window.addEventListener("pointermove", move)
-              window.addEventListener("pointerup", up)
-            }}
-          >
-            {editingId === node.id && node.kind === "text" ? (
-              <CanvasTextEditor
-                node={node}
-                onChange={(text) => {
-                  if (!textGesture.current) {
-                    textGesture.current = true
-                    onGestureStart()
-                  }
-                  onChange(node.id, { text })
-                }}
-                onStyleChange={(patch) =>
-                  onChange(node.id, {
-                    style: { ...resolvedNodeStyle(node.style), ...patch },
-                  })
-                }
-                onDone={() => {
-                  endTextGesture()
-                  setEditingId(null)
-                }}
-                onGestureStart={onGestureStart}
-                onGestureEnd={onGestureEnd}
-              />
-            ) : (
-              <div className="pointer-events-none relative h-full w-full">
-                <CanvasNodeView
-                  node={{ ...node, x: 0, y: 0 }}
-                  pack={pack}
-                  packKind={packKind}
-                  record={record}
-                  letterhead={letterhead}
-                  row={row}
-                />
-              </div>
-            )}
-          </div>
-        ))}
-      </div>
     </div>
   )
 }

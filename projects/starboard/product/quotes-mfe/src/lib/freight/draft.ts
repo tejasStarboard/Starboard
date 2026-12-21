@@ -103,6 +103,7 @@ export function quoteDetailToFormValues(
 
   return {
     customerName: detail.quote.customerNameSnapshot ?? "",
+    customerCompanyId: detail.quote.customerCompanyId ?? "",
     companyType: (companyTypeValues.includes(
       companyType as (typeof companyTypeValues)[number]
     )
@@ -129,6 +130,7 @@ export function buildSavePayload(
 ) {
   return {
     subject: detail.rfq.subject,
+    customerCompanyId: value.customerCompanyId || null,
     customerNameSnapshot: value.customerName || null,
     customerCompanyType: value.companyType || null,
     incoterm: value.incoterm || null,

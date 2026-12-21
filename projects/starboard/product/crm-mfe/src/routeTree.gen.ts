@@ -10,33 +10,234 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AccountsAccountIdRouteImport } from './routes/accounts.$accountId'
+import { Route as ActivitiesIndexRouteImport } from './routes/activities.index'
+import { Route as ActivitiesActivityIdRouteImport } from './routes/activities.$activityId'
+import { Route as CampaignsIndexRouteImport } from './routes/campaigns.index'
+import { Route as CampaignsCampaignIdRouteImport } from './routes/campaigns.$campaignId'
+import { Route as CasesIndexRouteImport } from './routes/cases.index'
+import { Route as CasesCaseIdRouteImport } from './routes/cases.$caseId'
+import { Route as ContactsIndexRouteImport } from './routes/contacts.index'
+import { Route as ContactsContactIdRouteImport } from './routes/contacts.$contactId'
+import { Route as LeadsIndexRouteImport } from './routes/leads.index'
+import { Route as LeadsLeadIdRouteImport } from './routes/leads.$leadId'
+import { Route as OpportunitiesIndexRouteImport } from './routes/opportunities.index'
+import { Route as OpportunitiesOpportunityIdRouteImport } from './routes/opportunities.$opportunityId'
+import { Route as RateRequestsIndexRouteImport } from './routes/rate-requests.index'
+import { Route as RateRequestsRateRequestIdRouteImport } from './routes/rate-requests.$rateRequestId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AccountsAccountIdRoute = AccountsAccountIdRouteImport.update({
+  id: '/accounts/$accountId',
+  path: '/accounts/$accountId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ActivitiesIndexRoute = ActivitiesIndexRouteImport.update({
+  id: '/activities/',
+  path: '/activities/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ActivitiesActivityIdRoute = ActivitiesActivityIdRouteImport.update({
+  id: '/activities/$activityId',
+  path: '/activities/$activityId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CampaignsIndexRoute = CampaignsIndexRouteImport.update({
+  id: '/campaigns/',
+  path: '/campaigns/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CampaignsCampaignIdRoute = CampaignsCampaignIdRouteImport.update({
+  id: '/campaigns/$campaignId',
+  path: '/campaigns/$campaignId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CasesIndexRoute = CasesIndexRouteImport.update({
+  id: '/cases/',
+  path: '/cases/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CasesCaseIdRoute = CasesCaseIdRouteImport.update({
+  id: '/cases/$caseId',
+  path: '/cases/$caseId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactsIndexRoute = ContactsIndexRouteImport.update({
+  id: '/contacts/',
+  path: '/contacts/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactsContactIdRoute = ContactsContactIdRouteImport.update({
+  id: '/contacts/$contactId',
+  path: '/contacts/$contactId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LeadsIndexRoute = LeadsIndexRouteImport.update({
+  id: '/leads/',
+  path: '/leads/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LeadsLeadIdRoute = LeadsLeadIdRouteImport.update({
+  id: '/leads/$leadId',
+  path: '/leads/$leadId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OpportunitiesIndexRoute = OpportunitiesIndexRouteImport.update({
+  id: '/opportunities/',
+  path: '/opportunities/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OpportunitiesOpportunityIdRoute =
+  OpportunitiesOpportunityIdRouteImport.update({
+    id: '/opportunities/$opportunityId',
+    path: '/opportunities/$opportunityId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const RateRequestsIndexRoute = RateRequestsIndexRouteImport.update({
+  id: '/rate-requests/',
+  path: '/rate-requests/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RateRequestsRateRequestIdRoute =
+  RateRequestsRateRequestIdRouteImport.update({
+    id: '/rate-requests/$rateRequestId',
+    path: '/rate-requests/$rateRequestId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/accounts/$accountId': typeof AccountsAccountIdRoute
+  '/activities/$activityId': typeof ActivitiesActivityIdRoute
+  '/campaigns/$campaignId': typeof CampaignsCampaignIdRoute
+  '/cases/$caseId': typeof CasesCaseIdRoute
+  '/contacts/$contactId': typeof ContactsContactIdRoute
+  '/leads/$leadId': typeof LeadsLeadIdRoute
+  '/opportunities/$opportunityId': typeof OpportunitiesOpportunityIdRoute
+  '/rate-requests/$rateRequestId': typeof RateRequestsRateRequestIdRoute
+  '/activities/': typeof ActivitiesIndexRoute
+  '/campaigns/': typeof CampaignsIndexRoute
+  '/cases/': typeof CasesIndexRoute
+  '/contacts/': typeof ContactsIndexRoute
+  '/leads/': typeof LeadsIndexRoute
+  '/opportunities/': typeof OpportunitiesIndexRoute
+  '/rate-requests/': typeof RateRequestsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/accounts/$accountId': typeof AccountsAccountIdRoute
+  '/activities/$activityId': typeof ActivitiesActivityIdRoute
+  '/campaigns/$campaignId': typeof CampaignsCampaignIdRoute
+  '/cases/$caseId': typeof CasesCaseIdRoute
+  '/contacts/$contactId': typeof ContactsContactIdRoute
+  '/leads/$leadId': typeof LeadsLeadIdRoute
+  '/opportunities/$opportunityId': typeof OpportunitiesOpportunityIdRoute
+  '/rate-requests/$rateRequestId': typeof RateRequestsRateRequestIdRoute
+  '/activities': typeof ActivitiesIndexRoute
+  '/campaigns': typeof CampaignsIndexRoute
+  '/cases': typeof CasesIndexRoute
+  '/contacts': typeof ContactsIndexRoute
+  '/leads': typeof LeadsIndexRoute
+  '/opportunities': typeof OpportunitiesIndexRoute
+  '/rate-requests': typeof RateRequestsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/accounts/$accountId': typeof AccountsAccountIdRoute
+  '/activities/$activityId': typeof ActivitiesActivityIdRoute
+  '/campaigns/$campaignId': typeof CampaignsCampaignIdRoute
+  '/cases/$caseId': typeof CasesCaseIdRoute
+  '/contacts/$contactId': typeof ContactsContactIdRoute
+  '/leads/$leadId': typeof LeadsLeadIdRoute
+  '/opportunities/$opportunityId': typeof OpportunitiesOpportunityIdRoute
+  '/rate-requests/$rateRequestId': typeof RateRequestsRateRequestIdRoute
+  '/activities/': typeof ActivitiesIndexRoute
+  '/campaigns/': typeof CampaignsIndexRoute
+  '/cases/': typeof CasesIndexRoute
+  '/contacts/': typeof ContactsIndexRoute
+  '/leads/': typeof LeadsIndexRoute
+  '/opportunities/': typeof OpportunitiesIndexRoute
+  '/rate-requests/': typeof RateRequestsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/accounts/$accountId'
+    | '/activities/$activityId'
+    | '/campaigns/$campaignId'
+    | '/cases/$caseId'
+    | '/contacts/$contactId'
+    | '/leads/$leadId'
+    | '/opportunities/$opportunityId'
+    | '/rate-requests/$rateRequestId'
+    | '/activities/'
+    | '/campaigns/'
+    | '/cases/'
+    | '/contacts/'
+    | '/leads/'
+    | '/opportunities/'
+    | '/rate-requests/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/accounts/$accountId'
+    | '/activities/$activityId'
+    | '/campaigns/$campaignId'
+    | '/cases/$caseId'
+    | '/contacts/$contactId'
+    | '/leads/$leadId'
+    | '/opportunities/$opportunityId'
+    | '/rate-requests/$rateRequestId'
+    | '/activities'
+    | '/campaigns'
+    | '/cases'
+    | '/contacts'
+    | '/leads'
+    | '/opportunities'
+    | '/rate-requests'
+  id:
+    | '__root__'
+    | '/'
+    | '/accounts/$accountId'
+    | '/activities/$activityId'
+    | '/campaigns/$campaignId'
+    | '/cases/$caseId'
+    | '/contacts/$contactId'
+    | '/leads/$leadId'
+    | '/opportunities/$opportunityId'
+    | '/rate-requests/$rateRequestId'
+    | '/activities/'
+    | '/campaigns/'
+    | '/cases/'
+    | '/contacts/'
+    | '/leads/'
+    | '/opportunities/'
+    | '/rate-requests/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AccountsAccountIdRoute: typeof AccountsAccountIdRoute
+  ActivitiesActivityIdRoute: typeof ActivitiesActivityIdRoute
+  CampaignsCampaignIdRoute: typeof CampaignsCampaignIdRoute
+  CasesCaseIdRoute: typeof CasesCaseIdRoute
+  ContactsContactIdRoute: typeof ContactsContactIdRoute
+  LeadsLeadIdRoute: typeof LeadsLeadIdRoute
+  OpportunitiesOpportunityIdRoute: typeof OpportunitiesOpportunityIdRoute
+  RateRequestsRateRequestIdRoute: typeof RateRequestsRateRequestIdRoute
+  ActivitiesIndexRoute: typeof ActivitiesIndexRoute
+  CampaignsIndexRoute: typeof CampaignsIndexRoute
+  CasesIndexRoute: typeof CasesIndexRoute
+  ContactsIndexRoute: typeof ContactsIndexRoute
+  LeadsIndexRoute: typeof LeadsIndexRoute
+  OpportunitiesIndexRoute: typeof OpportunitiesIndexRoute
+  RateRequestsIndexRoute: typeof RateRequestsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +249,131 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/accounts/$accountId': {
+      id: '/accounts/$accountId'
+      path: '/accounts/$accountId'
+      fullPath: '/accounts/$accountId'
+      preLoaderRoute: typeof AccountsAccountIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/activities/': {
+      id: '/activities/'
+      path: '/activities'
+      fullPath: '/activities/'
+      preLoaderRoute: typeof ActivitiesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/activities/$activityId': {
+      id: '/activities/$activityId'
+      path: '/activities/$activityId'
+      fullPath: '/activities/$activityId'
+      preLoaderRoute: typeof ActivitiesActivityIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/campaigns/': {
+      id: '/campaigns/'
+      path: '/campaigns'
+      fullPath: '/campaigns/'
+      preLoaderRoute: typeof CampaignsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/campaigns/$campaignId': {
+      id: '/campaigns/$campaignId'
+      path: '/campaigns/$campaignId'
+      fullPath: '/campaigns/$campaignId'
+      preLoaderRoute: typeof CampaignsCampaignIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cases/': {
+      id: '/cases/'
+      path: '/cases'
+      fullPath: '/cases/'
+      preLoaderRoute: typeof CasesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cases/$caseId': {
+      id: '/cases/$caseId'
+      path: '/cases/$caseId'
+      fullPath: '/cases/$caseId'
+      preLoaderRoute: typeof CasesCaseIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contacts/': {
+      id: '/contacts/'
+      path: '/contacts'
+      fullPath: '/contacts/'
+      preLoaderRoute: typeof ContactsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contacts/$contactId': {
+      id: '/contacts/$contactId'
+      path: '/contacts/$contactId'
+      fullPath: '/contacts/$contactId'
+      preLoaderRoute: typeof ContactsContactIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/leads/': {
+      id: '/leads/'
+      path: '/leads'
+      fullPath: '/leads/'
+      preLoaderRoute: typeof LeadsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/leads/$leadId': {
+      id: '/leads/$leadId'
+      path: '/leads/$leadId'
+      fullPath: '/leads/$leadId'
+      preLoaderRoute: typeof LeadsLeadIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/opportunities/': {
+      id: '/opportunities/'
+      path: '/opportunities'
+      fullPath: '/opportunities/'
+      preLoaderRoute: typeof OpportunitiesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/opportunities/$opportunityId': {
+      id: '/opportunities/$opportunityId'
+      path: '/opportunities/$opportunityId'
+      fullPath: '/opportunities/$opportunityId'
+      preLoaderRoute: typeof OpportunitiesOpportunityIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rate-requests/': {
+      id: '/rate-requests/'
+      path: '/rate-requests'
+      fullPath: '/rate-requests/'
+      preLoaderRoute: typeof RateRequestsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rate-requests/$rateRequestId': {
+      id: '/rate-requests/$rateRequestId'
+      path: '/rate-requests/$rateRequestId'
+      fullPath: '/rate-requests/$rateRequestId'
+      preLoaderRoute: typeof RateRequestsRateRequestIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AccountsAccountIdRoute: AccountsAccountIdRoute,
+  ActivitiesActivityIdRoute: ActivitiesActivityIdRoute,
+  CampaignsCampaignIdRoute: CampaignsCampaignIdRoute,
+  CasesCaseIdRoute: CasesCaseIdRoute,
+  ContactsContactIdRoute: ContactsContactIdRoute,
+  LeadsLeadIdRoute: LeadsLeadIdRoute,
+  OpportunitiesOpportunityIdRoute: OpportunitiesOpportunityIdRoute,
+  RateRequestsRateRequestIdRoute: RateRequestsRateRequestIdRoute,
+  ActivitiesIndexRoute: ActivitiesIndexRoute,
+  CampaignsIndexRoute: CampaignsIndexRoute,
+  CasesIndexRoute: CasesIndexRoute,
+  ContactsIndexRoute: ContactsIndexRoute,
+  LeadsIndexRoute: LeadsIndexRoute,
+  OpportunitiesIndexRoute: OpportunitiesIndexRoute,
+  RateRequestsIndexRoute: RateRequestsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

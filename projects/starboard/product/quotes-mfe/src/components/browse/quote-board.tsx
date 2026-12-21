@@ -76,7 +76,7 @@ export function QuoteBoard({
         {columns.slice(0, 4).map((status) => (
           <div
             key={status}
-            className="flex h-full w-72 shrink-0 flex-col gap-2"
+            className="flex h-full w-[min(18rem,calc(100vw-2.5rem))] shrink-0 flex-col gap-2"
           >
             <Skeleton className="h-5 w-32" />
             <Skeleton className="min-h-0 w-full flex-1" />

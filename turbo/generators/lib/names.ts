@@ -46,7 +46,7 @@ export function pascalCase(name: string) {
   return titleCase(name).replace(/\s/g, "")
 }
 
-/** kebab-case → camelCase for JS identifiers (`rate-management-mfe` → `rateManagementMfe`). */
+/** kebab-case → camelCase for JS identifiers (`catalog-mfe` → `catalogMfe`). */
 export function camelCase(name: string) {
   const pascal = pascalCase(name)
   return pascal.charAt(0).toLowerCase() + pascal.slice(1)

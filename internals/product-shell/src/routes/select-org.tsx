@@ -83,7 +83,7 @@ function SelectOrgPage() {
   }
 
   return (
-    <div className="mx-auto flex min-h-svh w-full max-w-sm flex-col justify-center gap-4 p-8">
+    <div className="mx-auto flex min-h-svh w-full max-w-sm flex-col justify-center gap-4 p-4 sm:p-8">
       <div className="flex flex-col gap-1">
         <h1 className="text-lg font-medium">Waiting for an invite</h1>
         <p className="text-sm text-muted-foreground">

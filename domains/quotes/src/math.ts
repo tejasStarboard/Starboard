@@ -35,6 +35,17 @@ export function formatAmount(
   return roundCents(parseNumeric(value)).toFixed(2)
 }
 
+/** Format a quantity for display/edit as a whole number. Empty input returns `"1"`. */
+export function formatQuantity(
+  value: string | number | null | undefined
+): string {
+  if (value == null) return "1"
+  if (typeof value === "string" && !value.trim()) return "1"
+  const amount = parseNumeric(value)
+  if (!Number.isFinite(amount)) return "1"
+  return String(Math.max(0, Math.round(amount)))
+}
+
 export function formatMoney(
   amount: number,
   currency: string,

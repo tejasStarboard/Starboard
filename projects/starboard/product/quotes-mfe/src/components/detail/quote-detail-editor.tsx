@@ -222,7 +222,7 @@ export function QuoteDetailEditor({
       <QuoteDetailLayout
         main={
           <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden">
-            <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-6">
+            <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-4 md:p-6">
               <form.Subscribe selector={(state) => state.values.lanes}>
                 {(allLanes) => (
                   <LaneTabs
@@ -263,27 +263,22 @@ export function QuoteDetailEditor({
                   return {
                     serviceMode: lane?.primaryServiceType ?? "fcl",
                     equipmentTypes,
+                    origin: lane?.origin?.trim() || null,
+                    destination: lane?.destination?.trim() || null,
                   }
                 }}
               >
-                {({ serviceMode, equipmentTypes }) => (
+                {({ serviceMode, equipmentTypes, origin, destination }) => (
                   <RateOptionsSection
                     key={selectedLaneKey}
+                    quoteId={quoteId}
                     lines={chargeRows}
                     legs={selectedLaneDetail?.legs ?? null}
                     currency={detail.quote.displayCurrency}
                     serviceMode={serviceMode}
                     equipmentTypes={equipmentTypes}
-                    origin={
-                      selectedLaneDetail?.originName ??
-                      selectedLaneDetail?.originCode ??
-                      null
-                    }
-                    destination={
-                      selectedLaneDetail?.destinationName ??
-                      selectedLaneDetail?.destinationCode ??
-                      null
-                    }
+                    origin={origin}
+                    destination={destination}
                     carrierName={selectedLeg?.carrierNameSnapshot ?? null}
                     transitDaysMin={selectedLeg?.transitDaysMin ?? null}
                     transitDaysMax={selectedLeg?.transitDaysMax ?? null}
