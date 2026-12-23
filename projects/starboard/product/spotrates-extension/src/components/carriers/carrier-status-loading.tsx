@@ -1,3 +1,9 @@
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemGroup,
+} from "@workspace/ui/components/item"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { Spinner } from "@workspace/ui/components/spinner"
 
@@ -14,20 +20,22 @@ export function CarrierStatusLoading({
         <Spinner />
         Checking logins…
       </div>
-      <ul className="overflow-hidden border border-border">
+      <ItemGroup className="gap-0 overflow-hidden border border-border">
         {carriers.map((carrier) => (
-          <li
+          <Item
             key={carrier.id}
-            className="flex items-center justify-between gap-3 border-t border-border px-3 py-2.5 first:border-t-0"
+            className="rounded-none border-x-0 border-t border-b-0 border-border first:border-t-0"
           >
-            <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+            <ItemContent className="gap-1.5">
               <Skeleton className="h-4 w-24" />
               <Skeleton className="h-3 w-32" />
-            </div>
-            <Skeleton className="h-7 w-16" />
-          </li>
+            </ItemContent>
+            <ItemActions>
+              <Skeleton className="h-7 w-16" />
+            </ItemActions>
+          </Item>
         ))}
-      </ul>
+      </ItemGroup>
     </div>
   )
 }

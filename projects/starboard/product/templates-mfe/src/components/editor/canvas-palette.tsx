@@ -9,6 +9,7 @@ import {
 import type { PackCatalog } from "@workspace/quotes"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
+import { Label } from "@workspace/ui/components/label"
 import { ScrollArea } from "@workspace/ui/components/scroll-area"
 import { useMemo, useState } from "react"
 
@@ -62,7 +63,7 @@ export function CanvasPalette({
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="border-b p-3">
-        <p className="mb-2 text-xs font-medium">Objects</p>
+        <Label className="mb-2">Objects</Label>
         <div className="grid grid-cols-2 gap-1.5">
           <Button
             size="sm"
@@ -109,7 +110,7 @@ export function CanvasPalette({
         </div>
       </div>
       <div className="border-b p-3">
-        <p className="mb-2 text-xs font-medium">Sections</p>
+        <Label className="mb-2">Sections</Label>
         <div className="flex flex-col gap-1">
           {sections.map((section) => (
             <Button
@@ -125,8 +126,11 @@ export function CanvasPalette({
         </div>
       </div>
       <div className="flex min-h-0 flex-1 flex-col p-3">
-        <p className="mb-2 text-xs font-medium">Data connectors</p>
+        <Label className="mb-2" htmlFor="connector-search">
+          Data connectors
+        </Label>
         <Input
+          id="connector-search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Search fields"

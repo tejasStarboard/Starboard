@@ -20,6 +20,13 @@ import {
 } from "@workspace/ui/components/dropdown-menu"
 import { Field, FieldLabel } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
+import {
+  Item,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemTitle,
+} from "@workspace/ui/components/item"
 import { useCallback, useMemo, useState } from "react"
 
 import { apiFetch } from "@/lib/api"
@@ -236,25 +243,22 @@ export function SuperadminMenu() {
             value={orgQuery}
             onChange={(e) => setOrgQuery(e.target.value)}
           />
-          <ul className="max-h-64 space-y-1 overflow-auto">
+          <ItemGroup className="max-h-64 gap-1 overflow-auto">
             {filteredOrgs.map((org) => (
-              <li key={org.id}>
-                <Button
-                  variant="ghost"
-                  className="h-auto w-full justify-start px-2 py-2"
-                  disabled={busy}
-                  onClick={() => void switchOrg(org.id)}
-                >
-                  <span className="flex flex-col items-start text-left">
-                    <span className="text-sm font-medium">{org.name}</span>
-                    <span className="text-xs text-muted-foreground">
-                      {org.slug}
-                    </span>
-                  </span>
-                </Button>
-              </li>
+              <Item
+                key={org.id}
+                size="sm"
+                className="cursor-pointer"
+                render={<button type="button" disabled={busy} />}
+                onClick={() => void switchOrg(org.id)}
+              >
+                <ItemContent>
+                  <ItemTitle className="text-sm">{org.name}</ItemTitle>
+                  <ItemDescription>{org.slug}</ItemDescription>
+                </ItemContent>
+              </Item>
             ))}
-          </ul>
+          </ItemGroup>
         </DialogContent>
       </Dialog>
 
@@ -275,21 +279,22 @@ export function SuperadminMenu() {
                 value={orgQuery}
                 onChange={(e) => setOrgQuery(e.target.value)}
               />
-              <ul className="max-h-28 space-y-1 overflow-auto">
+              <ItemGroup className="max-h-28 gap-1 overflow-auto">
                 {filteredOrgs.map((org) => (
-                  <li key={org.id}>
-                    <Button
-                      variant={selectedOrgId === org.id ? "secondary" : "ghost"}
-                      size="sm"
-                      className="w-full justify-start"
-                      disabled={busy}
-                      onClick={() => void loadMembersForOrg(org.id)}
-                    >
-                      {org.name}
-                    </Button>
-                  </li>
+                  <Item
+                    key={org.id}
+                    size="xs"
+                    variant={selectedOrgId === org.id ? "muted" : "default"}
+                    className="cursor-pointer"
+                    render={<button type="button" disabled={busy} />}
+                    onClick={() => void loadMembersForOrg(org.id)}
+                  >
+                    <ItemContent>
+                      <ItemTitle>{org.name}</ItemTitle>
+                    </ItemContent>
+                  </Item>
                 ))}
-              </ul>
+              </ItemGroup>
             </Field>
             {selectedOrgId ? (
               <Field>
@@ -300,27 +305,27 @@ export function SuperadminMenu() {
                   value={memberQuery}
                   onChange={(e) => setMemberQuery(e.target.value)}
                 />
-                <ul className="max-h-40 space-y-1 overflow-auto">
+                <ItemGroup className="max-h-40 gap-1 overflow-auto">
                   {filteredMembers.map((member) => (
-                    <li key={member.memberId}>
-                      <Button
-                        variant="ghost"
-                        className="h-auto w-full justify-start px-2 py-2"
-                        disabled={busy}
-                        onClick={() => void impersonate(member)}
-                      >
-                        <span className="flex flex-col items-start text-left">
-                          <span className="text-sm font-medium">
-                            {member.name || member.email || member.userId}
-                          </span>
-                          <span className="text-xs text-muted-foreground">
-                            {member.email} · {member.roleName}
-                          </span>
-                        </span>
-                      </Button>
-                    </li>
+                    <Item
+                      key={member.memberId}
+                      size="sm"
+                      className="cursor-pointer"
+                      render={<button type="button" disabled={busy} />}
+                      onClick={() => void impersonate(member)}
+                    >
+                      <ItemContent>
+                        <ItemTitle className="text-sm">
+                          {member.name || member.email || member.userId}
+                        </ItemTitle>
+                        {member.email ? (
+                          <ItemDescription>{member.email}</ItemDescription>
+                        ) : null}
+                        <ItemDescription>{member.roleName}</ItemDescription>
+                      </ItemContent>
+                    </Item>
                   ))}
-                </ul>
+                </ItemGroup>
               </Field>
             ) : null}
           </div>

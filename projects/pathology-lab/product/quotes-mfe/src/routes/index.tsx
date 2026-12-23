@@ -8,6 +8,20 @@ import {
 } from "@pathology-lab/quotes"
 import { toast, useQueryErrorToast } from "@workspace/shell-kit"
 import { Button } from "@workspace/ui/components/button"
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@workspace/ui/components/empty"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@workspace/ui/components/table"
 
 import { createQuote, listQuotes } from "@/lib/quotes-api"
 
@@ -62,26 +76,33 @@ function QuoteListPage() {
       </header>
       <div className="min-h-0 flex-1 overflow-auto">
         {quotesQuery.isLoading ? (
-          <p className="p-4 text-sm text-muted-foreground">Loading quotes…</p>
-        ) : items.length === 0 ? (
-          <p className="p-4 text-sm text-muted-foreground">
-            No quotes yet. Create one to add a client, tests, and fees.
+          <p className="p-4 text-sm text-muted-foreground" role="status">
+            Loading quotes…
           </p>
+        ) : items.length === 0 ? (
+          <Empty className="p-6">
+            <EmptyHeader>
+              <EmptyTitle>No quotes yet</EmptyTitle>
+              <EmptyDescription>
+                Create one to add a client, tests, and fees.
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
         ) : (
-          <table className="w-full text-left text-sm">
-            <thead className="border-b text-xs text-muted-foreground">
-              <tr>
-                <th className="px-4 py-2 font-medium">Quote</th>
-                <th className="px-4 py-2 font-medium">Client</th>
-                <th className="px-4 py-2 font-medium">Status</th>
-                <th className="px-4 py-2 font-medium">Total</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="px-4">Quote</TableHead>
+                <TableHead className="px-4">Client</TableHead>
+                <TableHead className="px-4">Status</TableHead>
+                <TableHead className="px-4">Total</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {items.map((item) => (
-                <tr
+                <TableRow
                   key={item.id}
-                  className="cursor-pointer border-b hover:bg-muted/40"
+                  className="cursor-pointer"
                   onClick={() =>
                     void navigate({
                       to: "/$quoteId",
@@ -89,28 +110,30 @@ function QuoteListPage() {
                     })
                   }
                 >
-                  <td className="px-4 py-2 font-mono text-xs">
-                    {item.quoteNumber}
-                    <span className="ml-2 text-muted-foreground">
-                      {item.shortId}
-                    </span>
-                  </td>
-                  <td className="px-4 py-2">
+                  <TableCell className="px-4 font-mono text-xs">
+                    <div className="flex flex-col gap-0.5">
+                      <span>{item.quoteNumber}</span>
+                      <span className="text-muted-foreground">
+                        {item.shortId}
+                      </span>
+                    </div>
+                  </TableCell>
+                  <TableCell className="px-4">
                     {item.customerNameSnapshot || "Untitled client"}
-                  </td>
-                  <td className="px-4 py-2">
+                  </TableCell>
+                  <TableCell className="px-4">
                     {formatQuoteStatusLabel(item.status)}
-                  </td>
-                  <td className="px-4 py-2 tabular-nums">
+                  </TableCell>
+                  <TableCell className="px-4 tabular-nums">
                     {formatMoney(
                       parseNumeric(item.totalSellAmount),
                       item.displayCurrency
                     )}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         )}
       </div>
     </div>

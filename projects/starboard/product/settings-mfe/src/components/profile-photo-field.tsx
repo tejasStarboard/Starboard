@@ -13,6 +13,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/dialog"
+import {
+  ItemContent,
+  ItemDescription,
+  ItemTitle,
+} from "@workspace/ui/components/item"
 import { Separator } from "@workspace/ui/components/separator"
 import { useRef, useState, type ChangeEvent } from "react"
 
@@ -81,13 +86,11 @@ export function ProfilePhotoField({
           </AvatarFallback>
         </Avatar>
       </Button>
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium">{name.trim() || email}</p>
-        <p className="truncate text-xs text-muted-foreground">{email}</p>
-        {uploading ? (
-          <p className="mt-1 text-xs text-muted-foreground">Uploading…</p>
-        ) : null}
-      </div>
+      <ItemContent className="min-w-0 flex-1">
+        <ItemTitle className="text-sm">{name.trim() || email}</ItemTitle>
+        <ItemDescription className="truncate">{email}</ItemDescription>
+        {uploading ? <ItemDescription>Uploading…</ItemDescription> : null}
+      </ItemContent>
 
       <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
         <DialogContent className="gap-0 p-0 sm:max-w-sm" showCloseButton>

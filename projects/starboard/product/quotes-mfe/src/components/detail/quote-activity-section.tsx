@@ -1,6 +1,12 @@
 import { formatQuoteEventType, QUOTE_EVENT_TYPES } from "@workspace/quotes"
 import { Button } from "@workspace/ui/components/button"
 import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@workspace/ui/components/empty"
+import {
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
@@ -10,6 +16,7 @@ import {
   ItemActions,
   ItemContent,
   ItemGroup,
+  ItemDescription,
   ItemMedia,
   ItemTitle,
 } from "@workspace/ui/components/item"
@@ -207,13 +214,13 @@ export function ActivitySection({
                             className="shrink-0"
                           />
                           <div className="min-w-0 space-y-0.5">
-                            <p className="truncate text-sm font-medium">
+                            <ItemTitle className="text-sm">
                               {actor.name}
-                            </p>
+                            </ItemTitle>
                             {actor.email ? (
-                              <p className="truncate text-muted-foreground">
+                              <ItemDescription className="truncate">
                                 {actor.email}
-                              </p>
+                              </ItemDescription>
                             ) : null}
                           </div>
                         </div>
@@ -236,11 +243,23 @@ export function ActivitySection({
       ) : null}
 
       {!hasActivity ? (
-        <p className="px-1 text-sm text-muted-foreground">No activity yet.</p>
+        <Empty className="border-0 p-2">
+          <EmptyHeader>
+            <EmptyTitle>No activity yet</EmptyTitle>
+            <EmptyDescription>
+              Quote changes appear here after you save.
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
       ) : !hasVisible ? (
-        <p className="px-1 text-sm text-muted-foreground">
-          No activity matches these filters.
-        </p>
+        <Empty className="border-0 p-2">
+          <EmptyHeader>
+            <EmptyTitle>No activity matches these filters</EmptyTitle>
+            <EmptyDescription>
+              Clear the filters to see every event.
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
       ) : null}
 
       {supersedesQuoteId ? (

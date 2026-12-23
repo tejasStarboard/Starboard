@@ -3,9 +3,23 @@ import { createFileRoute } from "@tanstack/react-router"
 import { toast, useQueryErrorToast } from "@workspace/shell-kit"
 import { Button } from "@workspace/ui/components/button"
 import { Checkbox } from "@workspace/ui/components/checkbox"
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@workspace/ui/components/empty"
 import { Field, FieldLabel } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@workspace/ui/components/table"
 import { useState } from "react"
 
 import { SettingsPage } from "@/components/settings-page"
@@ -83,39 +97,48 @@ function QuoteToolSettingsPage() {
         </Field>
 
         {query.isPending ? (
-          <p className="text-sm text-muted-foreground">Loading…</p>
-        ) : !items || items.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            No tiers yet. Quotes fall back to a 10% default margin.
+          <p className="text-sm text-muted-foreground" role="status">
+            Loading…
           </p>
+        ) : !items || items.length === 0 ? (
+          <Empty className="border p-6">
+            <EmptyHeader>
+              <EmptyTitle>No tiers yet</EmptyTitle>
+              <EmptyDescription>
+                Quotes fall back to a 10% default margin.
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
         ) : (
-          <div className="overflow-hidden rounded-lg border">
-            <table className="w-full text-sm">
-              <thead className="border-b bg-muted/40 text-left text-muted-foreground">
-                <tr>
-                  <th className="px-3 py-2 font-medium">Name</th>
-                  <th className="px-3 py-2 font-medium">Mode</th>
-                  <th className="px-3 py-2 text-right font-medium">Value</th>
-                  <th className="px-3 py-2 font-medium">Default</th>
-                </tr>
-              </thead>
-              <tbody>
+          <div className="overflow-hidden border">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="px-3">Name</TableHead>
+                  <TableHead className="px-3">Mode</TableHead>
+                  <TableHead className="px-3 text-right">Value</TableHead>
+                  <TableHead className="px-3">Default</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {items.map((tier) => (
-                  <tr key={tier.id} className="border-b last:border-0">
-                    <td className="px-3 py-2 font-medium">{tier.name}</td>
-                    <td className="px-3 py-2 text-muted-foreground">
+                  <TableRow key={tier.id}>
+                    <TableCell className="px-3 font-medium">
+                      {tier.name}
+                    </TableCell>
+                    <TableCell className="px-3 text-muted-foreground">
                       {tier.marginMode}
-                    </td>
-                    <td className="px-3 py-2 text-right tabular-nums">
+                    </TableCell>
+                    <TableCell className="px-3 text-right tabular-nums">
                       {tier.marginValue}
-                    </td>
-                    <td className="px-3 py-2 text-muted-foreground">
+                    </TableCell>
+                    <TableCell className="px-3 text-muted-foreground">
                       {tier.isGlobalDefault ? "Yes" : "—"}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         )}
       </div>

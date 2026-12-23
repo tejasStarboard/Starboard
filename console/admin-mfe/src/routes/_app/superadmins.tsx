@@ -4,6 +4,7 @@ import { createFileRoute } from "@tanstack/react-router"
 import { toast, useQueryErrorToast } from "@workspace/shell-kit"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
+import { Field, FieldError, FieldLabel } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
 import { useMemo } from "react"
 
@@ -121,13 +122,8 @@ function SuperadminsPage() {
       >
         <grantForm.Field name="email">
           {(field) => (
-            <div className="flex min-w-[16rem] flex-1 flex-col gap-1.5">
-              <label
-                htmlFor="grant-email"
-                className="text-xs font-medium text-muted-foreground"
-              >
-                Grant by email
-              </label>
+            <Field className="min-w-[16rem] flex-1">
+              <FieldLabel htmlFor="grant-email">Grant by email</FieldLabel>
               <Input
                 id="grant-email"
                 type="email"
@@ -137,14 +133,14 @@ function SuperadminsPage() {
                 onChange={(event) => field.handleChange(event.target.value)}
               />
               {field.state.meta.errors[0] ? (
-                <p className="text-xs text-destructive">
+                <FieldError>
                   {typeof field.state.meta.errors[0] === "string"
                     ? field.state.meta.errors[0]
                     : (field.state.meta.errors[0].message ??
                       JSON.stringify(field.state.meta.errors[0]))}
-                </p>
+                </FieldError>
               ) : null}
-            </div>
+            </Field>
           )}
         </grantForm.Field>
         <grantForm.Subscribe selector={(state) => state.isSubmitting}>

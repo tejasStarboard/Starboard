@@ -1,4 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router"
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@workspace/ui/components/empty"
 import { useState } from "react"
 
 import { ManageCarrierAction } from "@/components/carriers/carrier-login-actions"
@@ -50,9 +56,16 @@ function CarriersPage() {
         modeCarriers.length > 0 ? (
           <CarrierStatusLoading carriers={modeCarriers} />
         ) : (
-          <p className="text-sm text-muted-foreground">
-            No carriers for {FREIGHT_MODE_LABELS[mode]}.
-          </p>
+          <Empty>
+            <EmptyHeader>
+              <EmptyTitle>
+                No carriers for {FREIGHT_MODE_LABELS[mode]}
+              </EmptyTitle>
+              <EmptyDescription>
+                Pick another mode to see carrier logins.
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
         )
       ) : list.visibleCarriers.length > 0 ? (
         <CarrierStatusList
@@ -71,11 +84,20 @@ function CarriersPage() {
           )}
         />
       ) : (
-        <p className="text-sm text-muted-foreground">
-          {visibleCarriers.length === 0
-            ? `No carriers for ${FREIGHT_MODE_LABELS[mode]}.`
-            : "No carriers match this search."}
-        </p>
+        <Empty>
+          <EmptyHeader>
+            <EmptyTitle>
+              {visibleCarriers.length === 0
+                ? `No carriers for ${FREIGHT_MODE_LABELS[mode]}`
+                : "No carriers match this search"}
+            </EmptyTitle>
+            <EmptyDescription>
+              {visibleCarriers.length === 0
+                ? "Pick another mode to see carrier logins."
+                : "Clear the search or filters to see every carrier."}
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
       )}
       <CarrierSignOutDialog
         carrier={pendingSignOut}

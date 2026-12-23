@@ -1,5 +1,13 @@
 import type { ReactNode } from "react"
 
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemTitle,
+} from "@workspace/ui/components/item"
+
 import { formatLastLogin } from "@/carriers/session-store"
 import type { CarrierSession } from "@/carriers/use-carrier-sessions"
 
@@ -10,19 +18,19 @@ type CarrierStatusRowProps = {
 
 export function CarrierStatusRow({ carrier, action }: CarrierStatusRowProps) {
   return (
-    <li className="flex items-center justify-between gap-3 border-t border-border px-3 py-2.5 first:border-t-0">
-      <div className="min-w-0">
-        <p className="truncate text-sm font-medium">{carrier.name}</p>
+    <Item className="rounded-none border-x-0 border-t border-b-0 border-border first:border-t-0">
+      <ItemContent>
+        <ItemTitle className="text-sm">{carrier.name}</ItemTitle>
         {carrier.status === "signed_in" &&
           (carrier.lastLoginAt ? (
-            <p className="mt-1 text-xs text-muted-foreground">
+            <ItemDescription>
               Last login {formatLastLogin(carrier.lastLoginAt)}
-            </p>
+            </ItemDescription>
           ) : (
-            <p className="mt-1 text-xs text-muted-foreground">Signed in</p>
+            <ItemDescription>Signed in</ItemDescription>
           ))}
-      </div>
-      {action}
-    </li>
+      </ItemContent>
+      {action ? <ItemActions>{action}</ItemActions> : null}
+    </Item>
   )
 }

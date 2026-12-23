@@ -3,6 +3,7 @@ import {
   BoatIcon,
   XCircleIcon,
 } from "@phosphor-icons/react"
+import { Button } from "@workspace/ui/components/button"
 import {
   Popover,
   PopoverContent,
@@ -15,9 +16,6 @@ import { SpotStatusPanel } from "@/components/status/spot-status-panel"
 import { useSpotSearch } from "@/hooks/use-spot-rates"
 import { spotRatesError, spotRatesSummary } from "@/lib/spot-rate-state"
 import { runFor } from "@/lib/spot-search-store"
-
-const ITEM =
-  "flex h-full items-center gap-1.5 px-1.5 hover:bg-muted hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring/50 focus-visible:outline-none aria-expanded:bg-muted aria-expanded:text-foreground"
 
 /** Spot rates in the shell's bottom bar, while a quote is on screen. */
 export function SpotStatusItem() {
@@ -35,7 +33,16 @@ export function SpotStatusItem() {
   return (
     <div className="flex h-full items-center self-stretch">
       <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger render={<button type="button" className={ITEM} />}>
+        <PopoverTrigger
+          render={
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              className="h-full rounded-none px-1.5"
+            />
+          }
+        >
           <BoatIcon className="size-3" />
           <span>Spot rates</span>
           <span className="text-foreground tabular-nums" aria-live="polite">
@@ -63,9 +70,11 @@ export function SpotStatusItem() {
           />
         </PopoverContent>
       </Popover>
-      <button
+      <Button
         type="button"
-        className={ITEM}
+        variant="ghost"
+        size="icon-xs"
+        className="h-full rounded-none"
         aria-label="Search spot rates"
         title="Search spot rates"
         onClick={() => {
@@ -81,7 +90,7 @@ export function SpotStatusItem() {
               : "size-3"
           }
         />
-      </button>
+      </Button>
       <InstallSpotRatesDialog
         open={installOpen}
         onOpenChange={setInstallOpen}

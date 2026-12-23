@@ -11,7 +11,21 @@ import {
 } from "@pathology-lab/quotes"
 import { toast } from "@workspace/shell-kit"
 import { Button } from "@workspace/ui/components/button"
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@workspace/ui/components/empty"
 import { Input } from "@workspace/ui/components/input"
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemTitle,
+} from "@workspace/ui/components/item"
 import { Label } from "@workspace/ui/components/label"
 import { NativeSelect } from "@workspace/ui/components/native-select"
 import { useMemo, useState } from "react"
@@ -144,8 +158,9 @@ export function QuoteDesk({ detail }: { detail: PathologyQuoteDetail }) {
           </p>
           <h1 className="font-mono text-sm">{detail.quote.quoteNumber}</h1>
           <p className="text-xs text-muted-foreground">
-            {detail.quote.shortId} · {detail.quote.status}
+            {detail.quote.shortId}
           </p>
+          <p className="text-xs text-muted-foreground">{detail.quote.status}</p>
         </div>
         <div className="flex items-center gap-3">
           <p className="text-sm tabular-nums">
@@ -262,23 +277,27 @@ export function QuoteDesk({ detail }: { detail: PathologyQuoteDetail }) {
           <section className="grid gap-2">
             <h2 className="text-sm font-medium">Lines</h2>
             {lines.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                Add a test, panel, or surcharge to price this quote.
-              </p>
+              <Empty className="border p-4">
+                <EmptyHeader>
+                  <EmptyTitle>No lines yet</EmptyTitle>
+                  <EmptyDescription>
+                    Add a test, panel, or surcharge to price this quote.
+                  </EmptyDescription>
+                </EmptyHeader>
+              </Empty>
             ) : (
-              <ul className="divide-y rounded-md border">
+              <ItemGroup className="gap-0 overflow-hidden border">
                 {lines.map((line, index) => (
-                  <li
+                  <Item
                     key={`${line.code}-${index}`}
-                    className="flex items-center justify-between gap-3 px-3 py-2 text-sm"
+                    className="rounded-none border-x-0 border-t border-b-0 first:border-t-0"
                   >
-                    <div>
-                      <p>{line.name}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {line.code} · {line.kind}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2">
+                    <ItemContent>
+                      <ItemTitle className="text-sm">{line.name}</ItemTitle>
+                      <ItemDescription>{line.code}</ItemDescription>
+                      <ItemDescription>{line.kind}</ItemDescription>
+                    </ItemContent>
+                    <ItemActions>
                       <Input
                         className="w-24"
                         value={String(line.sellAmount ?? "")}
@@ -305,10 +324,10 @@ export function QuoteDesk({ detail }: { detail: PathologyQuoteDetail }) {
                       >
                         Remove
                       </Button>
-                    </div>
-                  </li>
+                    </ItemActions>
+                  </Item>
                 ))}
-              </ul>
+              </ItemGroup>
             )}
           </section>
         </div>

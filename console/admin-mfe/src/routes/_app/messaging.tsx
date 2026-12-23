@@ -13,6 +13,7 @@ import {
   AlertDialogTitle,
 } from "@workspace/ui/components/alert-dialog"
 import { Button } from "@workspace/ui/components/button"
+import { Field, FieldLabel } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
 import { Switch } from "@workspace/ui/components/switch"
 import { useMemo, useState } from "react"
@@ -196,13 +197,14 @@ function BannerForm({ defaults }: { defaults: MessagingBanner }) {
         </form.Field>
         <form.Field name="enabled">
           {(field) => (
-            <label className="flex items-center gap-2 text-sm">
+            <Field orientation="horizontal">
               <Switch
+                id="banner-enabled"
                 checked={field.state.value}
                 onCheckedChange={(enabled) => field.handleChange(enabled)}
               />
-              Enabled
-            </label>
+              <FieldLabel htmlFor="banner-enabled">Enabled</FieldLabel>
+            </Field>
           )}
         </form.Field>
         <form.Subscribe selector={(state) => state.isSubmitting}>

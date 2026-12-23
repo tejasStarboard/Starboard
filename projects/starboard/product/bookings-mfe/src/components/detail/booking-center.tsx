@@ -1,5 +1,11 @@
 import type { BookingDetailRow, BookingFormSnapshot } from "@workspace/bookings"
 import { Badge } from "@workspace/ui/components/badge"
+import {
+  Item,
+  ItemContent,
+  ItemGroup,
+  ItemTitle,
+} from "@workspace/ui/components/item"
 
 import { BookingEditForm } from "@/components/detail/booking-edit-form"
 import {
@@ -44,8 +50,9 @@ export function BookingCenter({
               {bookingRouteTitle(booking)}
             </h3>
             <p className="text-xs text-muted-foreground">
-              {carrierLabel(booking.carrierSlug, form.extras)} · won quote
+              {carrierLabel(booking.carrierSlug, form.extras)}
             </p>
+            <p className="text-xs text-muted-foreground">Won quote</p>
           </div>
           <Badge variant="outline">{modeLabel(booking.mode)}</Badge>
         </div>
@@ -78,13 +85,15 @@ export function BookingCenter({
         <div className="border-t pt-4">
           <h3 className="mb-3 text-base font-medium">Cargo</h3>
           {cargoLines.length > 0 ? (
-            <ul className="flex flex-col gap-1.5">
+            <ItemGroup className="gap-1.5">
               {cargoLines.map((line) => (
-                <li key={line} className="text-sm">
-                  {line}
-                </li>
+                <Item key={line} size="xs" className="px-0">
+                  <ItemContent>
+                    <ItemTitle className="text-sm">{line}</ItemTitle>
+                  </ItemContent>
+                </Item>
               ))}
-            </ul>
+            </ItemGroup>
           ) : (
             <BookingFactList>
               <BookingFact

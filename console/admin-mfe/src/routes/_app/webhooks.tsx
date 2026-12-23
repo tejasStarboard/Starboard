@@ -3,6 +3,7 @@ import { createColumnHelper } from "@tanstack/react-table"
 import { createFileRoute } from "@tanstack/react-router"
 import { toast, useQueryErrorToast } from "@workspace/shell-kit"
 import { Button } from "@workspace/ui/components/button"
+import { Field, FieldLabel } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
 import { useMemo } from "react"
 
@@ -134,26 +135,28 @@ function WebhooksPage() {
       >
         <form.Field name="url">
           {(field) => (
-            <label className="flex min-w-[16rem] flex-1 flex-col gap-1.5 text-sm">
-              URL
+            <Field className="min-w-[16rem] flex-1">
+              <FieldLabel htmlFor="webhook-url">URL</FieldLabel>
               <Input
+                id="webhook-url"
                 value={field.state.value}
                 onBlur={field.handleBlur}
                 onChange={(e) => field.handleChange(e.target.value)}
               />
-            </label>
+            </Field>
           )}
         </form.Field>
         <form.Field name="secret">
           {(field) => (
-            <label className="flex min-w-[12rem] flex-col gap-1.5 text-sm">
-              Secret
+            <Field className="min-w-[12rem]">
+              <FieldLabel htmlFor="webhook-secret">Secret</FieldLabel>
               <Input
+                id="webhook-secret"
                 value={field.state.value}
                 onBlur={field.handleBlur}
                 onChange={(e) => field.handleChange(e.target.value)}
               />
-            </label>
+            </Field>
           )}
         </form.Field>
         <form.Subscribe selector={(state) => state.isSubmitting}>

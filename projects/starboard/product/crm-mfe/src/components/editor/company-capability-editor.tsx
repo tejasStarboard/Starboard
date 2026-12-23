@@ -6,6 +6,20 @@ import {
 } from "@workspace/crm"
 import { LANE_MODE_OPTIONS } from "@workspace/quotes"
 import { Button } from "@workspace/ui/components/button"
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@workspace/ui/components/empty"
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemTitle,
+} from "@workspace/ui/components/item"
 
 import { LocationCombobox } from "@/components/shared/location-combobox"
 import { OptionCombobox } from "@/components/shared/option-combobox"
@@ -56,10 +70,14 @@ export function CompanyCapabilityEditor({
         </Button>
       </div>
       {capabilities.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          No lane limits yet. This vendor stays eligible for every matching
-          service.
-        </p>
+        <Empty className="border p-4">
+          <EmptyHeader>
+            <EmptyTitle>No lane limits yet</EmptyTitle>
+            <EmptyDescription>
+              This vendor stays eligible for every matching service.
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
       ) : null}
       {capabilities.map((capability, index) => (
         <CapabilityRow
@@ -159,44 +177,50 @@ function ScopeList({
   return (
     <div className="flex flex-col gap-2">
       {scopes.length === 0 ? (
-        <p className="text-xs text-muted-foreground">
-          No country or location limits. This capability matches every lane.
-        </p>
+        <Empty className="border p-4">
+          <EmptyHeader>
+            <EmptyTitle>No country or location limits</EmptyTitle>
+            <EmptyDescription>
+              This capability matches every lane.
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
       ) : (
-        <ul className="flex flex-col gap-1">
+        <ItemGroup className="gap-1">
           {scopes.map((scope, index) => (
-            <li
-              key={`${scope.kind}-${scope.value}-${index}`}
-              className="flex items-center gap-2"
-            >
-              <span className="w-16 shrink-0 text-xs text-muted-foreground">
+            <Item key={`${scope.kind}-${scope.value}-${index}`} size="xs">
+              <ItemDescription className="w-16 shrink-0">
                 {scope.kind === "country" ? "Country" : "Location"}
-              </span>
-              <span
-                className={
-                  scope.kind === "location"
-                    ? "min-w-0 flex-1 truncate font-mono text-sm"
-                    : "min-w-0 flex-1 truncate text-sm"
-                }
-              >
-                {scope.kind === "country"
-                  ? countryLabel(scope.value)
-                  : scope.value}
-              </span>
-              <Button
-                type="button"
-                size="icon-sm"
-                variant="ghost"
-                aria-label={`Remove ${scope.value}`}
-                onClick={() =>
-                  onChange(scopes.filter((_, itemIndex) => itemIndex !== index))
-                }
-              >
-                <XIcon className="size-4" />
-              </Button>
-            </li>
+              </ItemDescription>
+              <ItemContent>
+                <ItemTitle
+                  className={
+                    scope.kind === "location" ? "font-mono text-sm" : "text-sm"
+                  }
+                >
+                  {scope.kind === "country"
+                    ? countryLabel(scope.value)
+                    : scope.value}
+                </ItemTitle>
+              </ItemContent>
+              <ItemActions>
+                <Button
+                  type="button"
+                  size="icon-sm"
+                  variant="ghost"
+                  aria-label={`Remove ${scope.value}`}
+                  onClick={() =>
+                    onChange(
+                      scopes.filter((_, itemIndex) => itemIndex !== index)
+                    )
+                  }
+                >
+                  <XIcon className="size-4" />
+                </Button>
+              </ItemActions>
+            </Item>
           ))}
-        </ul>
+        </ItemGroup>
       )}
       <div className="grid gap-2 sm:grid-cols-2">
         <CountryScopeAdd

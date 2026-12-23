@@ -3,10 +3,17 @@ import {
   type BookingAmendment,
 } from "@workspace/bookings"
 import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@workspace/ui/components/empty"
+import {
   Item,
   ItemActions,
   ItemContent,
   ItemGroup,
+  ItemDescription,
   ItemMedia,
   ItemTitle,
 } from "@workspace/ui/components/item"
@@ -52,7 +59,14 @@ export function BookingActivitySection({
 }) {
   if (amendments.length === 0) {
     return (
-      <p className="px-1 text-sm text-muted-foreground">No amendments yet.</p>
+      <Empty className="border-0 p-2">
+        <EmptyHeader>
+          <EmptyTitle>No amendments yet</EmptyTitle>
+          <EmptyDescription>
+            Booking changes appear here after you save.
+          </EmptyDescription>
+        </EmptyHeader>
+      </Empty>
     )
   }
 
@@ -72,13 +86,12 @@ export function BookingActivitySection({
             <ItemContent className="min-w-0 gap-0">
               <ItemTitle className="flex items-center gap-1.5">
                 <BookingStatusIcon status={item.status} className="size-3.5" />
-                <span>
-                  Rev {item.revision} · {BOOKING_STATUS_LABELS[item.status]}
-                </span>
+                <span>Rev {item.revision}</span>
+                <span>{BOOKING_STATUS_LABELS[item.status]}</span>
               </ItemTitle>
-              <p className="truncate text-xs text-muted-foreground">
+              <ItemDescription className="truncate">
                 {item.reason?.trim() || actor}
-              </p>
+              </ItemDescription>
             </ItemContent>
             <ItemActions>
               <span className="text-xs text-muted-foreground tabular-nums">

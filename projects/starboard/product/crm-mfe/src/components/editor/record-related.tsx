@@ -1,6 +1,19 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { Button } from "@workspace/ui/components/button"
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@workspace/ui/components/empty"
+import {
+  Item,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemTitle,
+} from "@workspace/ui/components/item"
 import { Label } from "@workspace/ui/components/label"
 import {
   Select,
@@ -104,17 +117,26 @@ function RelatedList({
     <section className="flex flex-col gap-1.5">
       <h3 className="text-xs font-medium text-muted-foreground">{title}</h3>
       {items.length === 0 ? (
-        <p className="text-xs text-muted-foreground">
-          {RELATED_EMPTY[title] ?? "None yet."}
-        </p>
+        <Empty className="border p-3">
+          <EmptyHeader>
+            <EmptyTitle>{title}</EmptyTitle>
+            <EmptyDescription>
+              {RELATED_EMPTY[title] ?? "None yet."}
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
       ) : (
-        <ul className="flex flex-col gap-1">
+        <ItemGroup className="gap-1">
           {items.map((item) => (
-            <li key={item.id}>
-              <RelatedLink to={to} id={item.id} label={item.label} />
-            </li>
+            <Item key={item.id} size="xs" className="px-0 py-0.5">
+              <ItemContent>
+                <ItemTitle>
+                  <RelatedLink to={to} id={item.id} label={item.label} />
+                </ItemTitle>
+              </ItemContent>
+            </Item>
           ))}
-        </ul>
+        </ItemGroup>
       )}
     </section>
   )
@@ -138,7 +160,9 @@ export function AccountRelated({ accountId }: { accountId: string }) {
 
   if (related.isLoading) {
     return (
-      <p className="text-xs text-muted-foreground">Loading related records…</p>
+      <p className="text-xs text-muted-foreground" role="status">
+        Loading related records…
+      </p>
     )
   }
 
@@ -214,17 +238,27 @@ export function CampaignMembers({ campaignId }: { campaignId: string }) {
   return (
     <section className="flex flex-col gap-2">
       {items.length === 0 ? (
-        <p className="text-xs text-muted-foreground">
-          No members yet. Add an account, contact, or lead below.
-        </p>
+        <Empty className="border p-3">
+          <EmptyHeader>
+            <EmptyTitle>No members yet</EmptyTitle>
+            <EmptyDescription>
+              Add an account, contact, or lead below.
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
       ) : (
-        <ul className="flex flex-col gap-1 text-sm">
+        <ItemGroup className="gap-1">
           {items.map((item) => (
-            <li key={item.id} className="truncate">
-              {item.memberKind} · {item.memberId}
-            </li>
+            <Item key={item.id} size="xs">
+              <ItemContent>
+                <ItemTitle>{item.memberKind}</ItemTitle>
+                <ItemDescription className="truncate">
+                  {item.memberId}
+                </ItemDescription>
+              </ItemContent>
+            </Item>
           ))}
-        </ul>
+        </ItemGroup>
       )}
       <div className="flex flex-col gap-2">
         <Label className="text-xs text-muted-foreground">Add member</Label>
@@ -312,23 +346,31 @@ export function RateRequestRelated({
         </Button>
       </div>
       {items.length === 0 ? (
-        <p className="text-xs text-muted-foreground">
-          No outreach yet. Log a vendor call.
-        </p>
+        <Empty className="border p-3">
+          <EmptyHeader>
+            <EmptyTitle>No outreach yet</EmptyTitle>
+            <EmptyDescription>Log a vendor call.</EmptyDescription>
+          </EmptyHeader>
+        </Empty>
       ) : (
-        <ul className="flex flex-col gap-1">
+        <ItemGroup className="gap-1">
           {items.map((item) => (
-            <li key={item.id}>
-              <Link
-                to="/activities/$activityId"
-                params={{ activityId: item.id }}
-                className="block truncate text-sm hover:underline"
-              >
-                {item.kind} · {item.subject}
-              </Link>
-            </li>
+            <Item key={item.id} size="xs" className="px-0 py-0.5">
+              <ItemContent>
+                <ItemTitle>
+                  <Link
+                    to="/activities/$activityId"
+                    params={{ activityId: item.id }}
+                    className="truncate hover:underline"
+                  >
+                    {item.subject}
+                  </Link>
+                </ItemTitle>
+                <ItemDescription>{item.kind}</ItemDescription>
+              </ItemContent>
+            </Item>
           ))}
-        </ul>
+        </ItemGroup>
       )}
     </section>
   )

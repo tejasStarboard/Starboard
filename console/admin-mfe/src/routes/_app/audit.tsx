@@ -7,6 +7,7 @@ import {
 } from "@workspace/audit/react"
 import { useQueryErrorToast } from "@workspace/shell-kit"
 import { Button } from "@workspace/ui/components/button"
+import { Field, FieldLabel } from "@workspace/ui/components/field"
 import {
   Combobox,
   ComboboxContent,
@@ -165,8 +166,8 @@ function AuditPage() {
         </p>
       </div>
       <div className="flex flex-wrap items-end gap-3">
-        <label className="flex min-w-[14rem] flex-col gap-1.5 text-sm">
-          Action
+        <Field className="min-w-[14rem]">
+          <FieldLabel>Action</FieldLabel>
           <Select
             items={actionItems}
             value={selectedAction}
@@ -188,9 +189,9 @@ function AuditPage() {
               ))}
             </SelectContent>
           </Select>
-        </label>
-        <label className="flex min-w-[16rem] flex-col gap-1.5 text-sm">
-          Actor
+        </Field>
+        <Field className="min-w-[16rem]">
+          <FieldLabel>Actor</FieldLabel>
           <Combobox
             items={actorOptions}
             value={selectedActor}
@@ -216,7 +217,7 @@ function AuditPage() {
               </ComboboxList>
             </ComboboxContent>
           </Combobox>
-        </label>
+        </Field>
         <Button type="button" disabled={loading} onClick={applyFilters}>
           Filter
         </Button>

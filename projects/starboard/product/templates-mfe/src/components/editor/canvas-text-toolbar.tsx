@@ -12,6 +12,7 @@ import {
   type NodeStyle,
 } from "@workspace/documents"
 import { Button } from "@workspace/ui/components/button"
+import { Label } from "@workspace/ui/components/label"
 import { Separator } from "@workspace/ui/components/separator"
 import { useLayoutEffect, useState, type RefObject } from "react"
 import { createPortal } from "react-dom"
@@ -143,7 +144,7 @@ export function CanvasTextToolbar({
       >
         <TextBIcon />
       </Button>
-      <label className="relative flex size-7 cursor-pointer items-center justify-center">
+      <Label className="relative flex size-7 cursor-pointer items-center justify-center">
         <span className="sr-only">Text color</span>
         <span
           className="size-3.5 border"
@@ -157,8 +158,8 @@ export function CanvasTextToolbar({
           onMouseDown={(event) => event.stopPropagation()}
           onChange={(event) => onStyleChange({ color: event.target.value })}
         />
-      </label>
-      <label className="relative flex size-7 cursor-pointer items-center justify-center">
+      </Label>
+      <Label className="relative flex size-7 cursor-pointer items-center justify-center">
         <span className="sr-only">Fill</span>
         <span
           className="size-3.5 border border-dashed"
@@ -175,7 +176,7 @@ export function CanvasTextToolbar({
           onMouseDown={(event) => event.stopPropagation()}
           onChange={(event) => onStyleChange({ fill: event.target.value })}
         />
-      </label>
+      </Label>
       <Separator orientation="vertical" className="mx-0.5 h-5" />
       {(
         [

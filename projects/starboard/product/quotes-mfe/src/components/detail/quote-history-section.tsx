@@ -1,6 +1,19 @@
 import { formatQuoteEventType } from "@workspace/quotes"
 import { Button } from "@workspace/ui/components/button"
-import { cn } from "@workspace/ui/lib/utils"
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@workspace/ui/components/empty"
+import {
+  Item,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemMedia,
+  ItemTitle,
+} from "@workspace/ui/components/item"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -89,64 +102,67 @@ export function QuoteHistorySection({
         <h2 className="font-mono text-sm font-medium">Version history</h2>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-3 py-3">
-        <button
-          type="button"
-          onClick={() => onSelect(CURRENT_VERSION_ID)}
-          className={cn(
-            "mb-3 w-full border px-3 py-2.5 text-left",
-            selectedId === CURRENT_VERSION_ID
-              ? "border-foreground bg-muted"
-              : "border-transparent hover:bg-muted/60"
-          )}
-        >
-          <p className="text-sm font-medium">Current version</p>
-          <p className="text-xs text-muted-foreground">Live quote</p>
-        </button>
+        <ItemGroup className="mb-3 gap-0">
+          <Item
+            variant={selectedId === CURRENT_VERSION_ID ? "muted" : "outline"}
+            className="cursor-pointer"
+            render={<button type="button" />}
+            onClick={() => onSelect(CURRENT_VERSION_ID)}
+          >
+            <ItemContent>
+              <ItemTitle className="text-sm">Current version</ItemTitle>
+              <ItemDescription>Live quote</ItemDescription>
+            </ItemContent>
+          </Item>
+        </ItemGroup>
 
         {items.length === 0 ? (
-          <p className="px-1 text-sm text-muted-foreground">
-            No earlier versions yet.
-          </p>
+          <Empty className="border-0 p-2">
+            <EmptyHeader>
+              <EmptyTitle>No earlier versions yet</EmptyTitle>
+              <EmptyDescription>
+                Saved snapshots appear here after the quote changes.
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
         ) : (
           groups.map((group) => (
             <section key={group.month} className="mb-4">
               <h3 className="px-1 pb-2 text-xs font-medium text-muted-foreground">
                 {group.month}
               </h3>
-              <ul className="flex flex-col gap-1">
+              <ItemGroup className="gap-1">
                 {group.items.map((item) => {
                   const actor = resolveActor(item.actorUserId, ownersById)
                   const selectedItem = item.id === selectedId
                   return (
-                    <li key={item.id}>
-                      <button
-                        type="button"
-                        onClick={() => onSelect(item.id)}
-                        className={cn(
-                          "flex w-full items-start gap-2 border px-3 py-2.5 text-left",
-                          selectedItem
-                            ? "border-foreground bg-muted"
-                            : "border-transparent hover:bg-muted/60"
-                        )}
-                      >
+                    <Item
+                      key={item.id}
+                      variant={selectedItem ? "muted" : "outline"}
+                      className="cursor-pointer items-start"
+                      render={<button type="button" />}
+                      onClick={() => onSelect(item.id)}
+                    >
+                      <ItemMedia>
                         <QuoteOwnerAvatar
                           name={actor}
                           size="sm"
                           className="mt-0.5 size-5 shrink-0 text-[10px]"
                         />
-                        <span className="min-w-0">
-                          <span className="block text-sm font-medium">
-                            {formatHistoryStamp(item.createdAt)}
-                          </span>
-                          <span className="block truncate text-xs text-muted-foreground">
-                            {formatQuoteEventType(item.type)} · {actor}
-                          </span>
-                        </span>
-                      </button>
-                    </li>
+                      </ItemMedia>
+                      <ItemContent>
+                        <ItemTitle className="text-sm">
+                          {formatHistoryStamp(item.createdAt)}
+                        </ItemTitle>
+                        <ItemDescription>
+                          {formatQuoteEventType(item.type)}
+                        </ItemDescription>
+                        <ItemDescription>{actor}</ItemDescription>
+                      </ItemContent>
+                    </Item>
                   )
                 })}
-              </ul>
+              </ItemGroup>
             </section>
           ))
         )}

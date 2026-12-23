@@ -2,6 +2,14 @@ import { MinusIcon, PlusIcon, TrashIcon } from "@phosphor-icons/react"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemGroup,
+  ItemTitle,
+} from "@workspace/ui/components/item"
+import { Label } from "@workspace/ui/components/label"
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -87,7 +95,7 @@ export function ContainerLoadFields({
   return (
     <div className="flex flex-col gap-0.5">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-medium">Containers</p>
+        <Label>Containers</Label>
         <Select
           items={addOptions}
           value={null}
@@ -114,16 +122,17 @@ export function ContainerLoadFields({
         </Select>
       </div>
 
-      <ul className="flex flex-col gap-0.5">
+      <ItemGroup className="gap-0.5">
         {containers.map((container) => {
           const label = containerTypeLabel(container.containerType)
           return (
-            <li
+            <Item
               key={container.containerType}
-              className="flex min-h-7 items-center gap-2"
+              size="xs"
+              className="min-h-7 px-0 py-0"
             >
-              <span className="w-12 shrink-0 text-xs font-medium">{label}</span>
-              <div className="flex min-w-0 flex-1 items-center gap-1">
+              <ItemTitle className="w-12 shrink-0">{label}</ItemTitle>
+              <ItemContent className="min-w-0 flex-row items-center gap-1">
                 <Input
                   type="number"
                   min={1}
@@ -145,8 +154,8 @@ export function ContainerLoadFields({
                   }}
                 />
                 <span className="text-xs text-muted-foreground">kg</span>
-              </div>
-              <div className="flex items-center gap-1">
+              </ItemContent>
+              <ItemActions>
                 <Button
                   type="button"
                   size="icon-xs"
@@ -179,11 +188,11 @@ export function ContainerLoadFields({
                 >
                   <TrashIcon className="size-3.5" />
                 </Button>
-              </div>
-            </li>
+              </ItemActions>
+            </Item>
           )
         })}
-      </ul>
+      </ItemGroup>
     </div>
   )
 }

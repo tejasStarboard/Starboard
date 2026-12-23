@@ -1,10 +1,18 @@
 import { CaretDownIcon } from "@phosphor-icons/react"
 import { Badge } from "@workspace/ui/components/badge"
 import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardTitle,
+} from "@workspace/ui/components/card"
+import { Button } from "@workspace/ui/components/button"
+import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@workspace/ui/components/collapsible"
+import { Label } from "@workspace/ui/components/label"
 import { useState } from "react"
 
 import { FclOfferDetail } from "@/components/quote/fcl-offer-detail"
@@ -31,94 +39,98 @@ export function FclRateCard({ offer }: { offer: FclRateOffer }) {
     .join(", ")
 
   return (
-    <Collapsible
-      open={open}
-      onOpenChange={setOpen}
-      className="border border-border bg-card"
-    >
-      <div className="flex flex-col gap-3 p-3">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <span
-                aria-hidden
-                className="size-2.5 shrink-0"
-                style={{ background: CARRIER_SWATCH[offer.carrierId] }}
-              />
-              <p className="truncate font-heading text-sm font-medium">
-                {offer.carrierName}
-              </p>
+    <Card className="gap-0 py-0">
+      <Collapsible open={open} onOpenChange={setOpen}>
+        <CardContent className="flex flex-col gap-3 p-3">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <span
+                  aria-hidden
+                  className="size-2.5 shrink-0"
+                  style={{ background: CARRIER_SWATCH[offer.carrierId] }}
+                />
+                <CardTitle className="truncate">{offer.carrierName}</CardTitle>
+              </div>
+              {offer.productName ? (
+                <CardDescription className="mt-1 truncate">
+                  {offer.productName}
+                </CardDescription>
+              ) : null}
             </div>
-            {offer.productName ? (
-              <p className="mt-1 truncate text-xs text-muted-foreground">
-                {offer.productName}
-              </p>
-            ) : null}
+            <div className="shrink-0 text-right">
+              {priced ? (
+                <p className="font-medium tabular-nums">
+                  {formatMoney(offer.charges.total!, offer.charges.currency)}
+                </p>
+              ) : (
+                <Badge variant="outline">
+                  {offer.unavailableReason ?? "No space"}
+                </Badge>
+              )}
+            </div>
           </div>
-          <div className="shrink-0 text-right">
-            {priced ? (
-              <p className="font-medium tabular-nums">
-                {formatMoney(offer.charges.total!, offer.charges.currency)}
-              </p>
-            ) : (
-              <Badge variant="outline">
-                {offer.unavailableReason ?? "No space"}
-              </Badge>
-            )}
-          </div>
-        </div>
 
-        <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-2">
-          <ScheduleStop
-            label="Departure"
-            date={offer.dates.departure}
-            place={offer.route.origin}
-          />
-          <p aria-hidden className="pt-5 text-muted-foreground">
-            →
-          </p>
-          <ScheduleStop
-            align="end"
-            label="Arrival"
-            date={priced ? offer.dates.arrival : null}
-            place={offer.route.destination}
-          />
-        </div>
-
-        <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
-          <Meta
-            label="Transit"
-            value={
-              priced && offer.dates.transitMinutes !== null
-                ? formatTransit(offer.dates.transitMinutes)
-                : "—"
-            }
-          />
-          <Meta label="Vessel" value={offer.vessel.name || "—"} />
-          <Meta label="Voyage" value={offer.vessel.voyageNumber || "—"} />
-          <Meta label="Routing" value={routingLabel(offer)} />
-          <Meta label="Containers" value={containers || "—"} />
-        </dl>
-
-        {priced ? (
-          <CollapsibleTrigger className="flex w-full items-center justify-between border-t border-border pt-2 text-xs font-medium hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring/50 focus-visible:outline-none">
-            {open ? "Hide details" : "Rate details"}
-            <CaretDownIcon
-              className={`size-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
+          <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-2">
+            <ScheduleStop
+              label="Departure"
+              date={offer.dates.departure}
+              place={offer.route.origin}
             />
-          </CollapsibleTrigger>
-        ) : (
-          <p className="border-t border-border pt-2 text-xs text-muted-foreground">
-            No space on this sailing
-          </p>
-        )}
-      </div>
-      {priced ? (
-        <CollapsibleContent className="border-t border-border px-3 py-3">
-          <FclOfferDetail offer={offer} />
-        </CollapsibleContent>
-      ) : null}
-    </Collapsible>
+            <p aria-hidden className="pt-5 text-muted-foreground">
+              →
+            </p>
+            <ScheduleStop
+              align="end"
+              label="Arrival"
+              date={priced ? offer.dates.arrival : null}
+              place={offer.route.destination}
+            />
+          </div>
+
+          <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
+            <Meta
+              label="Transit"
+              value={
+                priced && offer.dates.transitMinutes !== null
+                  ? formatTransit(offer.dates.transitMinutes)
+                  : "—"
+              }
+            />
+            <Meta label="Vessel" value={offer.vessel.name || "—"} />
+            <Meta label="Voyage" value={offer.vessel.voyageNumber || "—"} />
+            <Meta label="Routing" value={routingLabel(offer)} />
+            <Meta label="Containers" value={containers || "—"} />
+          </dl>
+
+          {priced ? (
+            <CollapsibleTrigger
+              render={
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="h-auto w-full justify-between border-t border-border px-0 pt-2 text-xs"
+                />
+              }
+            >
+              {open ? "Hide details" : "Rate details"}
+              <CaretDownIcon
+                className={`size-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
+              />
+            </CollapsibleTrigger>
+          ) : (
+            <CardDescription className="border-t border-border pt-2">
+              No space on this sailing
+            </CardDescription>
+          )}
+        </CardContent>
+        {priced ? (
+          <CollapsibleContent className="border-t border-border px-3 py-3">
+            <FclOfferDetail offer={offer} />
+          </CollapsibleContent>
+        ) : null}
+      </Collapsible>
+    </Card>
   )
 }
 
@@ -138,13 +150,23 @@ function ScheduleStop({
 
   return (
     <div className={`min-w-0 ${align === "end" ? "text-right" : ""}`}>
-      <p className="text-xs text-muted-foreground">{label}</p>
+      <Label
+        className={
+          align === "end"
+            ? "justify-end text-muted-foreground"
+            : "text-muted-foreground"
+        }
+      >
+        {label}
+      </Label>
       <p className="mt-0.5 font-medium tabular-nums">{formatRateDate(date)}</p>
-      <p className="truncate text-xs">{place.name}</p>
+      <CardDescription className="truncate text-foreground">
+        {place.name}
+      </CardDescription>
       {terminal ? (
-        <p className="truncate text-xs text-muted-foreground" title={terminal}>
+        <CardDescription className="truncate" title={terminal}>
           {terminal}
-        </p>
+        </CardDescription>
       ) : null}
     </div>
   )

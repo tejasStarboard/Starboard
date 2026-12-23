@@ -6,6 +6,7 @@ import {
 import { CanvasNodeView } from "@workspace/documents/canvas-view"
 import type { PackCatalog } from "@workspace/quotes"
 import { FitWidth } from "@workspace/ui/components/fit-width"
+import { Label } from "@workspace/ui/components/label"
 import { useRef, useState } from "react"
 
 import { CanvasTextEditor } from "@/components/editor/canvas-text-editor"
@@ -53,7 +54,7 @@ export function SectionBand({
   return (
     <FitWidth className="mb-4">
       <div className="mx-auto w-[182mm]">
-        <p className="mb-1 text-xs text-muted-foreground">{title}</p>
+        <Label className="mb-1 text-muted-foreground">{title}</Label>
         <div
           className="relative bg-white shadow"
           style={{ height: `${height}mm` }}

@@ -1,4 +1,11 @@
+import { Alert, AlertDescription } from "@workspace/ui/components/alert"
 import { Button } from "@workspace/ui/components/button"
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@workspace/ui/components/empty"
 import { ItemGroup } from "@workspace/ui/components/item"
 import {
   Sheet,
@@ -283,7 +290,11 @@ function RateSearchSheetBody({
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto p-4">
-          {error ? <p className="text-sm text-destructive">{error}</p> : null}
+          {error ? (
+            <Alert variant="destructive" className="mb-4">
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          ) : null}
           {searchingCarriers ? (
             <p className="mb-4 text-sm text-muted-foreground" role="status">
               {hasStatusBar
@@ -292,14 +303,21 @@ function RateSearchSheetBody({
             </p>
           ) : null}
           {searchError ? (
-            <p className="mb-4 text-sm text-muted-foreground">
-              <SpotErrorText error={searchError} />
-            </p>
+            <Alert className="mb-4">
+              <AlertDescription>
+                <SpotErrorText error={searchError} />
+              </AlertDescription>
+            </Alert>
           ) : null}
           {!loading && !searchingCarriers && !error && filtered.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              No rates matched this lane.
-            </p>
+            <Empty className="border p-4">
+              <EmptyHeader>
+                <EmptyTitle>No rates matched this lane</EmptyTitle>
+                <EmptyDescription>
+                  Change the filters or search again.
+                </EmptyDescription>
+              </EmptyHeader>
+            </Empty>
           ) : null}
 
           <ItemGroup className="gap-3">

@@ -4,6 +4,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router"
 import { toast } from "@workspace/shell-kit"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
+import { Field, FieldLabel } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
 import {
   DropdownMenu,
@@ -267,13 +268,8 @@ function OrgsListPage() {
           void createOrg()
         }}
       >
-        <div className="flex min-w-[16rem] flex-1 flex-col gap-1.5">
-          <label
-            htmlFor="create-org-name"
-            className="text-xs font-medium text-muted-foreground"
-          >
-            New organization
-          </label>
+        <Field className="min-w-[16rem] flex-1">
+          <FieldLabel htmlFor="create-org-name">New organization</FieldLabel>
           <Input
             id="create-org-name"
             value={createName}
@@ -281,7 +277,7 @@ function OrgsListPage() {
             placeholder="Acme Shipping"
             autoComplete="organization"
           />
-        </div>
+        </Field>
         <Button type="submit" size="sm" disabled={creating}>
           {creating ? "Creating…" : "Create organization"}
         </Button>

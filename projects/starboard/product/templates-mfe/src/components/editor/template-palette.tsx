@@ -24,6 +24,7 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from "@workspace/ui/components/input-group"
+import { Label } from "@workspace/ui/components/label"
 import { ScrollArea } from "@workspace/ui/components/scroll-area"
 import { useMemo, useState } from "react"
 
@@ -54,7 +55,7 @@ export function TemplatePalette({
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex flex-col gap-2 border-b p-3">
-        <p className="font-heading text-sm font-medium">Blocks</p>
+        <Label className="font-heading text-sm font-medium">Blocks</Label>
         <InputGroup>
           <InputGroupAddon>
             <MagnifyingGlassIcon />

@@ -3,6 +3,29 @@ import {
   formatQuoteStatusLabel,
   parseNumeric,
 } from "@workspace/quotes"
+import { Badge } from "@workspace/ui/components/badge"
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@workspace/ui/components/empty"
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemTitle,
+} from "@workspace/ui/components/item"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@workspace/ui/components/table"
 
 import { QuoteStatusBadge } from "@/components/shared/quote-status-badge"
 import { companyTypeLabel, locationLabel, modeLabel } from "@/lib/quote-display"
@@ -20,6 +43,15 @@ function previewCharges(detail: QuoteDetail): ChargeLine[] {
       .flatMap((leg) => leg.chargeLines)
   )
   return fromLanes.length > 0 ? fromLanes : detail.chargeLines
+}
+
+function cargoFacts(cargo: QuoteDetail["lanes"][number]["cargos"][number]) {
+  return [
+    cargo.containerType,
+    cargo.cargoType,
+    cargo.pieces != null ? `${cargo.pieces} pcs` : null,
+    cargo.weightKg ? `${cargo.weightKg} kg` : null,
+  ].filter((value): value is string => Boolean(value))
 }
 
 export function QuoteHistoryPreview({ detail }: { detail: QuoteDetail }) {
@@ -73,27 +105,29 @@ export function QuoteHistoryPreview({ detail }: { detail: QuoteDetail }) {
           </div>
         </dl>
         {detail.quote.labels.length > 0 ? (
-          <ul className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-1.5">
             {detail.quote.labels.map((label) => (
-              <li
-                key={label}
-                className="border px-2 py-0.5 text-xs text-muted-foreground"
-              >
+              <Badge key={label} variant="outline">
                 {label}
-              </li>
+              </Badge>
             ))}
-          </ul>
+          </div>
         ) : null}
       </header>
 
       <section className="flex flex-col gap-3">
         <h2 className="font-mono text-sm font-medium">Lanes</h2>
         {detail.lanes.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            No lanes on this version.
-          </p>
+          <Empty className="border p-4">
+            <EmptyHeader>
+              <EmptyTitle>No lanes on this version</EmptyTitle>
+              <EmptyDescription>
+                This snapshot has no origin or destination.
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
         ) : (
-          <ul className="flex flex-col gap-3">
+          <ItemGroup className="gap-3">
             {detail.lanes.map((lane) => {
               const leg = primaryLeg(lane.legs)
               const origin = locationLabel(lane.originName, lane.originCode)
@@ -102,88 +136,101 @@ export function QuoteHistoryPreview({ detail }: { detail: QuoteDetail }) {
                 lane.destinationCode
               )
               return (
-                <li key={lane.id} className="border p-3">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <p className="text-sm font-medium">
+                <Item key={lane.id} variant="outline" className="items-start">
+                  <ItemContent>
+                    <ItemTitle className="text-sm">
                       {origin || "Origin"} → {destination || "Destination"}
-                    </p>
-                    <p className="font-mono text-xs text-muted-foreground">
+                    </ItemTitle>
+                    {leg?.carrierNameSnapshot ? (
+                      <ItemDescription>
+                        {leg.carrierNameSnapshot}
+                      </ItemDescription>
+                    ) : null}
+                    {lane.cargos.length > 0 ? (
+                      <ItemGroup className="mt-2 gap-1">
+                        {lane.cargos.map((cargo) => {
+                          const facts = cargoFacts(cargo)
+                          return (
+                            <Item key={cargo.id} size="xs" className="px-0">
+                              <ItemContent className="flex-row flex-wrap gap-2">
+                                {facts.length > 0 ? (
+                                  facts.map((fact) => (
+                                    <ItemDescription key={fact}>
+                                      {fact}
+                                    </ItemDescription>
+                                  ))
+                                ) : (
+                                  <ItemDescription>Cargo</ItemDescription>
+                                )}
+                              </ItemContent>
+                            </Item>
+                          )
+                        })}
+                      </ItemGroup>
+                    ) : null}
+                  </ItemContent>
+                  <ItemActions>
+                    <span className="font-mono text-xs text-muted-foreground">
                       {modeLabel(lane.primaryServiceType) || "Mode"}
-                    </p>
-                  </div>
-                  {leg?.carrierNameSnapshot ? (
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {leg.carrierNameSnapshot}
-                    </p>
-                  ) : null}
-                  {lane.cargos.length > 0 ? (
-                    <ul className="mt-2 flex flex-col gap-1 text-xs text-muted-foreground">
-                      {lane.cargos.map((cargo) => (
-                        <li key={cargo.id}>
-                          {[
-                            cargo.containerType,
-                            cargo.cargoType,
-                            cargo.pieces != null ? `${cargo.pieces} pcs` : null,
-                            cargo.weightKg ? `${cargo.weightKg} kg` : null,
-                          ]
-                            .filter(Boolean)
-                            .join(" · ") || "Cargo"}
-                        </li>
-                      ))}
-                    </ul>
-                  ) : null}
-                </li>
+                    </span>
+                  </ItemActions>
+                </Item>
               )
             })}
-          </ul>
+          </ItemGroup>
         )}
       </section>
 
       <section className="flex flex-col gap-3">
         <h2 className="font-mono text-sm font-medium">Charges</h2>
         {charges.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            No charge lines on this version.
-          </p>
+          <Empty className="border p-4">
+            <EmptyHeader>
+              <EmptyTitle>No charge lines on this version</EmptyTitle>
+              <EmptyDescription>
+                Buy and sell amounts appear after rates are added.
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
         ) : (
-          <table className="w-full text-left text-sm">
-            <thead className="border-b text-xs text-muted-foreground">
-              <tr>
-                <th className="py-2 pr-3 font-medium">Charge</th>
-                <th className="py-2 pr-3 font-medium">Buy</th>
-                <th className="py-2 font-medium">Sell</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Charge</TableHead>
+                <TableHead>Buy</TableHead>
+                <TableHead>Sell</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {charges.map((line) => (
-                <tr key={line.id} className="border-b border-border/60">
-                  <td className="py-2 pr-3">{line.name}</td>
-                  <td className="py-2 pr-3 tabular-nums">
+                <TableRow key={line.id}>
+                  <TableCell>{line.name}</TableCell>
+                  <TableCell className="tabular-nums">
                     {money(line.buyAmount, line.currency || currency)}
-                  </td>
-                  <td className="py-2 tabular-nums">
+                  </TableCell>
+                  <TableCell className="tabular-nums">
                     {money(line.sellAmount, line.currency || currency)}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         )}
       </section>
 
       <footer className="flex flex-wrap gap-6 border-t pt-4 text-sm">
-        <p>
-          <span className="text-muted-foreground">Sell </span>
-          <span className="tabular-nums">
+        <div>
+          <p className="text-muted-foreground">Sell</p>
+          <p className="tabular-nums">
             {money(detail.quote.totalSellAmount, currency)}
-          </span>
-        </p>
-        <p>
-          <span className="text-muted-foreground">Buy </span>
-          <span className="tabular-nums">
+          </p>
+        </div>
+        <div>
+          <p className="text-muted-foreground">Buy</p>
+          <p className="tabular-nums">
             {money(detail.quote.totalBuyAmount, currency)}
-          </span>
-        </p>
+          </p>
+        </div>
       </footer>
     </article>
   )

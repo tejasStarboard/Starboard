@@ -14,6 +14,7 @@ import {
 } from "@workspace/ui/components/alert-dialog"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
+import { Field, FieldLabel } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
 import { useMemo, useState } from "react"
 
@@ -157,14 +158,15 @@ function ApiKeysPage() {
       >
         <form.Field name="name">
           {(field) => (
-            <label className="flex min-w-[10rem] flex-col gap-1.5 text-sm">
-              Name
+            <Field className="min-w-[10rem]">
+              <FieldLabel htmlFor="api-key-name">Name</FieldLabel>
               <Input
+                id="api-key-name"
                 value={field.state.value}
                 onBlur={field.handleBlur}
                 onChange={(e) => field.handleChange(e.target.value)}
               />
-            </label>
+            </Field>
           )}
         </form.Field>
         <form.Subscribe selector={(state) => state.isSubmitting}>

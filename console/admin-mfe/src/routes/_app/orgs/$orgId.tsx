@@ -2,6 +2,7 @@ import { createColumnHelper } from "@tanstack/react-table"
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { toast, useQueryErrorToast } from "@workspace/shell-kit"
 import { Button } from "@workspace/ui/components/button"
+import { Field, FieldLabel } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { z } from "zod"
@@ -230,13 +231,10 @@ function OrgDetailPage() {
               void sendInvite()
             }}
           >
-            <div className="flex min-w-[16rem] flex-1 flex-col gap-1.5">
-              <label
-                htmlFor="invite-email"
-                className="text-xs font-medium text-muted-foreground"
-              >
+            <Field className="min-w-[16rem] flex-1">
+              <FieldLabel htmlFor="invite-email">
                 Invite owner by email
-              </label>
+              </FieldLabel>
               <Input
                 id="invite-email"
                 type="email"
@@ -245,7 +243,7 @@ function OrgDetailPage() {
                 placeholder="owner@example.com"
                 autoComplete="email"
               />
-            </div>
+            </Field>
             <Button type="submit" size="sm" disabled={inviting}>
               {inviting ? "Sending…" : "Send invite"}
             </Button>

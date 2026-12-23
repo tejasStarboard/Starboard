@@ -4,6 +4,11 @@ import { Link, useNavigate } from "@tanstack/react-router"
 import { quoteStatusCapabilities } from "@workspace/quotes"
 import { toast, useQueryErrorToast } from "@workspace/shell-kit"
 import { Button } from "@workspace/ui/components/button"
+import {
+  ItemContent,
+  ItemDescription,
+  ItemTitle,
+} from "@workspace/ui/components/item"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { useState } from "react"
 
@@ -92,8 +97,8 @@ export function QuoteHistoryPage({ quoteId }: { quoteId: string }) {
             >
               <ArrowLeftIcon className="size-4" />
             </Button>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-medium">
+            <ItemContent className="min-w-0">
+              <ItemTitle className="text-sm">
                 {selected
                   ? new Intl.DateTimeFormat(undefined, {
                       month: "long",
@@ -102,13 +107,13 @@ export function QuoteHistoryPage({ quoteId }: { quoteId: string }) {
                       minute: "2-digit",
                     }).format(new Date(selected.createdAt))
                   : "Current version"}
-              </p>
-              <p className="truncate text-xs text-muted-foreground">
+              </ItemTitle>
+              <ItemDescription className="truncate">
                 {selected
                   ? "Preview of this version"
                   : "Preview of the live quote"}
-              </p>
-            </div>
+              </ItemDescription>
+            </ItemContent>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto p-4 md:p-6">
             {preview ? (

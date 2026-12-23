@@ -1,4 +1,5 @@
 import { Badge } from "@workspace/ui/components/badge"
+import { Button } from "@workspace/ui/components/button"
 import {
   HoverCard,
   HoverCardContent,
@@ -20,9 +21,10 @@ export function FclRouteHover({ offer }: { offer: FclRateOffer }) {
         delay={200}
         closeDelay={100}
         render={
-          <button
+          <Button
             type="button"
-            className="flex w-full items-center justify-between gap-2 text-left text-xs hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring/50 focus-visible:outline-none"
+            variant="ghost"
+            className="h-auto w-full justify-between gap-2 px-0 text-left text-xs font-normal"
             aria-label={`Route: ${route}, ${via}`}
           />
         }
@@ -54,7 +56,7 @@ export function FclRouteHover({ offer }: { offer: FclRateOffer }) {
               key={`${leg.from.name}-${leg.to.name}-${index}`}
               className="flex flex-col gap-1 border-t border-border pt-2"
             >
-              <p className="font-medium">
+              <p className="text-xs font-medium">
                 {leg.from.name} → {leg.to.name}
               </p>
               <dl className="grid grid-cols-[3rem_1fr] gap-x-3 gap-y-1">

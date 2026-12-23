@@ -2,6 +2,13 @@ import { ArrowsDownUpIcon, FunnelIcon } from "@phosphor-icons/react"
 import { Button } from "@workspace/ui/components/button"
 import { DateRangePickerInput } from "@workspace/ui/components/date-range-picker-input"
 import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@workspace/ui/components/empty"
+import { ItemGroup } from "@workspace/ui/components/item"
+import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
@@ -59,7 +66,14 @@ export function FclRateResults({
       <div className="flex flex-col gap-3">
         <PortSubstitutions items={substitutions} />
         {searching ? null : (
-          <p className="text-sm text-muted-foreground">No sailings</p>
+          <Empty className="border p-4">
+            <EmptyHeader>
+              <EmptyTitle>No sailings</EmptyTitle>
+              <EmptyDescription>
+                Search again after changing the lane or dates.
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
         )}
       </div>
     )
@@ -179,16 +193,21 @@ export function FclRateResults({
 
       {list.visibleOffers.length === 0 ? (
         searching ? null : (
-          <p className="text-sm text-muted-foreground">
-            No sailings match these filters
-          </p>
+          <Empty className="border p-4">
+            <EmptyHeader>
+              <EmptyTitle>No sailings match these filters</EmptyTitle>
+              <EmptyDescription>
+                Clear the date, direct, or available filters.
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
         )
       ) : (
-        <div className="flex flex-col gap-2">
+        <ItemGroup className="gap-2">
           {list.pageOffers.map((offer) => (
             <FclRateCard key={offer.offerId} offer={offer} />
           ))}
-        </div>
+        </ItemGroup>
       )}
 
       {list.visibleOffers.length > 0 ? (

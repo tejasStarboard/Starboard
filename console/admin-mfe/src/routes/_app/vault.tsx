@@ -13,6 +13,7 @@ import {
   AlertDialogTitle,
 } from "@workspace/ui/components/alert-dialog"
 import { Button } from "@workspace/ui/components/button"
+import { Field, FieldLabel } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
 import { useMemo, useState } from "react"
 
@@ -160,14 +161,15 @@ function VaultPage() {
       >
         <prefixForm.Field name="prefix">
           {(field) => (
-            <label className="flex min-w-[12rem] flex-col gap-1.5 text-sm">
-              Prefix
+            <Field className="min-w-[12rem]">
+              <FieldLabel htmlFor="vault-prefix">Prefix</FieldLabel>
               <Input
+                id="vault-prefix"
                 value={field.state.value}
                 onBlur={field.handleBlur}
                 onChange={(e) => field.handleChange(e.target.value)}
               />
-            </label>
+            </Field>
           )}
         </prefixForm.Field>
         <prefixForm.Subscribe selector={(state) => state.isSubmitting}>
@@ -187,26 +189,28 @@ function VaultPage() {
       >
         <setForm.Field name="path">
           {(field) => (
-            <label className="flex min-w-[12rem] flex-col gap-1.5 text-sm">
-              Path
+            <Field className="min-w-[12rem]">
+              <FieldLabel htmlFor="vault-path">Path</FieldLabel>
               <Input
+                id="vault-path"
                 value={field.state.value}
                 onBlur={field.handleBlur}
                 onChange={(e) => field.handleChange(e.target.value)}
               />
-            </label>
+            </Field>
           )}
         </setForm.Field>
         <setForm.Field name="value">
           {(field) => (
-            <label className="flex min-w-[12rem] flex-1 flex-col gap-1.5 text-sm">
-              Value
+            <Field className="min-w-[12rem] flex-1">
+              <FieldLabel htmlFor="vault-value">Value</FieldLabel>
               <Input
+                id="vault-value"
                 value={field.state.value}
                 onBlur={field.handleBlur}
                 onChange={(e) => field.handleChange(e.target.value)}
               />
-            </label>
+            </Field>
           )}
         </setForm.Field>
         <setForm.Subscribe selector={(state) => state.isSubmitting}>

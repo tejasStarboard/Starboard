@@ -1,3 +1,5 @@
+import { FieldLabel } from "@workspace/ui/components/field"
+import { Label } from "@workspace/ui/components/label"
 import { QUIET_FIELD, quietFieldEvents } from "@workspace/ui/lib/quiet-field"
 import { cn } from "@workspace/ui/lib/utils"
 import type { ReactNode } from "react"
@@ -22,15 +24,12 @@ export function ContractPropertyItem({
         className
       )}
     >
-      <label
-        htmlFor={htmlFor}
-        className="flex min-w-0 items-center gap-1.5 text-muted-foreground"
-      >
+      <FieldLabel htmlFor={htmlFor} className="min-w-0 text-muted-foreground">
         <span className="flex size-4 shrink-0 items-center justify-center [&_svg]:size-3.5">
           {icon}
         </span>
         <span className="text-xs leading-tight">{label}</span>
-      </label>
+      </FieldLabel>
       <div
         className={cn("flex min-w-0 items-center justify-end", QUIET_FIELD)}
         {...quietFieldEvents}
@@ -50,9 +49,9 @@ export function ContractPropertyGroup({
 }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <p className="px-1 pt-2 pb-1 text-xs font-semibold tracking-wide text-foreground uppercase first:pt-0">
+      <Label className="px-1 pt-2 pb-1 font-semibold tracking-wide uppercase first:pt-0">
         {title}
-      </p>
+      </Label>
       {children}
     </div>
   )

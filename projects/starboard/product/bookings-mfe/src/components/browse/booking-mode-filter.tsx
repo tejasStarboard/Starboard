@@ -1,5 +1,6 @@
 import { CaretDownIcon, XIcon } from "@phosphor-icons/react"
 import { LANE_MODE_OPTIONS } from "@workspace/quotes"
+import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import {
   DropdownMenu,
@@ -65,16 +66,17 @@ export function BookingModeFilter({
           ) : (
             <span className="flex min-w-0 flex-wrap gap-1">
               {selectedOptions.map((option) => (
-                <span
+                <Badge
                   key={option.value}
-                  className="inline-flex max-w-full items-center gap-1 rounded-md border bg-muted/60 px-1.5 py-0.5 text-xs font-medium text-foreground"
+                  variant="secondary"
+                  className="max-w-full gap-1"
                 >
                   <span className="truncate">{option.label}</span>
                   <span
                     role="button"
                     tabIndex={-1}
                     aria-label={`Remove ${option.label}`}
-                    className="inline-flex size-3.5 shrink-0 items-center justify-center rounded-sm text-muted-foreground hover:bg-foreground/10 hover:text-foreground"
+                    className="inline-flex size-3.5 shrink-0 items-center justify-center text-muted-foreground hover:text-foreground"
                     onClick={(event) => remove(option.value, event)}
                     onPointerDown={(event) => {
                       event.preventDefault()
@@ -83,7 +85,7 @@ export function BookingModeFilter({
                   >
                     <XIcon className="size-2.5" weight="bold" />
                   </span>
-                </span>
+                </Badge>
               ))}
             </span>
           )}

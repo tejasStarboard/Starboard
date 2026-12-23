@@ -1,5 +1,7 @@
 import type { ReactNode } from "react"
 
+import { ItemGroup } from "@workspace/ui/components/item"
+
 import { CarrierStatusRow } from "@/components/carriers/carrier-status-row"
 import type { CarrierSession } from "@/carriers/use-carrier-sessions"
 
@@ -13,7 +15,7 @@ export function CarrierStatusList({
   renderAction,
 }: CarrierStatusListProps) {
   return (
-    <ul className="overflow-hidden border border-border">
+    <ItemGroup className="gap-0 overflow-hidden border border-border">
       {carriers.map((carrier) => (
         <CarrierStatusRow
           key={carrier.id}
@@ -21,6 +23,6 @@ export function CarrierStatusList({
           action={renderAction(carrier)}
         />
       ))}
-    </ul>
+    </ItemGroup>
   )
 }

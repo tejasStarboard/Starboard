@@ -14,6 +14,7 @@ import {
 import { toast, useQueryErrorToast } from "@workspace/shell-kit"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
+import { Field, FieldLabel } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
 import { Switch } from "@workspace/ui/components/switch"
 import { useMemo, useState } from "react"
@@ -234,13 +235,8 @@ function FeatureFlagsPage() {
       >
         <createForm.Field name="key">
           {(field) => (
-            <div className="flex min-w-56 flex-1 flex-col gap-1.5">
-              <label
-                htmlFor="flag-key"
-                className="text-xs text-muted-foreground"
-              >
-                New flag key
-              </label>
+            <Field className="min-w-56 flex-1">
+              <FieldLabel htmlFor="flag-key">New flag key</FieldLabel>
               <Input
                 id="flag-key"
                 value={field.state.value}
@@ -249,7 +245,7 @@ function FeatureFlagsPage() {
                 placeholder="remote.crm-mfe.enabled"
                 autoComplete="off"
               />
-            </div>
+            </Field>
           )}
         </createForm.Field>
         <createForm.Subscribe
@@ -317,13 +313,16 @@ function FeatureFlagsPage() {
           </div>
           <overrideForm.Field name="enabled">
             {(field) => (
-              <label className="flex items-center gap-2 text-sm">
+              <Field orientation="horizontal">
                 <Switch
+                  id="override-enabled"
                   checked={field.state.value}
                   onCheckedChange={(enabled) => field.handleChange(enabled)}
                 />
-                Override enabled
-              </label>
+                <FieldLabel htmlFor="override-enabled">
+                  Override enabled
+                </FieldLabel>
+              </Field>
             )}
           </overrideForm.Field>
           <div className="flex flex-wrap gap-2">

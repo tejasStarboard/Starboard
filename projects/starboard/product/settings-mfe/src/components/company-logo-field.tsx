@@ -13,6 +13,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/dialog"
+import {
+  ItemContent,
+  ItemDescription,
+  ItemTitle,
+} from "@workspace/ui/components/item"
 import { Separator } from "@workspace/ui/components/separator"
 import { useRef, useState, type ChangeEvent } from "react"
 
@@ -79,15 +84,11 @@ export function CompanyLogoField({
           </AvatarFallback>
         </Avatar>
       </Button>
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium">
-          {name.trim() || fallbackName}
-        </p>
-        <p className="truncate text-xs text-muted-foreground">{slug}</p>
-        {uploading ? (
-          <p className="mt-1 text-xs text-muted-foreground">Uploading…</p>
-        ) : null}
-      </div>
+      <ItemContent className="min-w-0 flex-1">
+        <ItemTitle className="text-sm">{name.trim() || fallbackName}</ItemTitle>
+        <ItemDescription className="truncate">{slug}</ItemDescription>
+        {uploading ? <ItemDescription>Uploading…</ItemDescription> : null}
+      </ItemContent>
 
       <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
         <DialogContent className="gap-0 p-0 sm:max-w-sm" showCloseButton>

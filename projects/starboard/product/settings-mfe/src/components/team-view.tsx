@@ -8,6 +8,11 @@ import {
   AvatarImage,
 } from "@workspace/ui/components/avatar"
 import { Badge } from "@workspace/ui/components/badge"
+import {
+  ItemContent,
+  ItemDescription,
+  ItemTitle,
+} from "@workspace/ui/components/item"
 import { Button } from "@workspace/ui/components/button"
 import {
   DropdownMenu,
@@ -84,14 +89,12 @@ export function TeamView() {
                   ) : null}
                   <AvatarFallback>{initials}</AvatarFallback>
                 </Avatar>
-                <div className="min-w-0">
-                  <p className="truncate font-medium text-foreground">
-                    {member.name}
-                  </p>
-                  <p className="truncate text-muted-foreground">
+                <ItemContent className="min-w-0">
+                  <ItemTitle>{member.name}</ItemTitle>
+                  <ItemDescription className="truncate">
                     {member.email}
-                  </p>
-                </div>
+                  </ItemDescription>
+                </ItemContent>
               </div>
             )
           },
