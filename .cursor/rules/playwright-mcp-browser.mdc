@@ -5,6 +5,9 @@ alwaysApply: true
 
 # Browser UI access
 
+Open a browser only after the user says so. See `ask-before-browser-testing.mdc`.
+The rest of this rule applies once they have.
+
 Use the Playwright MCP (`user-playwright`) to open, inspect, and exercise browser UI. Prefer it over Cursor's built-in browser (`cursor-ide-browser`).
 
 ## Required

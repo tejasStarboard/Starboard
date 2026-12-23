@@ -22,6 +22,7 @@ import {
   snapshotMeta,
   snapshotToQuoteDetail,
 } from "./quote-history"
+import { fxColumns } from "./quote-fx-columns"
 import type { QuoteStore } from "./quote-store"
 import {
   allocateShortId,
@@ -354,6 +355,7 @@ export class QuoteHistoryDao {
               ? new Date(snapshot.quote.validTo as Date | string)
               : null,
             totalSellAmount: snapshot.quote.totalSellAmount,
+            ...fxColumns(snapshot.quote.fxRates),
             totalBuyAmount: snapshot.quote.totalBuyAmount,
             totalsAsOfVersion: 1,
             pricingTierId: snapshot.quote.pricingTierId,

@@ -1,5 +1,7 @@
 import { createDrizzlePermissionChecker } from "@workspace/auth"
+import { CacheModule } from "@workspace/cache"
 import { createDrizzleDb } from "@workspace/db"
+import { FxModule } from "@workspace/fx"
 import { JobsModule } from "@workspace/jobs"
 import { StorageModule } from "@workspace/storage"
 import postgres from "postgres"
@@ -42,7 +44,21 @@ const storage = useS3
     }).create()
   : new StorageModule({ provider: "memory" }).create()
 
+const { UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN } = process.env
+const cache = new CacheModule(
+  process.env.CACHE_PROVIDER === "upstash" &&
+    UPSTASH_REDIS_REST_URL &&
+    UPSTASH_REDIS_REST_TOKEN
+    ? {
+        provider: "upstash",
+        url: UPSTASH_REDIS_REST_URL,
+        token: UPSTASH_REDIS_REST_TOKEN,
+      }
+    : { provider: "memory" }
+).create()
+
 const app = createQuotesSvcApp({
+  fx: new FxModule({ cache }).create(),
   permissions,
   db,
   internalToken: process.env.QUOTES_INTERNAL_TOKEN ?? null,

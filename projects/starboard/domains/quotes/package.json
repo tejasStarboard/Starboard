@@ -4,7 +4,8 @@
   "type": "module",
   "private": true,
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./spot-link": "./src/spot-link.ts"
   },
   "scripts": {
     "build": "node -e \"process.exit(0)\"",
@@ -13,6 +14,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@workspace/fx": "workspace:*",
     "@workspace/quotes-kernel": "workspace:*",
     "zod": "^4.6.7"
   },

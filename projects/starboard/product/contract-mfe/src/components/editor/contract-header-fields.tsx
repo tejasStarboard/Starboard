@@ -13,6 +13,7 @@ import {
   type FreightRateContractDetails,
 } from "@workspace/contract"
 import { LANE_MODE_OPTIONS, isFreightLaneMode } from "@workspace/quotes"
+import { DateRangePickerInput } from "@workspace/ui/components/date-range-picker-input"
 import { Input } from "@workspace/ui/components/input"
 import {
   Select,
@@ -32,12 +33,6 @@ import {
 } from "@/hooks/use-crm-company-options"
 import { titleCase } from "@/lib/browse-format"
 import { CONTRACT_CURRENCIES } from "@/lib/currencies"
-
-const railInputClassName =
-  "h-7 border-transparent bg-transparent px-1 text-right shadow-none focus-visible:border-input focus-visible:bg-background"
-
-const railSelectClassName =
-  "h-7 w-full justify-end border-transparent bg-transparent px-1 shadow-none"
 
 export function ContractHeaderFields({
   name,
@@ -79,7 +74,7 @@ export function ContractHeaderFields({
           <Input
             id="contract-name"
             value={name}
-            className={railInputClassName}
+            placeholder="Set name"
             onChange={(event) => onName(event.target.value)}
           />
         </ContractPropertyItem>
@@ -91,7 +86,8 @@ export function ContractHeaderFields({
           <Input
             id="contract-number"
             value={details.contractNumber ?? ""}
-            className={`${railInputClassName} font-mono`}
+            placeholder="Set number"
+            className="font-mono"
             onChange={(event) =>
               onDetails({
                 contractNumber: event.target.value.trim() || null,
@@ -111,7 +107,7 @@ export function ContractHeaderFields({
             value={details.carrierName}
             options={carriers.options}
             onValueChange={(carrierName) => onDetails({ carrierName })}
-            placeholder="Search carrier"
+            placeholder="Set carrier"
             emptyLabel="No matching carrier."
             allowCustom
             aria-label="Carrier"
@@ -128,7 +124,7 @@ export function ContractHeaderFields({
             onValueChange={(vendorName) =>
               onDetails({ vendorName: vendorName.trim() || null })
             }
-            placeholder="Search vendor"
+            placeholder="Set vendor"
             emptyLabel="No matching vendor."
             allowCustom
             aria-label="Vendor"
@@ -145,7 +141,7 @@ export function ContractHeaderFields({
               onDetails({ mode: value as typeof details.mode })
             }}
           >
-            <SelectTrigger className={railSelectClassName}>
+            <SelectTrigger>
               <SelectValue>
                 {LANE_MODE_OPTIONS.find((item) => item.value === details.mode)
                   ?.label ?? details.mode}
@@ -171,7 +167,7 @@ export function ContractHeaderFields({
             onValueChange={(currency) =>
               onDetails({ currency: currency.trim() || "USD" })
             }
-            placeholder="Search currency"
+            placeholder="Set currency"
             emptyLabel="No matching currency."
             allowCustom
             aria-label="Currency"
@@ -190,7 +186,7 @@ export function ContractHeaderFields({
               }
             }}
           >
-            <SelectTrigger className={railSelectClassName}>
+            <SelectTrigger>
               <SelectValue>{titleCase(status)}</SelectValue>
             </SelectTrigger>
             <SelectContent>
@@ -202,33 +198,23 @@ export function ContractHeaderFields({
             </SelectContent>
           </Select>
         </ContractPropertyItem>
-      </ContractPropertyGroup>
-
-      <ContractPropertyGroup title="Validity">
         <ContractPropertyItem
           icon={<CalendarBlankIcon />}
-          label="Valid from"
-          htmlFor="valid-from"
+          label="Validity"
+          htmlFor="contract-validity"
         >
-          <Input
-            id="valid-from"
-            type="date"
-            value={validFrom}
-            className={railInputClassName}
-            onChange={(event) => onValidFrom(event.target.value)}
-          />
-        </ContractPropertyItem>
-        <ContractPropertyItem
-          icon={<CalendarBlankIcon />}
-          label="Valid to"
-          htmlFor="valid-to"
-        >
-          <Input
-            id="valid-to"
-            type="date"
-            value={validTo}
-            className={railInputClassName}
-            onChange={(event) => onValidTo(event.target.value)}
+          <DateRangePickerInput
+            id="contract-validity"
+            startDate={validFrom}
+            endDate={validTo}
+            variant="ghost"
+            opens="left"
+            placeholder="Set validity"
+            clearable
+            onRangeChange={({ startDate, endDate }) => {
+              onValidFrom(startDate)
+              onValidTo(endDate)
+            }}
           />
         </ContractPropertyItem>
       </ContractPropertyGroup>

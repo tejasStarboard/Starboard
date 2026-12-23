@@ -1,6 +1,7 @@
 import { DrizzleEntityHistoryAdapter } from "@workspace/audit"
 import type { PermissionChecker } from "@workspace/auth"
 import type { Db } from "@workspace/db"
+import { FxModule, type FxRatesPort } from "@workspace/fx"
 import type { JobsPort } from "@workspace/jobs"
 import type { StoragePort } from "@workspace/storage"
 import { Hono } from "hono"
@@ -9,6 +10,7 @@ import { logger } from "hono/logger"
 
 import { DocumentSectionController } from "./controllers/document-section.controller"
 import { DocumentTemplateController } from "./controllers/document-template.controller"
+import { FxController } from "./controllers/fx.controller"
 import { HealthController } from "./controllers/health.controller"
 import { InternalController } from "./controllers/internal.controller"
 import { PackCatalogController } from "./controllers/pack-catalog.controller"
@@ -39,6 +41,7 @@ export type QuotesSvcDeps = {
   documentTemplateController: DocumentTemplateController
   documentSectionController: DocumentSectionController
   internalController: InternalController
+  fxController: FxController
 }
 
 export type QuotesSvcOptions = {
@@ -48,11 +51,13 @@ export type QuotesSvcOptions = {
   jobs?: JobsPort | null
   storage?: StoragePort | null
   runPdfInline?: boolean
+  fx?: FxRatesPort
 }
 
 /** Composition root: Controller → Manager → Service → DAO. */
 export function createQuotesSvcDeps(options: QuotesSvcOptions): QuotesSvcDeps {
   const pricingTierDao = new PricingTierDao(options.db)
+  const fx = options.fx ?? new FxModule().create()
   const quoteService = new QuoteService(
     new QuoteDao(options.db, new DrizzleEntityHistoryAdapter(options.db)),
     pricingTierDao,
@@ -60,6 +65,7 @@ export function createQuotesSvcDeps(options: QuotesSvcOptions): QuotesSvcDeps {
       jobs: options.jobs ?? null,
       storage: options.storage ?? null,
       runPdfInline: options.runPdfInline,
+      fx,
     }
   )
   const quoteManager = new QuoteManager(quoteService)
@@ -91,6 +97,7 @@ export function createQuotesSvcDeps(options: QuotesSvcOptions): QuotesSvcDeps {
   )
 
   return {
+    fxController: new FxController(fx, options.permissions),
     healthController: new HealthController("quotes-svc"),
     quoteController: new QuoteController(quoteManager, options.permissions),
     pricingTierController: new PricingTierController(
@@ -138,6 +145,7 @@ export class QuotesSvcApplication {
     app.route("/", this.deps.documentSectionController.routes())
     app.route("/", this.deps.documentTemplateController.routes())
     app.route("/", this.deps.internalController.routes())
+    app.route("/", this.deps.fxController.routes())
 
     return app
   }

@@ -1,4 +1,9 @@
 import {
+  convertToBase,
+  roundMoney,
+  type FxRateTable,
+} from "@workspace/fx/convert"
+import {
   sumChargeLines as sumRatedChargeLines,
   type QuoteTotals,
 } from "@workspace/quotes-kernel"
@@ -28,13 +33,22 @@ export function lineAmounts(line: ChargeLineInput): {
   }
 }
 
-export function sumChargeLines(lines: ChargeLineInput[]): QuoteTotals {
+/** Totals in the currency of `fx.base`; lines in other currencies are converted. */
+export function sumChargeLines(
+  lines: ChargeLineInput[],
+  fx: FxRateTable
+): QuoteTotals {
+  const convert = (amount: number, currency: string) => {
+    if (amount === 0 || currency.trim().toUpperCase() === fx.base) return amount
+    return roundMoney(convertToBase(amount, currency, fx), fx.base)
+  }
+
   return sumRatedChargeLines(
     lines.map((line) => {
       const amounts = lineAmounts(line)
       return {
-        buyAmount: amounts.buy,
-        sellAmount: amounts.sell,
+        buyAmount: convert(amounts.buy, line.currency),
+        sellAmount: convert(amounts.sell, line.currency),
         includedInTotal: true,
       }
     })

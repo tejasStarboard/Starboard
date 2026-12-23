@@ -9,6 +9,7 @@ import {
 } from "@workspace/ui/components/toggle-group"
 import { cn } from "@workspace/ui/lib/utils"
 
+import { QuietRow } from "@/components/shared/quiet-row"
 import {
   CARGO_FLAGS,
   CARGO_TYPE_LABELS,
@@ -103,55 +104,52 @@ export function CargoItemEditor({
         ))}
       </ToggleGroup>
 
-      <div className="grid gap-3 sm:grid-cols-3">
-        <div className="flex flex-col gap-1">
-          <Label className="text-xs text-muted-foreground">Pieces</Label>
+      <div className="flex max-w-sm flex-col gap-0.5">
+        <QuietRow label="Pieces">
           <Input
+            aria-label="Pieces"
             value={item.pieces}
             disabled={disabled}
             inputMode="numeric"
+            placeholder="Set pieces"
             onChange={(event) =>
               onChange({ ...item, pieces: event.target.value })
             }
           />
-        </div>
-        <div className="flex flex-col gap-1">
-          <Label className="text-xs text-muted-foreground">
-            Gross weight (kg)
-          </Label>
+        </QuietRow>
+        <QuietRow label="Gross weight (kg)">
           <Input
+            aria-label="Gross weight (kg)"
             value={item.weightKg}
             disabled={disabled}
             inputMode="decimal"
+            placeholder="Set weight"
             onChange={(event) =>
               onChange({ ...item, weightKg: event.target.value })
             }
           />
-        </div>
-        <div className="flex flex-col gap-1">
-          <Label className="text-xs text-muted-foreground">Volume (cbm)</Label>
+        </QuietRow>
+        <QuietRow label="Volume (cbm)">
           <Input
+            aria-label="Volume (cbm)"
             value={item.volumeCbm}
             disabled={disabled}
             inputMode="decimal"
+            placeholder="Set volume"
             onChange={(event) =>
               onChange({ ...item, volumeCbm: event.target.value })
             }
           />
-        </div>
-      </div>
-
-      {item.cargoType !== "weight" ? (
-        <div className="flex flex-col gap-1">
-          <Label className="text-xs text-muted-foreground">
-            Dimensions L × W × H (cm)
-          </Label>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+        </QuietRow>
+        {item.cargoType !== "weight" ? (
+          <QuietRow label="Dimensions (cm)">
             <Input
               aria-label="Length cm"
               value={item.lengthCm}
               disabled={disabled}
               inputMode="decimal"
+              placeholder="Length"
+              className="w-20"
               onChange={(event) =>
                 onChange({ ...item, lengthCm: event.target.value })
               }
@@ -161,6 +159,8 @@ export function CargoItemEditor({
               value={item.widthCm}
               disabled={disabled}
               inputMode="decimal"
+              placeholder="Width"
+              className="w-20"
               onChange={(event) =>
                 onChange({ ...item, widthCm: event.target.value })
               }
@@ -170,13 +170,15 @@ export function CargoItemEditor({
               value={item.heightCm}
               disabled={disabled}
               inputMode="decimal"
+              placeholder="Height"
+              className="w-20"
               onChange={(event) =>
                 onChange({ ...item, heightCm: event.target.value })
               }
             />
-          </div>
-        </div>
-      ) : null}
+          </QuietRow>
+        ) : null}
+      </div>
     </div>
   )
 }

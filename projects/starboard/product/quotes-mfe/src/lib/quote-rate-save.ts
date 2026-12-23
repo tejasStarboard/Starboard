@@ -1,10 +1,17 @@
-import { formatQuantity, parseNumeric } from "@workspace/quotes"
+import type { FxRateTable } from "@workspace/fx"
+import {
+  foreignCurrencies,
+  formatQuantity,
+  parseNumeric,
+  sumChargeLines,
+} from "@workspace/quotes"
 
 import type {
   ChargeLineDraft,
   RateOption,
 } from "@/components/rates/rate-option-model"
 import { orderedRateLegs, primaryLeg } from "@/lib/quote-legs"
+import { chargeInputs } from "@/lib/quote-charge-inputs"
 import type { ChargeLine, Lane, QuoteDetail } from "@/lib/quotes-api.types"
 import type { LaneDraftValues } from "@/lib/quote-form-schema"
 
@@ -28,6 +35,8 @@ export type RateChargeLineSave = {
   calcMethod: string
   isBaseFreight: boolean
   includedInTotal: boolean
+  containerType: string | null
+  fromRate: boolean
 }
 
 export type RateLegSave = {
@@ -39,6 +48,7 @@ export type RateLegSave = {
   vendorCompanyId: string | null
   transitDaysMin: number | null
   transitDaysMax: number | null
+  sourceRateId: string | null
   chargeLines: RateChargeLineSave[]
 }
 
@@ -66,6 +76,7 @@ export function serializeRateDraft(snapshot: RateDraftSnapshot): string {
       destination: option.destination,
       transitDaysMin: option.transitDaysMin,
       transitDaysMax: option.transitDaysMax,
+      dedupKey: option.dedupKey,
       lines: option.lines.map((line) => ({
         name: line.name,
         kind: line.kind,
@@ -87,25 +98,21 @@ export function serializeRateDraft(snapshot: RateDraftSnapshot): string {
   })
 }
 
-function lineSellTotal(line: ChargeLineDraft): number {
-  return (
-    parseNumeric(line.sellAmount) * Math.max(parseNumeric(line.quantity), 0)
-  )
-}
-
-function applyMarkupToLines(
+export function applyMarkupToLines(
   lines: ChargeLineDraft[],
-  snapshot: RateDraftSnapshot
+  snapshot: RateDraftSnapshot,
+  fx: FxRateTable
 ): ChargeLineDraft[] {
   if (!snapshot.markupManual) return lines
   const included = lines.filter((line) => line.includedInTotal)
-  const buy = included.reduce(
-    (sum, line) =>
-      sum +
-      parseNumeric(line.buyAmount) * Math.max(parseNumeric(line.quantity), 0),
-    0
+  const inputs = chargeInputs(included)
+  // Without every rate the totals are unknown, so sell amounts are left alone.
+  const unknown = foreignCurrencies(inputs, fx.base).some(
+    (code) => !fx.rates[code]
   )
-  const sell = included.reduce((sum, line) => sum + lineSellTotal(line), 0)
+  if (unknown) return lines
+
+  const { buy, sell } = sumChargeLines(inputs, fx)
   const markupValue = parseNumeric(snapshot.markupInput)
   const markupAmount =
     snapshot.markupMode === "percent" ? buy * (markupValue / 100) : markupValue
@@ -116,9 +123,12 @@ function applyMarkupToLines(
     const first = included[0]
     if (!first) return lines
     const qty = Math.max(parseNumeric(first.quantity), 1)
+    // The target is in the quote's currency; the line may not be.
+    const code = first.currency.trim().toUpperCase()
+    const rate = code === fx.base ? 1 : (fx.rates[code]?.rate ?? 1)
     return lines.map((line) =>
       line.key === first.key
-        ? { ...line, sellAmount: (targetSell / qty).toFixed(2) }
+        ? { ...line, sellAmount: ((targetSell * rate) / qty).toFixed(2) }
         : line
     )
   }
@@ -147,17 +157,23 @@ function mapDraftLine(line: ChargeLineDraft, sortOrder: number) {
     calcMethod: line.calcMethod || "flat",
     isBaseFreight: line.isBaseFreight,
     includedInTotal: line.includedInTotal,
+    containerType:
+      line.containerLabel.trim() && line.containerLabel !== "—"
+        ? line.containerLabel
+        : null,
+    fromRate: line.source === "rate",
   }
 }
 
 function rateLegFromOption(
   option: RateOption,
   snapshot: RateDraftSnapshot,
-  isAlternative: boolean
+  isAlternative: boolean,
+  fx: FxRateTable
 ): RateLegSave {
   const lines = isAlternative
     ? option.lines
-    : applyMarkupToLines(option.lines, snapshot)
+    : applyMarkupToLines(option.lines, snapshot, fx)
   return {
     rateOptionLabel: option.label,
     rateOptionKind: option.kind,
@@ -167,6 +183,7 @@ function rateLegFromOption(
     vendorCompanyId: option.vendorCompanyId,
     transitDaysMin: parseTransitDays(option.transitDaysMin),
     transitDaysMax: parseTransitDays(option.transitDaysMax),
+    sourceRateId: option.dedupKey,
     chargeLines: lines.map((line, index) => {
       const mapped = mapDraftLine(line, index)
       return isAlternative ? { ...mapped, includedInTotal: false } : mapped
@@ -175,19 +192,20 @@ function rateLegFromOption(
 }
 
 export function rateLaneSaveFromSnapshot(
-  snapshot: RateDraftSnapshot
-): RateLaneSave | null {
+  snapshot: RateDraftSnapshot,
+  fx: FxRateTable
+): RateLaneSave {
   const active =
     snapshot.options.find((option) => option.id === snapshot.activeId) ??
     snapshot.options[0]
-  if (!active) return null
+  if (!active) return { legs: [] }
   const ordered = [
     active,
     ...snapshot.options.filter((option) => option.id !== active.id),
   ]
   return {
     legs: ordered.map((option) =>
-      rateLegFromOption(option, snapshot, option.id !== active.id)
+      rateLegFromOption(option, snapshot, option.id !== active.id, fx)
     ),
   }
 }
@@ -205,32 +223,14 @@ function preserveChargeLine(line: ChargeLine, sortOrder: number) {
     calcMethod: line.calcMethod || "flat",
     isBaseFreight: line.isBaseFreight,
     includedInTotal: line.includedInTotal,
-  }
-}
-
-function fallbackFreightLine(
-  lane: LaneDraftValues,
-  currency: string
-): RateLaneSave["chargeLines"][number] {
-  return {
-    sortOrder: 0,
-    name: "Base freight",
-    kind: "freight",
-    currency,
-    buyAmount: lane.freightBuy,
-    sellAmount: lane.freightSell,
-    calcMethod: "flat",
-    isBaseFreight: true,
-    includedInTotal: lane.inScope,
-    quantity: "1",
-    unit: null,
+    containerType: line.containerType ?? null,
+    fromRate: line.fromRate === true,
   }
 }
 
 export function chargeLinesForLaneSave(input: {
   detail: QuoteDetail
   lane: LaneDraftValues
-  currency: string
   rateSave?: RateLaneSave
 }): RateChargeLineSave[] {
   const activeSave = input.rateSave?.legs.find((leg) => !leg.isRateAlternative)
@@ -239,7 +239,7 @@ export function chargeLinesForLaneSave(input: {
   const existing = input.detail.lanes.find((item) => item.id === input.lane.key)
   const existingLines = primaryLeg(existing?.legs)?.chargeLines ?? []
   if (existingLines.length === 0) {
-    return [fallbackFreightLine(input.lane, input.currency)]
+    return []
   }
 
   return existingLines.map((line, index) => {
@@ -314,7 +314,6 @@ function preserveExistingChargeLines(
 export function legsForLaneSave(input: {
   detail: QuoteDetail
   lane: LaneDraftValues
-  currency: string
   rateSave?: RateLaneSave
   modes: LaneModeFields
 }) {
@@ -322,6 +321,32 @@ export function legsForLaneSave(input: {
   const scopeReason = input.lane.inScope ? null : "Excluded from scope"
 
   const fromRates = input.rateSave?.legs
+  if (input.rateSave && fromRates?.length === 0) {
+    const transit = transitForLaneSave({ existing })
+    return [
+      {
+        sortOrder: 0,
+        serviceType: input.modes.serviceType,
+        inScope: input.modes.inScope,
+        scopeReason,
+        originName: input.modes.originName,
+        destinationName: input.modes.destinationName,
+        carrierNameSnapshot: null,
+        vendorNameSnapshot: null,
+        vendorCompanyId: null,
+        transitDaysMin: transit.transitDaysMin,
+        transitDaysMax: transit.transitDaysMax,
+        rateOptionLabel: null,
+        rateOptionKind: null,
+        sourceRateId: null,
+        isRateAlternative: false,
+        fcl: input.modes.fcl,
+        air: input.modes.air,
+        cartage: input.modes.cartage,
+        chargeLines: [],
+      },
+    ]
+  }
   if (fromRates?.length) {
     return fromRates.map((leg, index) => ({
       sortOrder: index,
@@ -337,6 +362,7 @@ export function legsForLaneSave(input: {
       transitDaysMax: leg.transitDaysMax,
       rateOptionLabel: leg.rateOptionLabel,
       rateOptionKind: leg.rateOptionKind,
+      sourceRateId: leg.sourceRateId,
       isRateAlternative: leg.isRateAlternative,
       fcl: input.modes.fcl,
       air: input.modes.air,
@@ -363,6 +389,7 @@ export function legsForLaneSave(input: {
         transitDaysMax: transit.transitDaysMax,
         rateOptionLabel: null,
         rateOptionKind: null,
+        sourceRateId: null,
         isRateAlternative: false,
         fcl: input.modes.fcl,
         air: input.modes.air,
@@ -370,7 +397,6 @@ export function legsForLaneSave(input: {
         chargeLines: chargeLinesForLaneSave({
           detail: input.detail,
           lane: input.lane,
-          currency: input.currency,
         }),
       },
     ]
@@ -392,6 +418,7 @@ export function legsForLaneSave(input: {
       transitDaysMax: leg.transitDaysMax,
       rateOptionLabel: leg.rateOptionLabel,
       rateOptionKind: leg.rateOptionKind,
+      sourceRateId: leg.sourceRateId ?? null,
       isRateAlternative: isAlternative,
       fcl: input.modes.fcl ?? leg.fcl,
       air: input.modes.air ?? leg.air,
@@ -401,7 +428,6 @@ export function legsForLaneSave(input: {
         : chargeLinesForLaneSave({
             detail: input.detail,
             lane: input.lane,
-            currency: input.currency,
           }),
     }
   })

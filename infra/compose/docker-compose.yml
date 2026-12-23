@@ -1,6 +1,9 @@
+name: thatlad-2
+
 services:
   postgres:
-    image: postgres:16-alpine
+    image: pgvector/pgvector:pg16
+    container_name: thatlad-2-postgres
     ports:
       - "5432:5432"
     environment:
@@ -17,6 +20,7 @@ services:
 
   rustfs:
     image: rustfs/rustfs:latest
+    container_name: thatlad-2-rustfs
     ports:
       - "9000:9000"
       - "9001:9001"
@@ -45,6 +49,7 @@ services:
 
   vault:
     image: hashicorp/vault:1.21
+    container_name: thatlad-2-vault
     ports:
       - "8200:8200"
     environment:
@@ -64,6 +69,7 @@ services:
   # Create the local bucket expected by S3_BUCKET / the S3 adapter.
   rustfs-init:
     image: amazon/aws-cli:2.27.50
+    container_name: thatlad-2-rustfs-init
     depends_on:
       rustfs:
         condition: service_healthy

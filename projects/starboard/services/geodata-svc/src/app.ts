@@ -72,7 +72,7 @@ export class GeodataSvcApplication {
     app.use(
       "*",
       cors({
-        origin: ["http://localhost:5100", "http://localhost:5200"],
+        origin: geodataCorsOrigin,
         credentials: true,
       })
     )
@@ -87,4 +87,18 @@ export class GeodataSvcApplication {
 
 export function createGeodataSvcApp(options: CreateGeodataSvcDepsOptions) {
   return new GeodataSvcApplication(createGeodataSvcDeps(options)).createApp()
+}
+
+const LOCAL_CORS_ORIGINS = new Set([
+  "http://localhost:5100",
+  "http://localhost:5200",
+  "http://127.0.0.1:5173",
+  "http://localhost:5173",
+])
+
+function geodataCorsOrigin(origin: string) {
+  if (!origin) return origin
+  if (origin.startsWith("chrome-extension://")) return origin
+  if (LOCAL_CORS_ORIGINS.has(origin)) return origin
+  return ""
 }

@@ -8,6 +8,7 @@ import {
 } from "@workspace/ui/components/combobox"
 import { useEffect, useMemo, useState } from "react"
 
+import { quietComboboxShell } from "@/components/lanes/quiet-combobox"
 import {
   usePlaceAutocomplete,
   usePlaceDetails,
@@ -26,6 +27,8 @@ type AddressComboboxProps = {
   placeholder?: string
   className?: string
   disabled?: boolean
+  quiet?: boolean
+  align?: "start" | "center" | "end"
   "aria-label"?: string
 }
 
@@ -44,6 +47,8 @@ export function AddressCombobox({
   placeholder = "Enter address, city, or zipcode",
   className,
   disabled = false,
+  quiet = false,
+  align = "start",
   "aria-label": ariaLabel,
 }: AddressComboboxProps) {
   const [query, setQuery] = useState(value)
@@ -74,7 +79,7 @@ export function AddressCombobox({
   }, [items, value])
 
   return (
-    <div className={className}>
+    <div {...quietComboboxShell(quiet, className)}>
       <Combobox
         items={items}
         value={selected}
@@ -106,12 +111,13 @@ export function AddressCombobox({
           placeholder={
             resolving ? "Resolving…" : loading ? "Searching…" : placeholder
           }
-          showClear={Boolean(value)}
+          showTrigger={!quiet}
+          showClear={!quiet && Boolean(value)}
           disabled={disabled || resolving}
           aria-label={ariaLabel}
           className="w-full"
         />
-        <ComboboxContent>
+        <ComboboxContent align={align}>
           <ComboboxEmpty>
             {loading ? "Searching…" : "No places found."}
           </ComboboxEmpty>

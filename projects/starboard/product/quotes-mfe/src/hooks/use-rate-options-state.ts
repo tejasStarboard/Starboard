@@ -1,4 +1,10 @@
-import { formatQuantity, parseNumeric, sumChargeLines } from "@workspace/quotes"
+import type { FxRateTable } from "@workspace/fx"
+import {
+  foreignCurrencies,
+  formatQuantity,
+  parseNumeric,
+  sumChargeLines,
+} from "@workspace/quotes"
 import { useEffect, useMemo, useRef, useState } from "react"
 
 import type { AddChargeDraft } from "@/components/rates/add-charge-dialog"
@@ -10,7 +16,6 @@ import {
   createOptionFromManual,
   createOptionFromOffer,
   GROUP_ORDER,
-  lineQuantity,
   type ChargeGroup,
   type ChargeLineDraft,
   type RateOption,
@@ -18,9 +23,12 @@ import {
 import { seedRateOptions } from "@/components/rates/rate-option-seed"
 import type { SelectedRateOffer } from "@/components/rates/rate-search-sheet"
 import {
+  applyMarkupToLines,
   serializeRateDraft,
   type RateDraftSnapshot,
 } from "@/lib/quote-rate-save"
+import { chargeInputs } from "@/lib/quote-charge-inputs"
+import { addedRateKeys, rateDedupKey } from "@/lib/rate-dedup-key"
 import type { AppliedRateOption } from "@/lib/crm-accounts-api"
 import type { ChargeLine, Leg } from "@/lib/quotes-api"
 
@@ -58,6 +66,7 @@ export function useRateOptionsState(input: {
   transitDaysMin?: number | null
   transitDaysMax?: number | null
   initialSnapshot?: RateDraftSnapshot | null
+  fx: FxRateTable
 }) {
   const {
     lines,
@@ -69,6 +78,7 @@ export function useRateOptionsState(input: {
     transitDaysMin = null,
     transitDaysMax = null,
     initialSnapshot = null,
+    fx,
   } = input
 
   const seedInput = {
@@ -236,9 +246,13 @@ export function useRateOptionsState(input: {
     setOptions((prev) => {
       const nextOptions = [...prev]
       let lastId = activeId
+      const taken = addedRateKeys(nextOptions)
       for (const offer of selected) {
+        const key = rateDedupKey(offer)
+        if (taken.has(key)) continue
         const next = createOptionFromOffer(offer, currency, nextOptions)
         nextOptions.push(next)
+        taken.add(key)
         lastId = next.id
       }
       setActiveId(lastId)
@@ -286,25 +300,17 @@ export function useRateOptionsState(input: {
   }
 
   function removeOption(id: string) {
-    if (options.length <= 1) return
     const next = options.filter((option) => option.id !== id)
     setOptions(next)
     if (activeId === id) setActiveId(next[0]?.id ?? "")
   }
 
-  const totals = useMemo(() => {
-    const drafts = active?.lines ?? []
-    return sumChargeLines(
-      drafts.map((line) => ({
-        currency: line.currency,
-        buyAmount: parseNumeric(line.buyAmount),
-        sellAmount: parseNumeric(line.sellAmount),
-        quantity: lineQuantity(line),
-        calcMethod: "per_unit",
-        includedInTotal: line.includedInTotal,
-      }))
-    )
-  }, [active?.lines])
+  const foreign = foreignCurrencies(chargeInputs(active?.lines ?? []), fx.base)
+  // A total with a rate missing would be wrong, so none is calculated.
+  const unrated = foreign.some((code) => !fx.rates[code])
+  const totals = unrated
+    ? { buy: 0, sell: 0 }
+    : sumChargeLines(chargeInputs(active?.lines ?? []), fx)
 
   const impliedMarkupAmount = totals.sell - totals.buy
   const impliedMarkupPercent =
@@ -328,13 +334,30 @@ export function useRateOptionsState(input: {
     ? totals.buy + markupAmount
     : totals.sell
 
+  const previewLines = useMemo(
+    () =>
+      active
+        ? applyMarkupToLines(
+            active.lines,
+            {
+              options,
+              activeId,
+              markupMode,
+              markupInput,
+              markupManual,
+            },
+            fx
+          )
+        : [],
+    [active, activeId, fx, markupInput, markupManual, markupMode, options]
+  )
+
   const grouped = useMemo(() => {
-    const drafts = active?.lines ?? []
     return GROUP_ORDER.map((group) => ({
       group,
-      rows: drafts.filter((line) => line.group === group),
+      rows: previewLines.filter((line) => line.group === group),
     })).filter((section) => section.rows.length > 0)
-  }, [active?.lines])
+  }, [previewLines])
 
   const allLineKeys = useMemo(
     () => (active?.lines ?? []).map((line) => line.key),
@@ -376,6 +399,8 @@ export function useRateOptionsState(input: {
     allLineKeys,
     allSelected,
     someSelected,
+    foreign,
+    unrated,
     updateOption,
     patchLine,
     toggleSelect,

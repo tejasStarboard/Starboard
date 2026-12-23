@@ -9,6 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/dialog"
+import { Separator } from "@workspace/ui/components/separator"
 import {
   Field,
   FieldError,
@@ -79,14 +80,14 @@ function CarrierCredentialsForm({
 
   return (
     <form
-      className="flex flex-col gap-4"
+      className="flex flex-col"
       onSubmit={(event) => {
         event.preventDefault()
         event.stopPropagation()
         void form.handleSubmit()
       }}
     >
-      <FieldGroup>
+      <FieldGroup className="p-4">
         <form.Field
           name="username"
           validators={{
@@ -143,7 +144,8 @@ function CarrierCredentialsForm({
           )}
         </form.Field>
       </FieldGroup>
-      <DialogFooter className="gap-2 sm:justify-between">
+      <Separator />
+      <DialogFooter className="gap-2 p-4 sm:justify-between">
         {carrier.configured ? (
           <Button
             type="button"
@@ -186,8 +188,8 @@ export function CarrierCredentialsDialog({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
+      <DialogContent className="gap-0 p-0 sm:max-w-md">
+        <DialogHeader className="p-4">
           <DialogTitle>
             {carrier ? `${carrier.name} credentials` : "Carrier credentials"}
           </DialogTitle>
@@ -196,6 +198,7 @@ export function CarrierCredentialsDialog({
             the database.
           </DialogDescription>
         </DialogHeader>
+        <Separator />
         {carrier ? (
           <CarrierCredentialsForm
             key={`${carrier.slug}-${carrier.configured}-${carrier.username ?? ""}`}

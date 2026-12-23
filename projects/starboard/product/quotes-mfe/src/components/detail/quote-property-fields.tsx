@@ -21,7 +21,7 @@ import {
   CustomerCombobox,
   type CustomerOption,
 } from "@/components/shared/customer-combobox"
-import { DateRangePickerInput } from "@/components/shared/date-range-picker-input"
+import { DateRangePickerInput } from "@workspace/ui/components/date-range-picker-input"
 import { FilterCombobox } from "@/components/shared/filter-combobox"
 import { LabelCombobox } from "@/components/shared/label-combobox"
 import {
@@ -90,7 +90,7 @@ export function QuotePropertyFields({
                   }
                   options={customerOptions}
                   disabled={disabled}
-                  placeholder="Select customer"
+                  placeholder="Set customer"
                   aria-label="Customer"
                   className="w-full max-w-full"
                   onValueChange={(next) => {
@@ -122,7 +122,7 @@ export function QuotePropertyFields({
                   disabled={disabled}
                   variant="ghost"
                   opens="left"
-                  placeholder="Select validity"
+                  placeholder="Set validity"
                   aria-label="Validity period"
                   className="w-full max-w-full"
                   onRangeChange={({ startDate, endDate }) => {

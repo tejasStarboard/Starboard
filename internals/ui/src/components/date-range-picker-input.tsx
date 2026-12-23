@@ -15,6 +15,7 @@ type DateRangePickerInputProps = {
   startDate: string
   endDate: string
   onRangeChange: (range: DateRangeValue) => void
+  id?: string
   placeholder?: string
   disabled?: boolean
   className?: string
@@ -22,30 +23,34 @@ type DateRangePickerInputProps = {
   opens?: "left" | "center" | "right"
   /** Compact transparent control for the properties rail. */
   variant?: "default" | "ghost"
+  /** Adds Clear and Apply buttons, for a period that may be left empty. */
+  clearable?: boolean
 }
+
+const DAY = "DD MMM YYYY"
+
+const BUTTON = "ml-2 px-2 py-1 text-xs font-medium"
 
 function toYmd(date: PickerDate): string {
   return date.format("YYYY-MM-DD")
 }
 
-function hasRange(startDate: string, endDate: string): boolean {
-  return Boolean(startDate && endDate)
-}
-
 /**
- * Hosts jquery `daterangepicker`, which must bind to a native HTMLInputElement.
+ * Hosts `daterangepicker`, which must bind to a native HTMLInputElement.
  * Styled to match `@workspace/ui` Input; do not swap for the Input component.
  */
 export function DateRangePickerInput({
   startDate,
   endDate,
   onRangeChange,
+  id,
   placeholder = "Select date range",
   disabled = false,
   className,
   "aria-label": ariaLabel,
   opens = "left",
   variant = "default",
+  clearable = false,
 }: DateRangePickerInputProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const onRangeChangeRef = useRef(onRangeChange)
@@ -55,17 +60,22 @@ export function DateRangePickerInput({
     const input = inputRef.current
     if (!input) return
 
+    // A dialog closes on a click outside it, so the calendar goes inside.
+    const dialog = input.closest<HTMLElement>('[role="dialog"]')
     const options: DateRangePickerOptions = {
-      autoApply: true,
-      autoUpdateInput: hasRange(startDate, endDate),
+      autoApply: !clearable,
+      autoUpdateInput: false,
       opens,
       drops: "auto",
       locale: {
-        format: "DD MMM YYYY",
+        format: DAY,
         separator: " → ",
         cancelLabel: "Clear",
       },
-      ...(hasRange(startDate, endDate) ? { startDate, endDate } : {}),
+      buttonClasses: BUTTON,
+      applyButtonClasses: "bg-primary text-primary-foreground",
+      cancelButtonClasses: "border border-input",
+      ...(dialog ? { parentEl: dialog } : {}),
     }
 
     const picker = new DateRangePicker(input, options, (start, end) => {
@@ -74,10 +84,6 @@ export function DateRangePickerInput({
         endDate: toYmd(end),
       })
     })
-
-    if (!hasRange(startDate, endDate)) {
-      input.value = ""
-    }
 
     const handleCancel = () => {
       input.value = ""
@@ -89,7 +95,7 @@ export function DateRangePickerInput({
       input.removeEventListener("cancel.daterangepicker", handleCancel)
       picker.remove()
     }
-  }, [opens])
+  }, [opens, clearable])
 
   useEffect(() => {
     const input = inputRef.current
@@ -97,15 +103,19 @@ export function DateRangePickerInput({
     const picker = DateRangePicker.getInstance(input)
     if (!picker) return
 
-    if (hasRange(startDate, endDate)) {
-      picker.setStartDate(startDate)
-      picker.setEndDate(endDate)
-      input.value = `${picker.startDate.format("DD MMM YYYY")} → ${picker.endDate?.format("DD MMM YYYY") ?? ""}`
+    const first = startDate || endDate
+    if (!first) {
+      input.value = ""
       return
     }
-
-    input.value = ""
-  }, [endDate, startDate])
+    picker.setStartDate(first)
+    picker.setEndDate(endDate || first)
+    const from = picker.startDate.format(DAY)
+    // A record may have only one end of the period.
+    if (!endDate) input.value = `From ${from}`
+    else if (!startDate) input.value = `Until ${from}`
+    else input.value = `${from} → ${picker.endDate?.format(DAY) ?? ""}`
+  }, [endDate, startDate, opens, clearable])
 
   useEffect(() => {
     const input = inputRef.current
@@ -116,6 +126,7 @@ export function DateRangePickerInput({
   return (
     <input
       ref={inputRef}
+      id={id}
       type="text"
       readOnly
       disabled={disabled}

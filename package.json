@@ -7,6 +7,7 @@
     "dev": "turbo dev --filter=\"./projects/starboard/product/*\" --filter=\"./console/*\" --filter=@workspace/gateway --filter=@workspace/platform-auth --filter=@workspace/platform-feature-flags --filter=\"./projects/starboard/services/*\" --filter=\"./projects/starboard/workers/*\"",
     "start": "turbo start --filter=\"./projects/starboard/product/*\" --filter=\"./console/*\" --filter=@workspace/gateway --filter=@workspace/platform-auth --filter=@workspace/platform-feature-flags --filter=\"./projects/starboard/services/*\" --filter=\"./projects/starboard/workers/*\"",
     "dev:remote": "tsx tooling/scripts/dev-remote.ts",
+    "dev:spotrates": "turbo dev --filter=@workspace/spotrates-extension --filter=@workspace/geodata-svc",
     "dev:web": "turbo dev --filter=\"./projects/starboard/product/*\"",
     "dev:console": "turbo dev --filter=\"./console/*\" --filter=shell --filter=@workspace/gateway --filter=@workspace/platform-auth --filter=@workspace/platform-feature-flags",
     "dev:platform": "turbo dev --filter=@workspace/gateway --filter=@workspace/platform-auth --filter=@workspace/platform-feature-flags",

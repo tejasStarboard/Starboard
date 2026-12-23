@@ -6,11 +6,12 @@ import {
 } from "@workspace/crm"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
-import { Label } from "@workspace/ui/components/label"
+import { QUIET_CONTROL, quietFieldEvents } from "@workspace/ui/lib/quiet-field"
 import { toast } from "@workspace/shell-kit"
 import { useState } from "react"
 
 import { CustomerCombobox } from "@/components/shared/customer-combobox"
+import { QuietRow } from "@/components/shared/quiet-row"
 import {
   applyQuoteRateRequest,
   createQuoteRateRequest,
@@ -130,17 +131,17 @@ export function QuoteRateBuySection({
     <section className="flex flex-col gap-3 border p-3">
       <h3 className="text-sm font-medium">{copy.title}</h3>
       <p className="text-sm text-muted-foreground">{copy.hint}</p>
-      <div className="flex flex-col gap-1.5">
-        <Label>Vendor</Label>
+      <QuietRow label="Vendor">
         <CustomerCombobox
           value={vendorId}
           options={vendors}
-          placeholder="Select vendor"
+          placeholder="Set vendor"
           aria-label={`${copy.title} vendor`}
+          className="w-full"
           disabled={disabled}
           onValueChange={setVendorId}
         />
-      </div>
+      </QuietRow>
       <Button
         size="sm"
         variant="outline"
@@ -160,10 +161,14 @@ export function QuoteRateBuySection({
                   {item.status}
                 </span>
               </div>
-              <p className="text-xs text-muted-foreground">
-                {details.vendorNameSnapshot || "Vendor"} ·{" "}
-                {details.buyAmount || "No buy rate yet"}
-              </p>
+              <div className="flex justify-between gap-2 text-xs text-muted-foreground">
+                <span className="truncate">
+                  {details.vendorNameSnapshot || "Vendor"}
+                </span>
+                <span className="tabular-nums">
+                  {details.buyAmount || "No buy rate yet"}
+                </span>
+              </div>
               <Button
                 size="sm"
                 variant="outline"
@@ -176,7 +181,9 @@ export function QuoteRateBuySection({
                 <div className="flex gap-2">
                   <Input
                     value={buyAmount}
-                    placeholder="Buy amount"
+                    placeholder="Set buy amount"
+                    className={QUIET_CONTROL}
+                    {...quietFieldEvents}
                     aria-label={`${copy.title} received buy amount`}
                     disabled={disabled}
                     onChange={(event) => setBuyAmount(event.target.value)}

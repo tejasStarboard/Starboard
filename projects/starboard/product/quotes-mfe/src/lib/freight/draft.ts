@@ -176,7 +176,6 @@ export function buildSavePayload(
         legs: legsForLaneSave({
           detail,
           lane,
-          currency: value.displayCurrency,
           rateSave,
           modes: {
             serviceType: lane.primaryServiceType,

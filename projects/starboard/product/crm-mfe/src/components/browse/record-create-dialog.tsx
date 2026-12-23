@@ -8,6 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/dialog"
+import { Separator } from "@workspace/ui/components/separator"
 import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
 import {
@@ -120,14 +121,15 @@ export function RecordCreateDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
+      <DialogContent className="flex max-h-[min(90vh,40rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-md">
+        <DialogHeader className="shrink-0 p-4">
           <DialogTitle className="font-mono">{config.createLabel}</DialogTitle>
           <DialogDescription>
             Add a {config.title.toLowerCase()} to this workspace.
           </DialogDescription>
         </DialogHeader>
-        <div className="flex flex-col gap-3">
+        <Separator />
+        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="crm-create-name">
               {config.titleField === "subject" ? "Subject" : "Name"}
@@ -263,7 +265,8 @@ export function RecordCreateDialog({
             </>
           ) : null}
         </div>
-        <DialogFooter>
+        <Separator />
+        <DialogFooter className="shrink-0 p-4">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>

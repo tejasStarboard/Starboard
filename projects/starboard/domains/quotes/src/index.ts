@@ -95,6 +95,7 @@ export {
   type ChargeLineKind,
 } from "./charge-lines"
 export { lineAmounts, sumChargeLines } from "./math"
+export { foreignCurrencies, quoteRateTable, ratesAsOf } from "./fx"
 export { type OfferChargeLine, type RateOffer } from "./offers"
 export {
   type FreightAirDetails,

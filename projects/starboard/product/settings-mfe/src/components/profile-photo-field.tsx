@@ -13,6 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/dialog"
+import { Separator } from "@workspace/ui/components/separator"
 import { useRef, useState, type ChangeEvent } from "react"
 
 import { initialsFrom, validateImageUpload } from "@/lib/image-upload"
@@ -89,45 +90,49 @@ export function ProfilePhotoField({
       </div>
 
       <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
-        <DialogContent className="sm:max-w-sm" showCloseButton>
-          <DialogHeader>
+        <DialogContent className="gap-0 p-0 sm:max-w-sm" showCloseButton>
+          <DialogHeader className="p-4">
             <DialogTitle>Profile photo</DialogTitle>
+            <DialogDescription>Click to upload.</DialogDescription>
             <DialogDescription>
-              Click to upload (JPEG, PNG, GIF, or WebP) · max 50 KB
+              JPEG, PNG, GIF, or WebP. 50 KB maximum.
             </DialogDescription>
           </DialogHeader>
-          <Button
-            type="button"
-            variant="ghost"
-            disabled={busy}
-            onClick={() => fileInputRef.current?.click()}
-            aria-label={
-              imageUrl ? "Change profile photo" : "Upload profile photo"
-            }
-            className="group relative mx-auto aspect-square h-auto w-full max-w-64 overflow-hidden bg-muted p-0 hover:bg-muted"
-          >
-            {imageUrl ? (
-              <img
-                src={imageUrl}
-                alt={name.trim() || email}
-                className="size-full object-cover"
-              />
-            ) : (
-              <span className="flex size-full items-center justify-center text-4xl font-medium text-muted-foreground">
-                {initials}
+          <Separator />
+          <div className="p-4">
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={busy}
+              onClick={() => fileInputRef.current?.click()}
+              aria-label={
+                imageUrl ? "Change profile photo" : "Upload profile photo"
+              }
+              className="group relative mx-auto aspect-square h-auto w-full max-w-64 overflow-hidden bg-muted p-0 hover:bg-muted"
+            >
+              {imageUrl ? (
+                <img
+                  src={imageUrl}
+                  alt={name.trim() || email}
+                  className="size-full object-cover"
+                />
+              ) : (
+                <span className="flex size-full items-center justify-center text-4xl font-medium text-muted-foreground">
+                  {initials}
+                </span>
+              )}
+              <span className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/55 text-white opacity-100 transition-opacity group-focus-visible:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100">
+                <CameraIcon className="size-6" weight="bold" />
+                <span className="text-xs font-medium">
+                  {uploading
+                    ? "Uploading…"
+                    : imageUrl
+                      ? "Change photo"
+                      : "Upload photo"}
+                </span>
               </span>
-            )}
-            <span className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/55 text-white opacity-100 transition-opacity group-focus-visible:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100">
-              <CameraIcon className="size-6" weight="bold" />
-              <span className="text-xs font-medium">
-                {uploading
-                  ? "Uploading…"
-                  : imageUrl
-                    ? "Change photo"
-                    : "Upload photo"}
-              </span>
-            </span>
-          </Button>
+            </Button>
+          </div>
         </DialogContent>
       </Dialog>
     </div>

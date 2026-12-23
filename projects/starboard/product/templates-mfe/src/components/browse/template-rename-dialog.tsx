@@ -6,6 +6,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/dialog"
+import { Separator } from "@workspace/ui/components/separator"
 import { Field, FieldLabel } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
 
@@ -26,19 +27,23 @@ export function TemplateRenameDialog({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
+      <DialogContent className="gap-0 p-0">
+        <DialogHeader className="p-4">
           <DialogTitle>Rename template</DialogTitle>
         </DialogHeader>
-        <Field>
-          <FieldLabel htmlFor="rename-template">Name</FieldLabel>
-          <Input
-            id="rename-template"
-            value={name}
-            onChange={(event) => onName(event.target.value)}
-          />
-        </Field>
-        <DialogFooter>
+        <Separator />
+        <div className="p-4">
+          <Field>
+            <FieldLabel htmlFor="rename-template">Name</FieldLabel>
+            <Input
+              id="rename-template"
+              value={name}
+              onChange={(event) => onName(event.target.value)}
+            />
+          </Field>
+        </div>
+        <Separator />
+        <DialogFooter className="p-4">
           <Button
             size="sm"
             variant="outline"

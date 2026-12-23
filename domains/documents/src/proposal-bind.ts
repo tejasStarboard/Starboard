@@ -1,3 +1,9 @@
+import {
+  convertToBase,
+  roundMoney,
+  type FxRateTable,
+} from "@workspace/fx/convert"
+
 type ChargeLike = {
   name?: unknown
   kind?: unknown
@@ -42,6 +48,7 @@ export type ProposalBindSource = {
     customerNameSnapshot?: string | null
     customerEmailSnapshot?: string | null
     totalSellAmount?: string | number | null
+    fxRates?: FxRateTable | null
   }
   lanes: Array<{
     primaryServiceType?: string | null
@@ -201,6 +208,28 @@ export function proposalEquipmentRows(
   }))
 }
 
+/**
+ * A line's sell amount in the quote's currency. Without a rate it stays in its
+ * own currency, so it is never printed as if it were the quote's.
+ */
+function quotedSell(
+  line: ChargeLike,
+  currency: string,
+  fx: FxRateTable | null | undefined
+) {
+  const from = text(line.currency).toUpperCase() || currency
+  const amount = amountNumber(line.sellAmount)
+  if (from === currency) return { amount, currency, converted: true }
+  if (fx?.base !== currency || !fx.rates[from]) {
+    return { amount, currency: from, converted: false }
+  }
+  return {
+    amount: roundMoney(convertToBase(amount, from, fx), currency),
+    currency,
+    converted: true,
+  }
+}
+
 export function proposalPriceRows(
   source: ProposalBindSource
 ): Array<Record<string, unknown>> {
@@ -245,8 +274,15 @@ export function proposalPriceRows(
           : min || max
             ? `${min || max} days`
             : "-"
+      const sell = (line: ChargeLike) =>
+        quotedSell(line, currency, source.quote.fxRates)
+      const money = (line: ChargeLike) => {
+        const quoted = sell(line)
+        return formatProposalMoney(quoted.amount, quoted.currency)
+      }
+      const complete = group.charges.every((line) => sell(line).converted)
       const subtotal = group.charges.reduce(
-        (sum, line) => sum + amountNumber(line.sellAmount),
+        (sum, line) => sum + sell(line).amount,
         0
       )
       rows.push({
@@ -254,25 +290,20 @@ export function proposalPriceRows(
           .filter(Boolean)
           .join(" - "),
         freightName: text(freight.name) || "Ocean Freight",
-        freightAmount: formatProposalMoney(freight.sellAmount, currency),
+        freightAmount: money(freight),
         carrier: carrier || "-",
         transit,
         route,
         expiry,
         extras: extras
-          .map(
-            (line) =>
-              `${text(line.name) || "Charge"}\n${formatProposalMoney(line.sellAmount, currency)}`
-          )
+          .map((line) => `${text(line.name) || "Charge"}\n${money(line)}`)
           .join("\n\n"),
         extraNames: extras
           .map((line) => text(line.name) || "Charge")
           .join("\n"),
-        extraAmounts: extras
-          .map((line) => formatProposalMoney(line.sellAmount, currency))
-          .join("\n"),
+        extraAmounts: extras.map(money).join("\n"),
         subtotalLabel: container ? `Subtotal (${container})` : "Subtotal",
-        subtotal: formatProposalMoney(subtotal, currency),
+        subtotal: complete ? formatProposalMoney(subtotal, currency) : "-",
         subtotalAmount: subtotal,
       })
     }
@@ -290,21 +321,26 @@ export function proposalPriceRows(
     ]
       .filter(Boolean)
       .join("\n")
+    const extras = quoteExtras.map((line) =>
+      quotedSell(line, currency, source.quote.fxRates)
+    )
     const extraAmounts = [
       text(last.extraAmounts),
-      ...quoteExtras.map((line) =>
-        formatProposalMoney(line.sellAmount, currency)
-      ),
+      ...extras.map((line) => formatProposalMoney(line.amount, line.currency)),
     ]
       .filter(Boolean)
       .join("\n")
     const subtotal =
       amountNumber(last.subtotalAmount) +
-      quoteExtras.reduce((sum, line) => sum + amountNumber(line.sellAmount), 0)
+      extras.reduce((sum, line) => sum + line.amount, 0)
     last.extraNames = extraNames
     last.extraAmounts = extraAmounts
     last.subtotalAmount = subtotal
-    last.subtotal = formatProposalMoney(subtotal, currency)
+    if (last.subtotal !== "-" && extras.every((line) => line.converted)) {
+      last.subtotal = formatProposalMoney(subtotal, currency)
+    } else {
+      last.subtotal = "-"
+    }
   }
   return rows
 }

@@ -89,6 +89,8 @@ export const quoteRecords = quotes.table(
     totalBuyAmount: numeric("total_buy_amount", { precision: 18, scale: 4 }),
     totalsAsOfVersion: integer("totals_as_of_version"),
     fxAsOf: timestamp("fx_as_of", { withTimezone: true }),
+    /** Exchange rates the totals were calculated with. */
+    fxRates: jsonb("fx_rates"),
     /** Soft ref + name snapshot from pricing_tiers at apply time. */
     pricingTierId: text("pricing_tier_id"),
     pricingTierNameSnapshot: text("pricing_tier_name_snapshot"),

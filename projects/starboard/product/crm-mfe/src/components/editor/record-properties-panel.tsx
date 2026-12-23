@@ -94,7 +94,7 @@ export function RecordPropertiesPanel({
   const account = kind === "account" ? readFreightAccountDetails(details) : null
 
   const properties = (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-0.5">
       <PropertyItem
         icon={<PulseIcon />}
         label={config.statusField === "stage" ? "Stage" : "Status"}
@@ -103,7 +103,7 @@ export function RecordPropertiesPanel({
           value={statusValue}
           onValueChange={(value) => value && onPatch(config.statusField, value)}
         >
-          <SelectTrigger className="h-7 w-full">
+          <SelectTrigger>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -137,6 +137,7 @@ export function RecordPropertiesPanel({
           <Input
             value={typeof draft.quoteId === "string" ? draft.quoteId : ""}
             aria-label="Quote id"
+            placeholder="Set quote id"
             onChange={(event) => onPatch("quoteId", event.target.value || null)}
           />
         </PropertyItem>
@@ -153,6 +154,7 @@ export function RecordPropertiesPanel({
             <Input
               value={account.phone ?? ""}
               aria-label="Phone"
+              placeholder="Set phone"
               onChange={(event) => onPatchDetails("phone", event.target.value)}
             />
           </PropertyItem>
@@ -160,6 +162,7 @@ export function RecordPropertiesPanel({
             <Input
               value={account.website ?? ""}
               aria-label="Website"
+              placeholder="Set website"
               onChange={(event) =>
                 onPatchDetails("website", event.target.value)
               }
@@ -169,6 +172,7 @@ export function RecordPropertiesPanel({
             <Input
               value={account.billingAddress ?? ""}
               aria-label="Billing address"
+              placeholder="Set address"
               onChange={(event) =>
                 onPatchDetails("billingAddress", event.target.value)
               }

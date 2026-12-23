@@ -8,6 +8,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/dialog"
+import { Separator } from "@workspace/ui/components/separator"
+import { DateRangePickerInput } from "@workspace/ui/components/date-range-picker-input"
 import { Field, FieldLabel } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
 import {
@@ -44,7 +46,7 @@ export function ContractCreateDialog({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="gap-0 p-0 sm:max-w-lg">
         {open ? (
           <ContractCreateForm
             draft={draft}
@@ -85,21 +87,22 @@ function ContractCreateForm({
 
   return (
     <form
-      className="grid gap-4"
+      className="flex flex-col"
       onSubmit={(event) => {
         event.preventDefault()
         if (!draft.name.trim() || pending) return
         onCreate()
       }}
     >
-      <DialogHeader>
+      <DialogHeader className="p-4">
         <DialogTitle>New contract</DialogTitle>
         <DialogDescription>
           Name the rate contract and set carrier, mode, and validity. Add lane
           rates on the next screen.
         </DialogDescription>
       </DialogHeader>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <Separator />
+      <div className="grid gap-3 p-4 sm:grid-cols-2">
         <Field className="sm:col-span-2">
           <FieldLabel htmlFor="create-contract-name">Name</FieldLabel>
           <Input
@@ -184,26 +187,23 @@ function ContractCreateForm({
             aria-label="Currency"
           />
         </Field>
-        <Field>
-          <FieldLabel htmlFor="create-valid-from">Valid from</FieldLabel>
-          <Input
-            id="create-valid-from"
-            type="date"
-            value={draft.validFrom}
-            onChange={(event) => onDraft({ validFrom: event.target.value })}
-          />
-        </Field>
-        <Field>
-          <FieldLabel htmlFor="create-valid-to">Valid to</FieldLabel>
-          <Input
-            id="create-valid-to"
-            type="date"
-            value={draft.validTo}
-            onChange={(event) => onDraft({ validTo: event.target.value })}
+        <Field className="sm:col-span-2">
+          <FieldLabel htmlFor="create-validity">Validity</FieldLabel>
+          <DateRangePickerInput
+            id="create-validity"
+            startDate={draft.validFrom}
+            endDate={draft.validTo}
+            opens="right"
+            placeholder="Set validity"
+            clearable
+            onRangeChange={({ startDate, endDate }) =>
+              onDraft({ validFrom: startDate, validTo: endDate })
+            }
           />
         </Field>
       </div>
-      <DialogFooter>
+      <Separator />
+      <DialogFooter className="p-4">
         <Button
           type="button"
           size="sm"

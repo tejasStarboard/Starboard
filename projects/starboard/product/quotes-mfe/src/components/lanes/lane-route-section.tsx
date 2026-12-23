@@ -6,11 +6,9 @@ import {
 } from "@workspace/ui/components/button-group"
 import { Fragment } from "react"
 
-import { AirRouteFields } from "@/components/lanes/air-route-fields"
 import type { LaneDraftForm } from "@/components/lanes/lane-form"
-import { OceanRouteFields } from "@/components/lanes/ocean-route-fields"
-import { TruckingRouteFields } from "@/components/lanes/trucking-route-fields"
-import { laneAfterModeChange, laneRouteKind } from "@/lib/freight/lanes"
+import { LaneRouteTrack } from "@/components/lanes/lane-route-track"
+import { laneAfterModeChange } from "@/lib/freight/lanes"
 import type { LaneDraftValues } from "@/lib/quote-form-schema"
 
 export function LaneRouteSection({
@@ -24,8 +22,6 @@ export function LaneRouteSection({
   disabled?: boolean
   onChange: (lane: LaneDraftValues) => void
 }) {
-  const routeKind = laneRouteKind(lane.primaryServiceType)
-
   function setMode(value: QuoteListMode) {
     if (value === lane.primaryServiceType) return
     onChange(laneAfterModeChange(lane, value))
@@ -63,29 +59,13 @@ export function LaneRouteSection({
         </ButtonGroup>
       </div>
 
-      {routeKind === "trucking" ? (
-        <TruckingRouteFields
-          lane={lane}
-          form={form}
-          disabled={disabled}
-          onChange={onChange}
-        />
-      ) : routeKind === "air" ? (
-        <AirRouteFields
-          lane={lane}
-          form={form}
-          disabled={disabled}
-          onChange={onChange}
-        />
-      ) : (
-        <OceanRouteFields
-          key={lane.key}
-          lane={lane}
-          form={form}
-          disabled={disabled}
-          onChange={onChange}
-        />
-      )}
+      <LaneRouteTrack
+        key={lane.key}
+        lane={lane}
+        form={form}
+        disabled={disabled}
+        onChange={onChange}
+      />
     </>
   )
 }

@@ -1,3 +1,6 @@
+import type { FxRateTable } from "@workspace/fx"
+import type { SpotRate } from "@workspace/quotes/spot-link"
+
 export type QuoteListItem = {
   id: string
   quoteNumber: string
@@ -94,6 +97,8 @@ export type ChargeLine = {
   calcMethod: string
   isBaseFreight: boolean
   includedInTotal: boolean
+  containerType?: string | null
+  fromRate?: boolean
 }
 
 export type Cargo = {
@@ -146,6 +151,7 @@ export type Leg = {
   transitDaysMax: number | null
   rateOptionLabel: string | null
   rateOptionKind: string | null
+  sourceRateId?: string | null
   isRateAlternative: boolean
   chargeLines: ChargeLine[]
   fcl: LegModeFcl | null
@@ -173,6 +179,8 @@ export type Lane = {
 
 export type QuoteDetail = {
   quote: {
+    /** Exchange rates the saved totals were calculated with. */
+    fxRates?: FxRateTable | null
     id: string
     quoteNumber: string
     shortId: string
@@ -257,7 +265,10 @@ export type RateOffer = {
     unit?: string | null
     isBaseFreight?: boolean
     sourceChargeId?: string | null
+    containerType?: string | null
   }>
+  /** Set for a sailing the browser extension just read from a carrier. */
+  live?: SpotRate & { total: number | null }
 }
 
 export type ExportPdfResult = {

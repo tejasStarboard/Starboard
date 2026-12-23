@@ -1,0 +1,1 @@
+ALTER TABLE "quotes"."quotes" ADD COLUMN "fx_rates" jsonb;

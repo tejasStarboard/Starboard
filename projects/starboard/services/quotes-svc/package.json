@@ -14,8 +14,10 @@
   "dependencies": {
     "@workspace/audit": "workspace:*",
     "@workspace/auth": "workspace:*",
+    "@workspace/cache": "workspace:*",
     "@workspace/db": "workspace:*",
     "@workspace/documents": "workspace:*",
+    "@workspace/fx": "workspace:*",
     "@workspace/jobs": "workspace:*",
     "@workspace/quotes": "workspace:*",
     "@workspace/storage": "workspace:*",

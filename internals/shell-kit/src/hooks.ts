@@ -1,7 +1,7 @@
-import { useSyncExternalStore } from "react"
+import { useEffect, useSyncExternalStore } from "react"
 
 import { contributions } from "./contributions"
-import type { ContributionSnapshot } from "./types"
+import type { ContributionSnapshot, RemoteContributions } from "./types"
 
 function subscribe(onStoreChange: () => void) {
   return contributions.subscribe(onStoreChange)
@@ -25,4 +25,15 @@ export function useTopBarItems() {
 
 export function useStatusBarItems() {
   return useContributions().statusBar
+}
+
+/**
+ * Items a page adds to the shell while it is open. Pass a constant, with a
+ * `remoteId` of its own so leaving the page removes only these.
+ */
+export function usePageContributions(contrib: RemoteContributions) {
+  useEffect(() => {
+    contributions.register(contrib)
+    return () => contributions.unregister(contrib.remoteId)
+  }, [contrib])
 }

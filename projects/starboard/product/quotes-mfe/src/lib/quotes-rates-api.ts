@@ -1,4 +1,5 @@
 import { apiRequest } from "@workspace/api-client"
+import type { FxRateTable } from "@workspace/fx"
 
 import type { QuoteDetail, RateOffer } from "./quotes-api.types"
 
@@ -50,5 +51,11 @@ export async function applyOffer(
         chargeLines: offer.chargeLines,
       }),
     }
+  )
+}
+
+export async function fetchFxRates(base: string): Promise<FxRateTable> {
+  return apiRequest<FxRateTable>(
+    `/api/v1/quotes/fx-rates?base=${encodeURIComponent(base)}`
   )
 }

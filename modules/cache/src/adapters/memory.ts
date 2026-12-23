@@ -26,6 +26,17 @@ export class MemoryCacheAdapter implements CachePort {
     })
   }
 
+  async setIfAbsent(
+    key: string,
+    value: CacheValue,
+    opts?: { ex?: number }
+  ): Promise<boolean> {
+    const hit = this.#store.get(key)
+    if (hit && !(hit.expiresAt && Date.now() > hit.expiresAt)) return false
+    await this.set(key, value, opts)
+    return true
+  }
+
   async del(key: string): Promise<void> {
     this.#store.delete(key)
   }

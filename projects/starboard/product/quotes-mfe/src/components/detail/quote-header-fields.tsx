@@ -4,7 +4,7 @@ import { Button } from "@workspace/ui/components/button"
 import { ButtonGroup } from "@workspace/ui/components/button-group"
 import { Label } from "@workspace/ui/components/label"
 
-import { DateRangePickerInput } from "@/components/shared/date-range-picker-input"
+import { DateRangePickerInput } from "@workspace/ui/components/date-range-picker-input"
 import { FilterCombobox } from "@/components/shared/filter-combobox"
 import {
   CURRENCIES,

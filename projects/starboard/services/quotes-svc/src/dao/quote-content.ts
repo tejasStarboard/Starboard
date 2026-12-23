@@ -6,6 +6,7 @@ import {
   chargeLineDetailsFromWrite,
   quoteDocumentFromWrite,
 } from "./quote-details-write"
+import { fxColumns } from "./quote-fx-columns"
 import { snapshotToSaveDraft } from "./quote-history"
 import { parseOptionalDate, type TxLike } from "./quote-tx"
 import type { ChargeLineWrite, LaneWrite, QuoteDetail } from "./quote.types"
@@ -120,6 +121,7 @@ export async function writeSnapshotContent(
       customerCompanyType: save.customerCompanyType ?? null,
       labels: save.labels ?? [],
       totalSellAmount: snapshot.quote.totalSellAmount,
+      ...fxColumns(snapshot.quote.fxRates),
       totalBuyAmount: snapshot.quote.totalBuyAmount,
       updatedAt: new Date(),
     })

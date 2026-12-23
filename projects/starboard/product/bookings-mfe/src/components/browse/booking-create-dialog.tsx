@@ -9,6 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/dialog"
+import { Separator } from "@workspace/ui/components/separator"
 import { Field, FieldLabel } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
 import {
@@ -48,7 +49,7 @@ export function BookingCreateDialog({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="gap-0 p-0 sm:max-w-md">
         {open ? (
           <BookingCreateForm
             key={`${initialQuoteId ?? ""}:${quotes.map((quote) => quote.id).join(",")}`}
@@ -94,10 +95,11 @@ function BookingCreateForm({
   const carriers = useMemo(() => carriersForMode(mode), [mode])
 
   const quoteItems = [
-    { value: QUOTE_NONE, label: "Select quote" },
+    { value: QUOTE_NONE, label: "Select quote", customer: "" },
     ...quotes.map((quote) => ({
       value: quote.id,
-      label: `${quote.quoteNumber} · ${quote.customerNameSnapshot ?? "No customer"}`,
+      label: quote.quoteNumber,
+      customer: quote.customerNameSnapshot ?? "No customer",
     })),
   ]
   const carrierItems =
@@ -110,14 +112,15 @@ function BookingCreateForm({
 
   return (
     <>
-      <DialogHeader>
+      <DialogHeader className="p-4">
         <DialogTitle>New booking</DialogTitle>
         <DialogDescription>
           Create a freight booking from a won quote. Mode can differ from the
           quote when the load moves another way.
         </DialogDescription>
       </DialogHeader>
-      <div className="grid gap-3">
+      <Separator />
+      <div className="grid gap-3 p-4">
         <Field>
           <FieldLabel>Quote</FieldLabel>
           <Select
@@ -140,7 +143,14 @@ function BookingCreateForm({
             <SelectContent alignItemWithTrigger={false}>
               {quoteItems.map((item) => (
                 <SelectItem key={item.value} value={item.value}>
-                  {item.label}
+                  <span className="flex min-w-0 flex-col whitespace-normal">
+                    <span>{item.label}</span>
+                    {item.customer ? (
+                      <span className="text-muted-foreground">
+                        {item.customer}
+                      </span>
+                    ) : null}
+                  </span>
                 </SelectItem>
               ))}
             </SelectContent>
@@ -211,7 +221,8 @@ function BookingCreateForm({
           />
         </Field>
       </div>
-      <DialogFooter>
+      <Separator />
+      <DialogFooter className="p-4">
         <Button
           size="sm"
           disabled={!quoteId || pending}

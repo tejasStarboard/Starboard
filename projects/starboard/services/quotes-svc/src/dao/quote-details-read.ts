@@ -46,6 +46,8 @@ export type ChargeLineDetails = {
   unit: string | null
   calcMethod: string
   isBaseFreight: boolean
+  containerType: string | null
+  fromRate: boolean
 }
 
 export function readChargeLineDetails(details: JsonObject): ChargeLineDetails {
@@ -55,6 +57,8 @@ export function readChargeLineDetails(details: JsonObject): ChargeLineDetails {
     unit: text(details.unit),
     calcMethod: text(details.calcMethod) ?? "flat",
     isBaseFreight: details.isBaseFreight === true,
+    containerType: text(details.containerType),
+    fromRate: details.fromRate === true,
   }
 }
 

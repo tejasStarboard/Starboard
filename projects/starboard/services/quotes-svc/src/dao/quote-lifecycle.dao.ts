@@ -18,6 +18,7 @@ import {
 import { and, eq } from "drizzle-orm"
 
 import { readChargeLineDetails } from "./quote-details-read"
+import { fxColumns } from "./quote-fx-columns"
 import type { QuoteStore } from "./quote-store"
 import { appendEvent } from "./quote-tx"
 import {
@@ -120,7 +121,11 @@ export class QuoteLifecycleDao {
         })
       }
 
-      const totals = sumChargeLines(rollupInputs)
+      const fxRates = input.fxRates ?? {
+        base: existing.displayCurrency,
+        rates: {},
+      }
+      const totals = sumChargeLines(rollupInputs, fxRates)
       const nextVersion = existing.version + 1
 
       const [quoteRow] = await tx
@@ -131,6 +136,7 @@ export class QuoteLifecycleDao {
           pricingTierNameSnapshot: input.pricingTierName,
           totalSellAmount: toNumericString(totals.sell),
           totalBuyAmount: toNumericString(totals.buy),
+          ...fxColumns(fxRates),
           totalsAsOfVersion: nextVersion,
           updatedAt: new Date(),
         })

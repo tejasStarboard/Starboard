@@ -39,7 +39,12 @@ export function quoteDetailsFromHeader(input: {
 export function chargeLineDetailsFromWrite(
   line: Pick<
     ChargeLineWrite,
-    "quantity" | "unit" | "calcMethod" | "isBaseFreight"
+    | "quantity"
+    | "unit"
+    | "calcMethod"
+    | "isBaseFreight"
+    | "containerType"
+    | "fromRate"
   > & { legId?: string | null }
 ): JsonObject {
   return asDetails({
@@ -48,6 +53,8 @@ export function chargeLineDetailsFromWrite(
     unit: text(line.unit),
     calcMethod: text(line.calcMethod) ?? "flat",
     isBaseFreight: line.isBaseFreight ?? false,
+    containerType: text(line.containerType),
+    fromRate: line.fromRate === true,
   })
 }
 

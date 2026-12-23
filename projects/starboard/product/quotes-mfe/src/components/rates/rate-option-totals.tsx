@@ -3,13 +3,17 @@ import { formatMoney } from "@workspace/quotes"
 import { Button } from "@workspace/ui/components/button"
 import { ButtonGroup } from "@workspace/ui/components/button-group"
 import { Input } from "@workspace/ui/components/input"
+import { QUIET_CONTROL, quietFieldEvents } from "@workspace/ui/lib/quiet-field"
+import { cn } from "@workspace/ui/lib/utils"
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@workspace/ui/components/tooltip"
 
+import { FxRateNote } from "@/components/rates/fx-rate-note"
 import type { RateOption } from "@/components/rates/rate-option-model"
+import type { QuoteFx } from "@/hooks/use-quote-fx"
 
 export function RateOptionTotals({
   option,
@@ -18,6 +22,9 @@ export function RateOptionTotals({
   markupMode,
   markupDisplay,
   totalSell,
+  fx,
+  foreign,
+  unrated,
   disabled,
   onTransitChange,
   onMarkupMode,
@@ -29,6 +36,10 @@ export function RateOptionTotals({
   markupMode: "amount" | "percent"
   markupDisplay: string
   totalSell: number
+  fx: QuoteFx
+  /** Currencies on this option other than the quote's. */
+  foreign: string[]
+  unrated: boolean
   disabled: boolean
   onTransitChange: (patch: {
     transitDaysMin?: string
@@ -38,33 +49,38 @@ export function RateOptionTotals({
   onMarkupInput: (value: string) => void
 }) {
   return (
-    <div className="flex flex-col gap-4 border-t bg-muted/20 px-4 py-3 sm:flex-row sm:items-start sm:justify-between">
-      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-xs text-muted-foreground">
-        <span className="text-xs tracking-wide uppercase">Transit time</span>
-        <Input
-          value={option.transitDaysMin}
-          disabled={disabled}
-          inputMode="numeric"
-          placeholder="Min"
-          aria-label="Transit days min"
-          className="h-8 w-16 bg-background"
-          onChange={(event) =>
-            onTransitChange({ transitDaysMin: event.target.value })
-          }
-        />
-        <span>–</span>
-        <Input
-          value={option.transitDaysMax}
-          disabled={disabled}
-          inputMode="numeric"
-          placeholder="Max"
-          aria-label="Transit days max"
-          className="h-8 w-16 bg-background"
-          onChange={(event) =>
-            onTransitChange({ transitDaysMax: event.target.value })
-          }
-        />
-        <span>days</span>
+    <div className="flex flex-col gap-4 border-t bg-muted/20 px-4 py-3 sm:flex-row sm:items-stretch sm:justify-between">
+      <div className="flex min-w-0 flex-1 flex-col items-start gap-3">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+          <span className="text-xs tracking-wide uppercase">Transit time</span>
+          <Input
+            value={option.transitDaysMin}
+            disabled={disabled}
+            inputMode="numeric"
+            placeholder="Min"
+            aria-label="Transit days min"
+            className={cn(QUIET_CONTROL, "w-12 px-1 text-center")}
+            {...quietFieldEvents}
+            onChange={(event) =>
+              onTransitChange({ transitDaysMin: event.target.value })
+            }
+          />
+          <span>–</span>
+          <Input
+            value={option.transitDaysMax}
+            disabled={disabled}
+            inputMode="numeric"
+            placeholder="Max"
+            aria-label="Transit days max"
+            className={cn(QUIET_CONTROL, "w-12 px-1 text-center")}
+            {...quietFieldEvents}
+            onChange={(event) =>
+              onTransitChange({ transitDaysMax: event.target.value })
+            }
+          />
+          <span>days</span>
+        </div>
+        <FxRateNote fx={fx} currencies={foreign} disabled={disabled} />
       </div>
 
       <div className="flex w-full flex-col gap-2 sm:w-full sm:max-w-sm">
@@ -73,7 +89,7 @@ export function RateOptionTotals({
             Total Buy
           </span>
           <span className="text-sm font-medium tabular-nums">
-            {formatMoney(totals.buy, currency)}
+            {unrated ? "—" : formatMoney(totals.buy, currency)}
           </span>
         </div>
 
@@ -126,11 +142,12 @@ export function RateOptionTotals({
             </ButtonGroup>
             <Input
               value={markupDisplay}
-              disabled={disabled}
+              disabled={disabled || unrated}
               inputMode="decimal"
               placeholder="0.00"
               aria-label="Markup"
-              className="h-8 w-28 bg-background text-right tabular-nums"
+              className={cn(QUIET_CONTROL, "w-28 px-2 text-right tabular-nums")}
+              {...quietFieldEvents}
               onChange={(event) => onMarkupInput(event.target.value)}
             />
           </div>
@@ -144,7 +161,7 @@ export function RateOptionTotals({
             className="text-base font-semibold tabular-nums"
             aria-label="Total sell"
           >
-            {formatMoney(totalSell, currency)}
+            {unrated ? "—" : formatMoney(totalSell, currency)}
           </span>
         </div>
       </div>

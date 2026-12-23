@@ -1,0 +1,38 @@
+{
+  "name": "@workspace/spotrates-extension",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
+    "build": "vite build && tsc -b",
+    "preview": "vite preview --host 127.0.0.1 --port 5173 --strictPort",
+    "lint": "vp lint .",
+    "format": "vp fmt .",
+    "typecheck": "tsc -b --pretty false"
+  },
+  "dependencies": {
+    "@phosphor-icons/react": "^2.1.10",
+    "@tanstack/react-form": "^1.33.6",
+    "@tanstack/react-router": "^1.171.0",
+    "@workspace/quotes": "workspace:*",
+    "@workspace/ui": "workspace:*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sonner": "^2.0.8",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@crxjs/vite-plugin": "3.0.0",
+    "@tailwindcss/vite": "^4",
+    "@tanstack/router-plugin": "^1.170.1",
+    "@types/chrome": "^0.3.10",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6",
+    "tailwindcss": "^4",
+    "typescript": "~6.0.2",
+    "vite": "^8"
+  }
+}

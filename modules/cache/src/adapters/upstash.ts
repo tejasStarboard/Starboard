@@ -38,6 +38,19 @@ export class UpstashCacheAdapter implements CachePort {
     await this.redis.set(key, value)
   }
 
+  async setIfAbsent(
+    key: string,
+    value: CacheValue,
+    opts?: { ex?: number }
+  ): Promise<boolean> {
+    const result = await this.redis.set(
+      key,
+      value,
+      opts?.ex ? { nx: true, ex: opts.ex } : { nx: true }
+    )
+    return result !== null
+  }
+
   async del(key: string): Promise<void> {
     await this.redis.del(key)
   }

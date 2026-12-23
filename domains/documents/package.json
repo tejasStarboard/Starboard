@@ -15,6 +15,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@workspace/fx": "workspace:*",
     "@workspace/quotes-kernel": "workspace:*"
   },
   "peerDependencies": {

@@ -15,6 +15,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/dialog"
+import { Separator } from "@workspace/ui/components/separator"
 import { Switch } from "@workspace/ui/components/switch"
 import { useEffect, useState } from "react"
 
@@ -89,7 +90,7 @@ export function ContractLaneDialog({
   return (
     <Dialog open={open && Boolean(rate)} onOpenChange={onOpenChange}>
       <DialogContent className="flex max-h-[85vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-3xl">
-        <DialogHeader className="shrink-0 flex-row items-start justify-between gap-3 border-b px-4 py-3 pr-12">
+        <DialogHeader className="shrink-0 flex-row items-start justify-between gap-3 p-4 pr-12">
           <div className="flex min-w-0 flex-col gap-1">
             <DialogTitle
               className={muted ? "text-muted-foreground" : undefined}
@@ -160,7 +161,8 @@ export function ContractLaneDialog({
             )
           ) : null}
         </DialogHeader>
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
+        <Separator />
+        <div className="min-h-0 flex-1 overflow-y-auto p-4">
           {editing && draft ? (
             <ContractRatePanel
               rate={draft}
@@ -182,7 +184,12 @@ function laneSummary(rate: FreightContractRate) {
   const viaPorts = rate.viaPorts.map((port) => port.trim()).filter(Boolean)
   const transit = transitLabel(rate)
   if (viaPorts.length === 0) return transit
-  return `${transit} · Via ${viaPorts.join(", ")}`
+  return (
+    <>
+      <span className="block">{transit}</span>
+      <span className="block">Via {viaPorts.join(", ")}</span>
+    </>
+  )
 }
 
 function cloneRate(rate: FreightContractRate): FreightContractRate {

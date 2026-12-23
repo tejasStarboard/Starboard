@@ -1,5 +1,4 @@
 import {
-  createManualOption,
   seedOptions,
   toDraft,
   type RateOption,
@@ -50,6 +49,7 @@ function optionFromLeg(
       leg.transitDaysMin != null ? String(leg.transitDaysMin) : "",
     transitDaysMax:
       leg.transitDaysMax != null ? String(leg.transitDaysMax) : "",
+    dedupKey: leg.sourceRateId?.trim() || null,
     lines,
   }
 }
@@ -79,13 +79,7 @@ export function seedRateOptions(input: {
     (leg, index) => index === 0 || Boolean(leg.isRateAlternative)
   )
   if (rateLegs.length === 0) {
-    return [
-      createManualOption({
-        currency: input.currency,
-        origin: input.origin,
-        destination: input.destination,
-      }),
-    ]
+    return []
   }
   return rateLegs.map((leg) => optionFromLeg(leg, input))
 }

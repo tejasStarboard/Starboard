@@ -11,7 +11,7 @@ import {
 import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
 
-import { DateRangePickerInput } from "@/components/shared/date-range-picker-input"
+import { DateRangePickerInput } from "@workspace/ui/components/date-range-picker-input"
 import { CustomerFilterCombobox } from "@/components/shared/customer-filter-combobox"
 import { FilterCombobox } from "@/components/shared/filter-combobox"
 import { LocationCombobox } from "@/components/lanes/location-combobox"

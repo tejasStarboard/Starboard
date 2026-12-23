@@ -4,6 +4,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@workspace/ui/components/collapsible"
+import { QUIET_FIELD, quietFieldEvents } from "@workspace/ui/lib/quiet-field"
 import { cn } from "@workspace/ui/lib/utils"
 
 export function SidebarSection({
@@ -73,7 +74,7 @@ export function PropertyItem({
   return (
     <div
       className={cn(
-        "grid min-h-8 grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] items-center gap-2 px-1 py-0.5",
+        "grid min-h-7 grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] items-center gap-2 px-1",
         className
       )}
     >
@@ -83,7 +84,10 @@ export function PropertyItem({
         </span>
         <span className="truncate text-xs">{label}</span>
       </div>
-      <div className="flex min-w-0 items-center justify-end [&_[data-slot=combobox-input]]:text-right [&_input]:h-7 [&_input]:text-right [&_input]:text-xs">
+      <div
+        className={cn("flex min-w-0 items-center justify-end", QUIET_FIELD)}
+        {...quietFieldEvents}
+      >
         {children}
       </div>
     </div>

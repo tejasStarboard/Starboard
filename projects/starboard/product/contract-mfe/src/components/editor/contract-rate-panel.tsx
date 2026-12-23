@@ -3,6 +3,8 @@ import {
   type FreightContractRate,
 } from "@workspace/contract"
 import { Input } from "@workspace/ui/components/input"
+import { QUIET_FIELD, quietFieldEvents } from "@workspace/ui/lib/quiet-field"
+import { cn } from "@workspace/ui/lib/utils"
 
 import { ContractChargeList } from "@/components/editor/contract-charge-list"
 import { ContractEquipmentList } from "@/components/editor/contract-equipment-list"
@@ -39,14 +41,21 @@ export function ContractRatePanel({
       }
     >
       <ContractLaneRoute rate={rate} onChange={onChange} />
-      <div className="grid min-h-9 grid-cols-1 items-center gap-1 py-1 sm:grid-cols-[6.5rem_minmax(0,1fr)] sm:gap-3">
+      <div className="grid min-h-7 grid-cols-1 items-center gap-1 sm:grid-cols-[6.5rem_minmax(0,1fr)] sm:gap-3">
         <span className="text-xs text-muted-foreground">Transit</span>
-        <div className="flex min-w-0 items-center gap-2">
+        <div
+          className={cn(
+            "flex min-w-0 items-center justify-end gap-1",
+            QUIET_FIELD
+          )}
+          {...quietFieldEvents}
+        >
           <Input
             id={`lane-transit-min-${rate.id}`}
             className="w-16"
             inputMode="numeric"
             aria-label="Transit min"
+            placeholder="Min"
             value={rate.transitDaysMin ?? ""}
             onChange={(event) =>
               patch({ transitDaysMin: parseTransitDays(event.target.value) })
@@ -58,12 +67,15 @@ export function ContractRatePanel({
             className="w-16"
             inputMode="numeric"
             aria-label="Transit max"
+            placeholder="Max"
             value={rate.transitDaysMax ?? ""}
             onChange={(event) =>
               patch({ transitDaysMax: parseTransitDays(event.target.value) })
             }
           />
-          <span className="shrink-0 text-xs text-muted-foreground">days</span>
+          <span className="shrink-0 px-2 text-xs text-muted-foreground">
+            days
+          </span>
         </div>
       </div>
       <ContractEquipmentList

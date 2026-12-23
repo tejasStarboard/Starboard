@@ -1,13 +1,7 @@
-import { CaretDownIcon, PlusIcon, XIcon } from "@phosphor-icons/react"
+import { MagnifyingGlassIcon, PlusIcon, XIcon } from "@phosphor-icons/react"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import { ButtonGroup } from "@workspace/ui/components/button-group"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@workspace/ui/components/dropdown-menu"
 import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/tabs"
 
 import type { RateOption } from "@/components/rates/rate-option-model"
@@ -16,6 +10,7 @@ export function RateOptionTabs({
   options,
   activeId,
   disabled,
+  addDisabled,
   onSelect,
   onRemove,
   onAddAlternative,
@@ -24,6 +19,8 @@ export function RateOptionTabs({
   options: RateOption[]
   activeId: string
   disabled: boolean
+  /** Blocks new rate options while existing ones stay editable. */
+  addDisabled: boolean
   onSelect: (id: string) => void
   onRemove: (id: string) => void
   onAddAlternative: () => void
@@ -53,29 +50,27 @@ export function RateOptionTabs({
                 >
                   {option.kind}
                 </Badge>
-                {options.length > 1 ? (
-                  <span
-                    role="button"
-                    tabIndex={-1}
-                    aria-label={`Remove ${option.label}`}
-                    className="rounded-none p-0.5 text-muted-foreground hover:text-foreground"
-                    onClick={(event) => {
-                      event.preventDefault()
-                      event.stopPropagation()
-                      if (disabled) return
-                      onRemove(option.id)
-                    }}
-                    onKeyDown={(event) => {
-                      if (event.key !== "Enter" && event.key !== " ") return
-                      event.preventDefault()
-                      event.stopPropagation()
-                      if (disabled) return
-                      onRemove(option.id)
-                    }}
-                  >
-                    <XIcon className="size-3" />
-                  </span>
-                ) : null}
+                <span
+                  role="button"
+                  tabIndex={-1}
+                  aria-label={`Remove ${option.label}`}
+                  className="rounded-none p-0.5 text-muted-foreground hover:text-foreground"
+                  onClick={(event) => {
+                    event.preventDefault()
+                    event.stopPropagation()
+                    if (disabled) return
+                    onRemove(option.id)
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key !== "Enter" && event.key !== " ") return
+                    event.preventDefault()
+                    event.stopPropagation()
+                    if (disabled) return
+                    onRemove(option.id)
+                  }}
+                >
+                  <XIcon className="size-3" />
+                </span>
               </TabsTrigger>
             ))}
           </TabsList>
@@ -86,34 +81,24 @@ export function RateOptionTabs({
             type="button"
             size="sm"
             variant="outline"
-            disabled={disabled}
+            disabled={disabled || addDisabled}
             className="h-8 gap-1.5 text-muted-foreground"
             onClick={onAddAlternative}
           >
-            <PlusIcon className="size-3.5" />
-            Add Alternative
+            <MagnifyingGlassIcon className="size-3.5" />
+            Search Rates
           </Button>
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  disabled={disabled}
-                  className="h-8 px-2 text-muted-foreground"
-                  aria-label="More alternative options"
-                />
-              }
-            >
-              <CaretDownIcon className="size-3.5" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="min-w-44">
-              <DropdownMenuItem disabled={disabled} onClick={onAddManual}>
-                Add manual rate
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={disabled || addDisabled}
+            className="h-8 gap-1.5 text-muted-foreground"
+            onClick={onAddManual}
+          >
+            <PlusIcon className="size-3.5" />
+            Manual
+          </Button>
         </ButtonGroup>
       </div>
     </Tabs>

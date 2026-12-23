@@ -137,6 +137,8 @@ function sampleDetail(): QuoteDetail {
                 calcMethod: "flat",
                 isBaseFreight: true,
                 includedInTotal: true,
+                containerType: null,
+                fromRate: false,
                 marginMode: null,
                 marginValue: null,
                 marginSource: null,

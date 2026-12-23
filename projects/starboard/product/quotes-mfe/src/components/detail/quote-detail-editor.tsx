@@ -1,9 +1,4 @@
-import {
-  ClockCounterClockwiseIcon,
-  FilePdfIcon,
-  TrayIcon,
-} from "@phosphor-icons/react"
-import { Link } from "@tanstack/react-router"
+import { useStore } from "@tanstack/react-form"
 import {
   formatMoney,
   parseNumeric,
@@ -18,6 +13,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@workspace/ui/components/sheet"
+import type { FxRateTable } from "@workspace/fx"
 import { useCallback, useMemo, useRef, useState } from "react"
 
 import {
@@ -26,20 +22,26 @@ import {
 } from "@/components/detail/quote-detail-layout"
 import { QuotePropertiesPanel } from "@/components/detail/quote-properties-panel"
 import { QuoteUnsavedGuard } from "@/components/detail/quote-unsaved-guard"
+import { QuoteTopBarActions } from "@/components/detail/quote-topbar-actions"
 import { QuotesTopBar } from "@/components/detail/quotes-topbar"
 import { LanePanel } from "@/components/lanes/lane-panel"
 import { LaneTabs } from "@/components/lanes/lane-tabs"
 import { RateOptionsSection } from "@/components/rates/rate-options-section"
 import type { QuoteOwnerOption } from "@/components/shared/quote-owner-select"
 import { useQuoteDetailMutations } from "@/hooks/use-quote-detail-mutations"
+import { useQuoteFx } from "@/hooks/use-quote-fx"
 import { useQuoteDraftForm } from "@/hooks/use-quote-draft-form"
 import { useSelectedLane } from "@/hooks/use-selected-lane"
+import { useQuoteSpotSwitch } from "@/hooks/use-quote-spot-switch"
+import { useHasStatusBar } from "@/hooks/use-spot-rates"
 import {
   rateLaneSaveFromSnapshot,
   type RateDraftSnapshot,
   type RateLaneSave,
 } from "@/lib/quote-rate-save"
 import { primaryLeg } from "@/lib/quote-legs"
+import { withQuoteRates } from "@/lib/quote-save-rates"
+import { spotBlockedReason } from "@/lib/spot-rate-search"
 import type {
   PricingTier,
   QuoteDetail,
@@ -71,13 +73,16 @@ export function QuoteDetailEditor({
   const rateSnapshotsRef = useRef<Record<string, RateDraftSnapshot>>({})
   const dirtyRateLanesRef = useRef(new Set<string>())
   const [rateDirty, setRateDirty] = useState(false)
+  const fxTableRef = useRef<FxRateTable | null>(null)
   const getRateSaves = useCallback(() => {
     const saves: Record<string, RateLaneSave> = {}
     for (const [laneKey, snapshot] of Object.entries(
       rateSnapshotsRef.current
     )) {
       if (!dirtyRateLanesRef.current.has(laneKey)) continue
-      const save = rateLaneSaveFromSnapshot(snapshot)
+      const fx = fxTableRef.current
+      if (!fx) continue
+      const save = rateLaneSaveFromSnapshot(snapshot, fx)
       if (save) saves[laneKey] = save
     }
     return saves
@@ -86,10 +91,15 @@ export function QuoteDetailEditor({
     detail,
     defaultTierId,
     async (payload) => {
-      await mutations.save.mutateAsync(payload)
+      await mutations.save.mutateAsync(
+        withQuoteRates(payload, fxTableRef.current)
+      )
     },
     getRateSaves
   )
+  const currency = useStore(form.store, (state) => state.values.displayCurrency)
+  const fx = useQuoteFx(currency, detail.quote.fxRates)
+  fxTableRef.current = fx.table
   const {
     selectedLaneKey,
     setSelectedLaneKey,
@@ -99,6 +109,23 @@ export function QuoteDetailEditor({
     updateLane,
   } = useSelectedLane(form, formDefaults.lanes[0]?.key ?? "")
   const [detailsOpen, setDetailsOpen] = useState(false)
+  const hasStatusBar = useHasStatusBar()
+  const currentLane = () => {
+    const { lanes } = form.state.values
+    return lanes.find((item) => item.key === selectedLaneKey) ?? lanes[0]
+  }
+  const selectedLane = useStore(form.store, (state) => {
+    const { lanes } = state.values
+    return lanes.find((item) => item.key === selectedLaneKey) ?? lanes[0]
+  })
+  const spotBlocked = spotBlockedReason(selectedLane)
+  const { on: spotRates, setOn: setSpotRates } = useQuoteSpotSwitch({
+    quote: { id: quoteId, label: detail.quote.shortId },
+    blocked: spotBlocked,
+    lane: selectedLane,
+    currentLane,
+  })
+
   const isDesktop = useIsDesktop()
   const ownerUserId = detail.quote.ownerUserId ?? null
 
@@ -173,50 +200,23 @@ export function QuoteDetailEditor({
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <form.Subscribe selector={(state) => state.isDirty}>
-        {(isDirty) => <QuoteUnsavedGuard isDirty={isDirty || rateDirty} />}
+        {(isDirty) => (
+          <QuoteUnsavedGuard isDirty={isDirty || rateDirty || fx.updated} />
+        )}
       </form.Subscribe>
       <QuotesTopBar
         current={{ label: detail.quote.shortId, className: "font-mono" }}
         trailing={
-          <>
-            <Button
-              type="button"
-              size="icon-sm"
-              variant="ghost"
-              aria-label="PDF preview"
-              render={
-                <Link
-                  to="/$quoteId/preview"
-                  params={{ quoteId }}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                />
-              }
-            >
-              <FilePdfIcon className="size-4" />
-            </Button>
-            <Button
-              type="button"
-              size="icon-sm"
-              variant="ghost"
-              aria-label="Quote history"
-              render={<Link to="/$quoteId/history" params={{ quoteId }} />}
-            >
-              <ClockCounterClockwiseIcon className="size-4" />
-            </Button>
-            {!isDesktop ? (
-              <Button
-                type="button"
-                size="icon-sm"
-                variant="ghost"
-                aria-label="Open details"
-                aria-expanded={detailsOpen}
-                onClick={() => setDetailsOpen(true)}
-              >
-                <TrayIcon className="size-4" />
-              </Button>
-            ) : null}
-          </>
+          <QuoteTopBarActions
+            quoteId={quoteId}
+            spotSwitch={
+              hasStatusBar
+                ? undefined
+                : { on: spotRates, onChange: setSpotRates }
+            }
+            detailsOpen={detailsOpen}
+            onOpenDetails={isDesktop ? undefined : () => setDetailsOpen(true)}
+          />
         }
       />
       <QuoteDetailLayout
@@ -263,22 +263,29 @@ export function QuoteDetailEditor({
                   return {
                     serviceMode: lane?.primaryServiceType ?? "fcl",
                     equipmentTypes,
-                    origin: lane?.origin?.trim() || null,
-                    destination: lane?.destination?.trim() || null,
+                    containers: lane?.containers ?? [],
+                    route: {
+                      origin: lane?.origin?.trim() || null,
+                      destination: lane?.destination?.trim() || null,
+                      originVia: lane?.originVia?.trim() || null,
+                      destinationVia: lane?.destinationVia?.trim() || null,
+                    },
                   }
                 }}
               >
-                {({ serviceMode, equipmentTypes, origin, destination }) => (
+                {({ equipmentTypes, ...lane }) => (
                   <RateOptionsSection
                     key={selectedLaneKey}
                     quoteId={quoteId}
+                    quoteLabel={detail.quote.shortId}
                     lines={chargeRows}
                     legs={selectedLaneDetail?.legs ?? null}
-                    currency={detail.quote.displayCurrency}
-                    serviceMode={serviceMode}
+                    currency={fx.table.base}
+                    fx={fx}
+                    serviceMode={lane.serviceMode}
                     equipmentTypes={equipmentTypes}
-                    origin={origin}
-                    destination={destination}
+                    containers={lane.containers}
+                    route={lane.route}
                     carrierName={selectedLeg?.carrierNameSnapshot ?? null}
                     transitDaysMin={selectedLeg?.transitDaysMin ?? null}
                     transitDaysMax={selectedLeg?.transitDaysMax ?? null}
@@ -286,6 +293,7 @@ export function QuoteDetailEditor({
                       rateSnapshotsRef.current[selectedLaneKey] ?? null
                     }
                     disabled={!editable}
+                    spotRates={spotRates}
                     onSnapshotChange={handleRateSnapshotChange}
                   />
                 )}
@@ -302,17 +310,21 @@ export function QuoteDetailEditor({
               }}
             >
               {!isDesktop ? (
-                <span className="mr-auto min-w-0 truncate text-sm text-muted-foreground tabular-nums">
-                  Sell{" "}
-                  {formatMoney(
-                    parseNumeric(detail.quote.totalSellAmount),
-                    detail.quote.displayCurrency
-                  )}{" "}
-                  · Buy{" "}
-                  {formatMoney(
-                    parseNumeric(detail.quote.totalBuyAmount),
-                    detail.quote.displayCurrency
-                  )}
+                <span className="mr-auto flex min-w-0 gap-4 text-sm text-muted-foreground tabular-nums">
+                  <span className="truncate">
+                    Sell{" "}
+                    {formatMoney(
+                      parseNumeric(detail.quote.totalSellAmount),
+                      detail.quote.displayCurrency
+                    )}
+                  </span>
+                  <span className="truncate">
+                    Buy{" "}
+                    {formatMoney(
+                      parseNumeric(detail.quote.totalBuyAmount),
+                      detail.quote.displayCurrency
+                    )}
+                  </span>
                 </span>
               ) : null}
               <div className="ml-auto flex flex-wrap items-center justify-end gap-2">

@@ -1,3 +1,5 @@
+import type { FxRateTable } from "@workspace/fx"
+
 export type QuoteListItem = {
   id: string
   orgId: string
@@ -84,6 +86,8 @@ export type ChargeLineRecord = {
   calcMethod: string
   isBaseFreight: boolean
   includedInTotal: boolean
+  containerType: string | null
+  fromRate: boolean
   marginMode: string | null
   marginValue: string | null
   marginSource: string | null
@@ -195,6 +199,8 @@ export type QuoteHeader = {
   totalSellAmount: string | null
   totalBuyAmount: string | null
   totalsAsOfVersion: number | null
+  /** Rates the totals were calculated with. */
+  fxRates?: FxRateTable | null
   pricingTierId: string | null
   pricingTierNameSnapshot: string | null
   outcomeReason: string | null
@@ -257,6 +263,8 @@ export type ChargeLineWrite = {
   calcMethod?: string
   isBaseFreight?: boolean
   includedInTotal?: boolean
+  containerType?: string | null
+  fromRate?: boolean
   marginMode?: string | null
   marginValue?: string | null
   marginSource?: string | null
@@ -361,6 +369,8 @@ export type SaveDraftInput = {
   chargeLines: ChargeLineWrite[]
   totalSellAmount: string
   totalBuyAmount: string
+  /** Sent: the rates on screen. Stored: the rates the totals used. */
+  fxRates?: FxRateTable | null
 }
 
 export type SendQuoteInput = {
@@ -400,6 +410,7 @@ export type ApplyPricingTierInput = {
   minMarginPct: string | null
   maxMarginPct: string | null
   actorUserId?: string | null
+  fxRates?: FxRateTable
 }
 
 export type ReviseQuoteInput = {

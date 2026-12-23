@@ -13,6 +13,7 @@ import { eq, sql } from "drizzle-orm"
 
 import { copyQuoteTree } from "./quote-content"
 import { quoteDetailsFromHeader } from "./quote-details-write"
+import { fxColumns } from "./quote-fx-columns"
 import type { QuoteStore } from "./quote-store"
 import { allocateShortId, appendEvent, isUniqueViolation } from "./quote-tx"
 import { QuoteInvalidTransitionError, QuoteNotFoundError } from "./quote.errors"
@@ -83,6 +84,7 @@ export class QuoteReviseDao {
             validFrom,
             validTo,
             totalSellAmount: source.quote.totalSellAmount,
+            ...fxColumns(source.quote.fxRates),
             totalBuyAmount: source.quote.totalBuyAmount,
             totalsAsOfVersion: 1,
           })

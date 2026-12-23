@@ -141,6 +141,13 @@
       "when": 1797864716279,
       "tag": "0019_crm",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1798032660654,
+      "tag": "0020_quote_fx_rates",
+      "breakpoints": true
     }
   ]
 }

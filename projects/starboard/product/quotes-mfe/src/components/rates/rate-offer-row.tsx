@@ -17,44 +17,49 @@ import type { RateOffer } from "@/lib/quotes-api"
 export function RateOfferRow({
   offer,
   selected,
-  spotMode,
+  alreadyAdded = false,
   onToggle,
 }: {
   offer: RateOffer
   selected: boolean
-  spotMode: boolean
+  alreadyAdded?: boolean
   onToggle: (id: string) => void
 }) {
-  const kind = offerKind(offer, spotMode)
-  const title =
-    offer.carrierName?.trim() || offer.vendorName?.trim() || "Unknown carrier"
+  const checked = selected || alreadyAdded
+
+  const kind = offerKind(offer)
+  const carrier = offer.carrierName?.trim()
+  const vendor = offer.vendorName?.trim()
+  const title = carrier || vendor || "Unknown carrier"
 
   return (
     <Item
-      variant={selected ? "muted" : "outline"}
+      variant={checked ? "muted" : "outline"}
       size="sm"
-      className="cursor-pointer items-start"
-      render={<label />}
+      className={alreadyAdded ? "items-start" : "cursor-pointer items-start"}
+      render={alreadyAdded ? <div /> : <label />}
     >
       <ItemMedia>
         <Checkbox
-          checked={selected}
-          onCheckedChange={() => onToggle(offer.id)}
+          checked={checked}
+          disabled={alreadyAdded}
+          onCheckedChange={() => {
+            if (!alreadyAdded) onToggle(offer.id)
+          }}
           className="mt-0.5"
+          aria-label={alreadyAdded ? "Already on this quote" : undefined}
         />
       </ItemMedia>
       <ItemContent className="min-w-0 gap-1">
         <ItemTitle className="flex-wrap gap-1.5">
           <span className="truncate">{title}</span>
-          {offer.vendorName && offer.vendorName !== offer.carrierName ? (
-            <span className="truncate font-normal text-muted-foreground">
-              / {offer.vendorName}
-            </span>
-          ) : null}
           <Badge variant="secondary" className="text-xs font-normal uppercase">
             {kind}
           </Badge>
         </ItemTitle>
+        {carrier && vendor && vendor !== carrier ? (
+          <ItemDescription>{vendor}</ItemDescription>
+        ) : null}
         <ItemDescription className="flex flex-wrap items-center justify-between gap-2">
           <span>
             Route: {offer.origin ?? "—"} → {offer.destination ?? "—"}

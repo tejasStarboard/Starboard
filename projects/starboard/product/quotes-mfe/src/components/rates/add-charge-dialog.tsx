@@ -9,9 +9,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/dialog"
-import { Field } from "@workspace/ui/components/field"
+import { Separator } from "@workspace/ui/components/separator"
 import { Input } from "@workspace/ui/components/input"
-import { Label } from "@workspace/ui/components/label"
 import {
   Select,
   SelectContent,
@@ -22,6 +21,7 @@ import {
 import { useEffect, useMemo, useState } from "react"
 
 import { FilterCombobox } from "@/components/shared/filter-combobox"
+import { QuietRow } from "@/components/shared/quiet-row"
 import { currencyOptions } from "@/hooks/use-crm-company-options"
 import { CURRENCIES } from "@/lib/quote-form-schema"
 
@@ -219,10 +219,10 @@ export function AddChargeDialog({
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
-        className="flex max-h-[min(90vh,40rem)] flex-col gap-4 overflow-hidden sm:max-w-md"
+        className="flex max-h-[min(90vh,40rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-md"
         showCloseButton
       >
-        <DialogHeader className="shrink-0">
+        <DialogHeader className="shrink-0 p-4">
           <DialogTitle>
             {isEdit ? "Edit FCL Charge" : "Add FCL Charge"}
           </DialogTitle>
@@ -233,22 +233,22 @@ export function AddChargeDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto pr-1">
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="charge-name">
-              Charge Name <span className="text-destructive">*</span>
-            </Label>
-            <Input
-              id="charge-name"
-              value={name}
-              placeholder="e.g., Terminal Handling Charge"
-              onChange={(event) => setName(event.target.value)}
-            />
-          </div>
+        <Separator />
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="flex min-w-0 flex-col gap-1.5">
-              <Label>Organization</Label>
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
+          <div className="flex flex-col gap-2">
+            <QuietRow label="Charge Name" htmlFor="charge-name">
+              <Input
+                id="charge-name"
+                value={name}
+                placeholder="e.g., Terminal Handling Charge"
+                autoFocus
+                className="w-full"
+                onChange={(event) => setName(event.target.value)}
+              />
+            </QuietRow>
+
+            <QuietRow label="Organization">
               <Select
                 items={organizationItems}
                 value={organization}
@@ -256,7 +256,7 @@ export function AddChargeDialog({
                   if (value) setOrganization(value as ChargeOrganization)
                 }}
               >
-                <SelectTrigger className="w-full">
+                <SelectTrigger className="w-full" aria-label="Organization">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -267,10 +267,9 @@ export function AddChargeDialog({
                   ))}
                 </SelectContent>
               </Select>
-            </div>
+            </QuietRow>
 
-            <div className="flex min-w-0 flex-col gap-1.5">
-              <Label>Charge Type</Label>
+            <QuietRow label="Charge Type">
               <Select
                 items={chargeTypeItems}
                 value={chargeType}
@@ -278,7 +277,7 @@ export function AddChargeDialog({
                   if (value) setChargeType(value as ChargeTypeOption)
                 }}
               >
-                <SelectTrigger className="w-full">
+                <SelectTrigger className="w-full" aria-label="Charge Type">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -289,10 +288,9 @@ export function AddChargeDialog({
                   ))}
                 </SelectContent>
               </Select>
-            </div>
+            </QuietRow>
 
-            <div className="flex min-w-0 flex-col gap-1.5">
-              <Label>Currency</Label>
+            <QuietRow label="Currency">
               <FilterCombobox
                 value={currency}
                 options={currencyItems}
@@ -300,14 +298,14 @@ export function AddChargeDialog({
                 placeholder="Search currency"
                 emptyLabel="No matching currency."
                 aria-label="Currency"
+                className="w-full"
                 onValueChange={(value) => {
                   if (value) setCurrency(value)
                 }}
               />
-            </div>
+            </QuietRow>
 
-            <div className="flex min-w-0 flex-col gap-1.5">
-              <Label>Equipment Type</Label>
+            <QuietRow label="Equipment Type">
               <Select
                 items={equipmentItems}
                 value={equipmentType}
@@ -315,7 +313,7 @@ export function AddChargeDialog({
                   if (value) setEquipmentType(value)
                 }}
               >
-                <SelectTrigger className="w-full">
+                <SelectTrigger className="w-full" aria-label="Equipment Type">
                   <SelectValue placeholder="All container types" />
                 </SelectTrigger>
                 <SelectContent>
@@ -329,78 +327,81 @@ export function AddChargeDialog({
                   ))}
                 </SelectContent>
               </Select>
-            </div>
+            </QuietRow>
           </div>
 
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="charge-rate">Rate ($)</Label>
-            <Input
-              id="charge-rate"
-              value={rate}
-              inputMode="decimal"
-              placeholder="0.00"
-              onChange={(event) => setRate(event.target.value)}
-              onBlur={() => {
-                if (rate.trim()) setRate(formatAmount(rate))
-              }}
-            />
-          </div>
+          <div className="flex flex-col gap-2">
+            <QuietRow label={`Rate (${currency})`} htmlFor="charge-rate">
+              <Input
+                id="charge-rate"
+                value={rate}
+                inputMode="decimal"
+                placeholder="0.00"
+                className="w-full"
+                onChange={(event) => setRate(event.target.value)}
+                onBlur={() => {
+                  if (rate.trim()) setRate(formatAmount(rate))
+                }}
+              />
+            </QuietRow>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="flex min-w-0 flex-col gap-1.5">
-              <Label htmlFor="charge-free">Free</Label>
+            <QuietRow label="Free" htmlFor="charge-free">
               <Input
                 id="charge-free"
                 value={freeQty}
                 inputMode="numeric"
                 placeholder="—"
+                className="w-full"
                 onChange={(event) => setFreeQty(event.target.value)}
                 onBlur={() => {
                   if (freeQty.trim()) setFreeQty(formatQuantity(freeQty))
                 }}
               />
-            </div>
-            <div className="flex min-w-0 flex-col gap-1.5">
-              <Label htmlFor="charge-min">Min</Label>
+            </QuietRow>
+
+            <QuietRow label="Min" htmlFor="charge-min">
               <Input
                 id="charge-min"
                 value={minQty}
                 inputMode="numeric"
                 placeholder="—"
+                className="w-full"
                 onChange={(event) => setMinQty(event.target.value)}
                 onBlur={() => {
                   if (minQty.trim()) setMinQty(formatQuantity(minQty))
                 }}
               />
-            </div>
-            <div className="flex min-w-0 flex-col gap-1.5">
-              <Label htmlFor="charge-max">Max</Label>
+            </QuietRow>
+
+            <QuietRow label="Max" htmlFor="charge-max">
               <Input
                 id="charge-max"
                 value={maxQty}
                 inputMode="numeric"
                 placeholder="—"
+                className="w-full"
                 onChange={(event) => setMaxQty(event.target.value)}
                 onBlur={() => {
                   if (maxQty.trim()) setMaxQty(formatQuantity(maxQty))
                 }}
               />
-            </div>
-          </div>
+            </QuietRow>
 
-          <Field orientation="horizontal">
-            <Checkbox
-              id="charge-include-total"
-              checked={includedInTotal}
-              onCheckedChange={(checked) =>
-                setIncludedInTotal(checked === true)
-              }
-            />
-            <Label htmlFor="charge-include-total">Include in total</Label>
-          </Field>
+            <QuietRow label="Include in total" htmlFor="charge-include-total">
+              <Checkbox
+                id="charge-include-total"
+                checked={includedInTotal}
+                onCheckedChange={(checked) =>
+                  setIncludedInTotal(checked === true)
+                }
+              />
+            </QuietRow>
+          </div>
         </div>
 
-        <DialogFooter className="shrink-0">
+        <Separator />
+
+        <DialogFooter className="shrink-0 p-4">
           <Button
             type="button"
             variant="outline"

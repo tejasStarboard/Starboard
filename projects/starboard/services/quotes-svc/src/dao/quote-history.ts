@@ -56,6 +56,8 @@ function chargeToWrite(line: ChargeLineRecord, index: number): ChargeLineWrite {
     calcMethod: line.calcMethod,
     isBaseFreight: line.isBaseFreight,
     includedInTotal: line.includedInTotal,
+    containerType: line.containerType,
+    fromRate: line.fromRate,
     marginMode: line.marginMode,
     marginValue: line.marginValue,
     marginSource: line.marginSource,

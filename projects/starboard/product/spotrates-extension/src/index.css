@@ -1,0 +1,30 @@
+@import "@workspace/ui/globals.css";
+
+:root {
+  --primary: #2563eb;
+  --primary-foreground: #ffffff;
+  --ring: #2563eb;
+  --carrier-msc: oklch(0.84 0.16 95);
+  --carrier-maersk: oklch(0.72 0.1 220);
+  --carrier-hapag-lloyd: oklch(0.72 0.16 55);
+  --carrier-one: oklch(0.42 0.16 320);
+  --carrier-oocl: oklch(0.55 0.2 25);
+}
+
+[data-sonner-toaster] {
+  --width: min(22rem, calc(100vw - 1.5rem));
+  --border-radius: 0px;
+}
+
+[data-sonner-toast] {
+  border-radius: 0;
+}
+
+input[type="date"]::-webkit-datetime-edit,
+input[type="date"]::-webkit-datetime-edit-fields-wrapper {
+  padding: 0;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+  display: none;
+}

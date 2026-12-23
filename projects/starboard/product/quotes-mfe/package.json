@@ -22,10 +22,10 @@
     "@workspace/auth": "workspace:*",
     "@workspace/crm": "workspace:*",
     "@workspace/documents": "workspace:*",
+    "@workspace/fx": "workspace:*",
     "@workspace/quotes": "workspace:*",
     "@workspace/shell-kit": "workspace:*",
     "@workspace/ui": "workspace:*",
-    "daterangepicker": "4.0.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "zod": "^4.6.7"

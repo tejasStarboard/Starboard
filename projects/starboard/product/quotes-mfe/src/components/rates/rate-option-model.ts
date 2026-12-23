@@ -12,6 +12,7 @@ import {
 import type { ManualRateDraft } from "@/components/rates/manual-rate-dialog"
 import type { SelectedRateOffer } from "@/components/rates/rate-search-sheet"
 import type { ChargeLine, RateOffer } from "@/lib/quotes-api"
+import { rateDedupKey } from "@/lib/rate-dedup-key"
 
 export type ChargeGroup = "ORIGIN" | "DESTINATION" | "GLOBALS"
 
@@ -47,6 +48,8 @@ export type RateOption = {
   destination: string | null
   transitDaysMin: string
   transitDaysMax: string
+  /** Set when this option came from a listed rate. */
+  dedupKey: string | null
   lines: ChargeLineDraft[]
 }
 
@@ -85,9 +88,9 @@ export function toDraft(line: ChargeLine): ChargeLineDraft {
     isBaseFreight: line.isBaseFreight,
     includedInTotal: line.includedInTotal,
     split: false,
-    containerLabel: "—",
+    containerLabel: line.containerType?.trim() || "—",
     group: groupForKind(line.kind),
-    source: "existing",
+    source: line.fromRate ? "rate" : "existing",
   }
 }
 
@@ -229,6 +232,7 @@ export function createManualOption(input: {
     destination: input.destination ?? null,
     transitDaysMin: input.transitDaysMin ?? "",
     transitDaysMax: input.transitDaysMax ?? "",
+    dedupKey: null,
     lines: input.lines ?? [],
   }
 }
@@ -276,7 +280,7 @@ function offerLinesToDrafts(
       isBaseFreight: Boolean(line.isBaseFreight) || index === 0,
       includedInTotal: true,
       split: false,
-      containerLabel: "—",
+      containerLabel: line.containerType ?? "—",
       group: groupForKind(kind),
       source: "rate" as const,
     }
@@ -305,7 +309,36 @@ export function createOptionFromOffer(
       offer.transitDaysMin != null ? String(offer.transitDaysMin) : "",
     transitDaysMax:
       offer.transitDaysMax != null ? String(offer.transitDaysMax) : "",
+    dedupKey: rateDedupKey(offer),
     lines: offerLinesToDrafts(offer, currency),
+  }
+}
+
+function manualFreightLine(input: {
+  currency: string
+  buyAmount: string
+  quantity: string
+  flat: boolean
+  equipmentType: string | null
+}): ChargeLineDraft {
+  const amount = formatAmount(input.buyAmount)
+  return {
+    key: crypto.randomUUID(),
+    id: null,
+    name: "Ocean Freight",
+    kind: "freight",
+    currency: input.currency,
+    buyAmount: amount,
+    sellAmount: amount,
+    quantity: input.quantity,
+    unit: input.flat ? "Flat" : "Per Eq",
+    calcMethod: input.flat ? "flat" : "per_unit",
+    isBaseFreight: true,
+    includedInTotal: true,
+    split: false,
+    containerLabel: input.equipmentType || "—",
+    group: null,
+    source: "manual",
   }
 }
 
@@ -327,26 +360,25 @@ export function createOptionFromManual(
     vendorName: draft.vendor.trim() || null,
     vendorCompanyId: draft.vendorCompanyId ?? null,
     label,
-    lines: [
-      {
-        key: crypto.randomUUID(),
-        id: null,
-        name: "Ocean Freight",
-        kind: "freight",
-        currency: draft.currency,
-        buyAmount: formatAmount(draft.buyAmount),
-        sellAmount: formatAmount(draft.buyAmount),
-        quantity: "1",
-        unit: draft.flatRate ? "Flat" : "Per Eq",
-        calcMethod: draft.flatRate ? "flat" : "per_unit",
-        isBaseFreight: true,
-        includedInTotal: true,
-        split: false,
-        containerLabel: draft.equipmentType || "—",
-        group: null,
-        source: "manual",
-      },
-    ],
+    lines: draft.flatRate
+      ? [
+          manualFreightLine({
+            currency: draft.currency,
+            buyAmount: draft.buyAmount,
+            quantity: "1",
+            flat: true,
+            equipmentType: null,
+          }),
+        ]
+      : draft.equipmentRates.map((rate) =>
+          manualFreightLine({
+            currency: draft.currency,
+            buyAmount: rate.buyAmount,
+            quantity: formatQuantity(rate.quantity),
+            flat: false,
+            equipmentType: rate.equipmentType,
+          })
+        ),
   })
 }
 
@@ -365,15 +397,7 @@ export function seedOptions(input: {
   const transitDaysMax =
     input.transitDaysMax != null ? String(input.transitDaysMax) : ""
   if (drafts.length === 0) {
-    return [
-      createManualOption({
-        currency: input.currency,
-        origin: input.origin,
-        destination: input.destination,
-        transitDaysMin,
-        transitDaysMax,
-      }),
-    ]
+    return []
   }
 
   const carrier = input.carrierName?.trim()
@@ -390,6 +414,7 @@ export function seedOptions(input: {
         destination: input.destination ?? null,
         transitDaysMin,
         transitDaysMax,
+        dedupKey: null,
         lines: drafts,
       },
     ]

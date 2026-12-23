@@ -12,6 +12,7 @@ import {
   readLegDetails,
   readQuoteDetails,
 } from "./quote-details-read"
+import { readFxRates } from "./quote-fx-columns"
 import type {
   CargoRecord,
   ChargeLineRecord,
@@ -52,6 +53,7 @@ export function mapQuoteHeader(row: QuoteRecordRow): QuoteHeader {
     totalSellAmount: row.totalSellAmount,
     totalBuyAmount: row.totalBuyAmount,
     totalsAsOfVersion: row.totalsAsOfVersion,
+    fxRates: readFxRates(row.fxRates),
     pricingTierId: row.pricingTierId,
     pricingTierNameSnapshot: row.pricingTierNameSnapshot,
     outcomeReason: row.outcomeReason,
@@ -168,6 +170,8 @@ export function mapChargeLine(row: ChargeLineRow): ChargeLineRecord {
     calcMethod: details.calcMethod,
     isBaseFreight: details.isBaseFreight,
     includedInTotal: row.includedInTotal,
+    containerType: details.containerType,
+    fromRate: details.fromRate,
     marginMode: row.marginMode,
     marginValue: row.marginValue,
     marginSource: row.marginSource,

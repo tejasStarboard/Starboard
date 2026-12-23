@@ -14,6 +14,7 @@ import { and, eq, sql } from "drizzle-orm"
 
 import { replaceQuoteContent } from "./quote-content"
 import { quoteDocumentFromWrite } from "./quote-details-write"
+import { fxColumns } from "./quote-fx-columns"
 import type { QuoteStore } from "./quote-store"
 import {
   allocateShortId,
@@ -201,6 +202,7 @@ export class QuoteWriteDao {
           labels: input.labels ?? [],
           totalSellAmount: input.totalSellAmount,
           totalBuyAmount: input.totalBuyAmount,
+          ...fxColumns(input.fxRates),
           totalsAsOfVersion: nextVersion,
           updatedAt: new Date(),
         })

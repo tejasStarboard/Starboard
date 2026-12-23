@@ -15,7 +15,7 @@ import {
 } from "@workspace/ui/components/item"
 import { useMemo, useState } from "react"
 
-import { DateRangePickerInput } from "@/components/shared/date-range-picker-input"
+import { DateRangePickerInput } from "@workspace/ui/components/date-range-picker-input"
 import {
   EventTypeCombobox,
   EventTypeSelectedPills,

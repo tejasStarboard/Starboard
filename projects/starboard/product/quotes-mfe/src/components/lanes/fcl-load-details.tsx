@@ -1,7 +1,6 @@
 import { MinusIcon, PlusIcon, TrashIcon } from "@phosphor-icons/react"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
-import { Label } from "@workspace/ui/components/label"
 import {
   Select,
   SelectContent,
@@ -9,8 +8,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/select"
+import { QUIET_CONTROL } from "@workspace/ui/lib/quiet-field"
 import { useMemo } from "react"
 
+import { QuietRow } from "@/components/shared/quiet-row"
 import {
   containerTypeLabel,
   FCL_CONTAINER_TYPES,
@@ -107,7 +108,7 @@ export function FclLoadDetails({
         >
           <SelectTrigger
             size="sm"
-            className="w-44 shadow-none"
+            className={`${QUIET_CONTROL} w-44 justify-end text-muted-foreground`}
             aria-label="Add container type"
           >
             <SelectValue placeholder="Add container type" />
@@ -141,7 +142,7 @@ export function FclLoadDetails({
                   <Button
                     type="button"
                     size="icon-xs"
-                    variant="outline"
+                    variant="ghost"
                     disabled={disabled}
                     aria-label={`Decrease ${containerTypeLabel(container.containerType)}`}
                     onClick={() => updateQty(container.containerType, -1)}
@@ -154,7 +155,7 @@ export function FclLoadDetails({
                   <Button
                     type="button"
                     size="icon-xs"
-                    variant="outline"
+                    variant="ghost"
                     disabled={disabled}
                     aria-label={`Increase ${containerTypeLabel(container.containerType)}`}
                     onClick={() => updateQty(container.containerType, 1)}
@@ -174,23 +175,21 @@ export function FclLoadDetails({
                   </Button>
                 </div>
               </div>
-              <div className="flex flex-col gap-1">
-                <Label
-                  htmlFor={`weight-${container.containerType}`}
-                  className="text-xs text-muted-foreground"
-                >
-                  Weight (kg)
-                </Label>
+              <QuietRow
+                label="Weight (kg)"
+                htmlFor={`weight-${container.containerType}`}
+              >
                 <Input
                   id={`weight-${container.containerType}`}
                   value={container.weightKg}
                   disabled={disabled}
                   inputMode="decimal"
+                  placeholder="Set weight"
                   onChange={(event) =>
                     updateWeight(container.containerType, event.target.value)
                   }
                 />
-              </div>
+              </QuietRow>
             </div>
           ))}
         </div>

@@ -1,4 +1,5 @@
 import { COMPANY_TYPES, optionValues, QUOTE_STATUSES } from "@workspace/quotes"
+import { fxRateTableSchema } from "@workspace/fx"
 import { z } from "zod"
 
 const optionalText = z.string().trim().nullable().optional()
@@ -19,6 +20,8 @@ export const chargeLineSchema = z.object({
   calcMethod: z.string().trim().optional(),
   isBaseFreight: z.boolean().optional(),
   includedInTotal: z.boolean().optional(),
+  containerType: optionalText,
+  fromRate: z.boolean().optional(),
   marginMode: z.enum(["percentage", "amount"]).nullable().optional(),
   marginValue: amountInput,
   marginSource: z.enum(["tier", "user", "manual"]).nullable().optional(),
@@ -146,6 +149,8 @@ export const saveQuoteSchema = z.object({
   labels: z.array(z.string().trim().min(1).max(64)).max(20).optional(),
   lanes: z.array(laneSchema).default([]),
   chargeLines: z.array(chargeLineSchema).default([]),
+  /** Exchange rates the user was looking at when saving. */
+  fxRates: fxRateTableSchema.nullish(),
 })
 
 export const setOutcomeSchema = z.object({
@@ -224,6 +229,8 @@ export function mapChargeLineBody(line: ChargeLineBody) {
     calcMethod: line.calcMethod ?? "flat",
     isBaseFreight: line.isBaseFreight ?? false,
     includedInTotal: line.includedInTotal ?? true,
+    containerType: line.containerType ?? null,
+    fromRate: line.fromRate ?? false,
     marginMode: line.marginMode ?? null,
     marginValue: toAmountString(line.marginValue),
     marginSource: line.marginSource ?? null,

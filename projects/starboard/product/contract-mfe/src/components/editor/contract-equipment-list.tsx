@@ -13,6 +13,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/select"
+import { QUIET_ROW, quietFieldEvents } from "@workspace/ui/lib/quiet-field"
+import { cn } from "@workspace/ui/lib/utils"
 
 import { ContractCurrencySelect } from "@/components/editor/contract-currency-select"
 import { emptyEquipment, removeAt, replaceAt } from "@/lib/contract-rate"
@@ -63,8 +65,8 @@ export function ContractEquipmentList({
           No equipment on this lane yet.
         </p>
       ) : (
-        <div className="flex flex-col gap-2">
-          <div className="hidden gap-2 text-xs text-muted-foreground md:grid md:grid-cols-[minmax(0,1fr)_5.75rem_7rem_8rem_2rem]">
+        <div className="flex flex-col gap-0.5">
+          <div className="hidden gap-2 text-xs text-muted-foreground md:grid md:grid-cols-[minmax(0,1fr)_5.75rem_7rem_8rem_2rem] [&>span]:px-2">
             <span>Type</span>
             <span>Curr.</span>
             <span>Buy</span>
@@ -74,7 +76,11 @@ export function ContractEquipmentList({
           {rate.equipment.map((row, index) => (
             <div
               key={`${rate.id}-eq-${index}`}
-              className="grid gap-2 md:grid-cols-[minmax(0,1fr)_5.75rem_7rem_8rem_2rem] md:items-center"
+              className={cn(
+                "grid gap-2 md:grid-cols-[minmax(0,1fr)_5.75rem_7rem_8rem_2rem] md:items-center",
+                QUIET_ROW
+              )}
+              {...quietFieldEvents}
             >
               <div className="flex flex-col gap-1 md:gap-0">
                 <Label
@@ -126,6 +132,7 @@ export function ContractEquipmentList({
                 <Input
                   id={`eq-buy-${rate.id}-${index}`}
                   value={row.buyAmount}
+                  placeholder="Set buy"
                   aria-label="Equipment buy amount"
                   onChange={(event) =>
                     patchEquipment(index, { buyAmount: event.target.value })

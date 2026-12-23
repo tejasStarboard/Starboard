@@ -10,19 +10,17 @@ export function StatusBar() {
     <footer className="flex h-6 shrink-0 flex-col bg-muted/40 font-mono text-[10px] text-muted-foreground">
       <Separator />
       <div className="flex min-h-0 flex-1 items-center justify-between px-2">
-        <div className="flex items-center gap-3">
-          <span>shell</span>
+        <div className="flex h-full items-center gap-3">
           {left.map((item) => {
             const Comp = item.render
             return <Comp key={item.id} />
           })}
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex h-full items-center gap-3">
           {right.map((item) => {
             const Comp = item.render
             return <Comp key={item.id} />
           })}
-          <span>UTF-8</span>
         </div>
       </div>
     </footer>

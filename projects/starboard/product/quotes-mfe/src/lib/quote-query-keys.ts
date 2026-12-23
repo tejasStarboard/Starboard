@@ -18,6 +18,7 @@ export const quoteKeys = {
   crmCustomers: () => ["crm", "accounts", "customer"] as const,
   rateRequests: (quoteId: string) => ["crm", "rate-requests", quoteId] as const,
   pack: () => [...quoteKeys.all, "pack"] as const,
+  fxRates: (base: string) => ["fx-rates", base] as const,
   defaultTemplate: () => [...quoteKeys.all, "templates", "default"] as const,
   sections: () => [...quoteKeys.all, "templates", "sections"] as const,
   company: () => ["settings", "company"] as const,
@@ -25,6 +26,8 @@ export const quoteKeys = {
     ["geodata", "locations", "search", query] as const,
   locationByCode: (code: string) =>
     ["geodata", "locations", "code", code] as const,
+  portCode: (value: string) =>
+    ["geodata", "locations", "port-code", value.trim().toLowerCase()] as const,
   placeAutocomplete: (query: string) =>
     ["geodata", "places", "autocomplete", query] as const,
   rateOffers: (input: {

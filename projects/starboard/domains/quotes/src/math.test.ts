@@ -84,16 +84,41 @@ describe("lineAmounts", () => {
 
 describe("sumChargeLines", () => {
   test("mixes flat and per_unit lines", () => {
-    const totals = sumChargeLines([
-      line({ buyAmount: 100, sellAmount: 110, calcMethod: "flat" }),
-      line({
-        buyAmount: 2,
-        sellAmount: 2.5,
-        quantity: 10,
-        calcMethod: "per_unit",
-      }),
-    ])
+    const totals = sumChargeLines(
+      [
+        line({ buyAmount: 100, sellAmount: 110, calcMethod: "flat" }),
+        line({
+          buyAmount: 2,
+          sellAmount: 2.5,
+          quantity: 10,
+          calcMethod: "per_unit",
+        }),
+      ],
+      { base: "USD", rates: {} }
+    )
     expect(totals.buy).toBe(120)
     expect(totals.sell).toBe(135)
+  })
+
+  test("converts other currencies into the quote currency", () => {
+    const fx = {
+      base: "USD",
+      rates: {
+        CNY: {
+          rate: 8,
+          date: "2026-12-23",
+          fetchedAt: "2026-12-23T14:00:00.000Z",
+        },
+      },
+    }
+    const lines = [
+      line({ currency: "USD", buyAmount: 100, sellAmount: 100 }),
+      line({ currency: "CNY", buyAmount: 800, sellAmount: 1000 }),
+    ]
+
+    expect(sumChargeLines(lines, fx)).toMatchObject({ buy: 200, sell: 225 })
+    expect(() => sumChargeLines(lines, { base: "USD", rates: {} })).toThrow(
+      "No exchange rate from CNY to USD"
+    )
   })
 })

@@ -8,6 +8,7 @@ import {
 } from "@workspace/ui/components/combobox"
 import { useMemo, useState } from "react"
 
+import { quietComboboxShell } from "@/components/lanes/quiet-combobox"
 import {
   useLocationByCode,
   useLocationSearch,
@@ -20,6 +21,8 @@ type LocationComboboxProps = {
   placeholder?: string
   className?: string
   disabled?: boolean
+  quiet?: boolean
+  align?: "start" | "center" | "end"
   "aria-label"?: string
 }
 
@@ -38,6 +41,8 @@ export function LocationCombobox({
   placeholder = "Search location or UNLOCODE…",
   className,
   disabled = false,
+  quiet = false,
+  align = "start",
   "aria-label": ariaLabel,
 }: LocationComboboxProps) {
   const [query, setQuery] = useState("")
@@ -61,7 +66,7 @@ export function LocationCombobox({
   }, [hit, resolved.data, value])
 
   return (
-    <div className={className}>
+    <div {...quietComboboxShell(quiet, className)}>
       <Combobox
         items={items}
         value={selected}
@@ -79,12 +84,13 @@ export function LocationCombobox({
       >
         <ComboboxInput
           placeholder={loading ? "Searching…" : placeholder}
-          showClear={Boolean(value)}
+          showTrigger={!quiet}
+          showClear={!quiet && Boolean(value)}
           disabled={disabled}
           aria-label={ariaLabel}
           className="w-full"
         />
-        <ComboboxContent>
+        <ComboboxContent align={align}>
           <ComboboxEmpty>
             {loading ? "Searching…" : "No locations found."}
           </ComboboxEmpty>

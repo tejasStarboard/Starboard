@@ -1,3 +1,4 @@
+import { QUIET_FIELD, quietFieldEvents } from "@workspace/ui/lib/quiet-field"
 import { cn } from "@workspace/ui/lib/utils"
 import type { ReactNode } from "react"
 
@@ -17,7 +18,7 @@ export function ContractPropertyItem({
   return (
     <div
       className={cn(
-        "grid min-h-8 grid-cols-[minmax(7.75rem,0.95fr)_minmax(0,1.15fr)] items-center gap-2 px-1 py-0.5",
+        "grid min-h-7 grid-cols-[minmax(7.75rem,0.95fr)_minmax(0,1.15fr)] items-center gap-2 px-1",
         className
       )}
     >
@@ -30,7 +31,12 @@ export function ContractPropertyItem({
         </span>
         <span className="text-xs leading-tight">{label}</span>
       </label>
-      <div className="flex min-w-0 items-center justify-end">{children}</div>
+      <div
+        className={cn("flex min-w-0 items-center justify-end", QUIET_FIELD)}
+        {...quietFieldEvents}
+      >
+        {children}
+      </div>
     </div>
   )
 }

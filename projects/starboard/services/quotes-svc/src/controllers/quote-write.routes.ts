@@ -73,6 +73,7 @@ export function registerQuoteWriteRoutes(
           labels: body.labels ?? [],
           lanes: body.lanes.map(mapLaneBody),
           chargeLines: body.chargeLines.map(mapChargeLineBody),
+          fxRates: body.fxRates,
         })
         return c.json(detail)
       } catch (err) {

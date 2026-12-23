@@ -4,7 +4,8 @@ import {
   PencilSimpleIcon,
   TrashIcon,
 } from "@phosphor-icons/react"
-import { formatAmount, formatMoney, formatQuantity } from "@workspace/quotes"
+import type { FxRateTable } from "@workspace/fx/convert"
+import { formatAmount, formatQuantity } from "@workspace/quotes"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import { Checkbox } from "@workspace/ui/components/checkbox"
@@ -18,6 +19,7 @@ import {
 } from "@workspace/ui/components/context-menu"
 import { Input } from "@workspace/ui/components/input"
 import { TableCell, TableRow } from "@workspace/ui/components/table"
+import { QUIET_CONTROL, quietFieldEvents } from "@workspace/ui/lib/quiet-field"
 import { cn } from "@workspace/ui/lib/utils"
 import { useMemo } from "react"
 
@@ -28,11 +30,13 @@ import {
   type ChargeGroup,
   type ChargeLineDraft,
 } from "@/components/rates/rate-option-model"
+import { quotedMoney } from "@/lib/quote-charge-inputs"
 
 export function ChargeGroupRows({
   group,
   rows,
   allLines,
+  fx,
   collapsed,
   disabled,
   selectedKeys,
@@ -48,6 +52,8 @@ export function ChargeGroupRows({
   group: ChargeGroup | null
   rows: ChargeLineDraft[]
   allLines: ChargeLineDraft[]
+  /** Totals are shown in this table's base currency. */
+  fx: FxRateTable
   collapsed: boolean
   disabled: boolean
   selectedKeys: string[]
@@ -70,7 +76,7 @@ export function ChargeGroupRows({
     <>
       {group ? (
         <TableRow className="bg-muted/20 hover:bg-muted/20">
-          <TableCell colSpan={8} className="py-1.5">
+          <TableCell colSpan={9} className="py-1.5">
             <Button
               type="button"
               variant="ghost"
@@ -152,7 +158,8 @@ export function ChargeGroupRows({
                         <Input
                           value={line.name}
                           aria-label="Charge description"
-                          className="h-7 border-transparent bg-transparent px-1 shadow-none focus-visible:border-input focus-visible:bg-background"
+                          className={cn(QUIET_CONTROL, "px-1")}
+                          {...quietFieldEvents}
                           onChange={(event) =>
                             onPatch(line.key, { name: event.target.value })
                           }
@@ -166,15 +173,19 @@ export function ChargeGroupRows({
                   <TableCell className="text-muted-foreground">
                     {line.unit}
                   </TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {line.currency}
+                  </TableCell>
                   <TableCell className="tabular-nums">
                     {disabled ? (
-                      formatMoney(lineUnitCost(line), line.currency)
+                      formatAmount(lineUnitCost(line))
                     ) : (
                       <Input
                         value={line.buyAmount}
                         inputMode="decimal"
                         aria-label="Unit cost"
-                        className="ml-auto h-7 w-24 border-transparent bg-transparent px-1 shadow-none focus-visible:border-input focus-visible:bg-background"
+                        className={cn(QUIET_CONTROL, "ml-auto w-24 px-1")}
+                        {...quietFieldEvents}
                         onChange={(event) =>
                           onPatch(line.key, {
                             buyAmount: event.target.value,
@@ -194,7 +205,11 @@ export function ChargeGroupRows({
                       disabled={disabled}
                       inputMode="numeric"
                       aria-label="Quantity"
-                      className="ml-auto h-7 w-16 tabular-nums"
+                      className={cn(
+                        QUIET_CONTROL,
+                        "ml-auto w-16 px-1 tabular-nums"
+                      )}
+                      {...quietFieldEvents}
                       onChange={(event) =>
                         onPatch(line.key, { quantity: event.target.value })
                       }
@@ -206,10 +221,10 @@ export function ChargeGroupRows({
                     />
                   </TableCell>
                   <TableCell className="text-right text-muted-foreground tabular-nums">
-                    {formatMoney(lineTotalBuy(line), line.currency)}
+                    {quotedMoney(lineTotalBuy(line), line.currency, fx)}
                   </TableCell>
                   <TableCell className="text-right font-medium tabular-nums">
-                    {formatMoney(lineTotalSell(line), line.currency)}
+                    {quotedMoney(lineTotalSell(line), line.currency, fx)}
                   </TableCell>
                 </ContextMenuTrigger>
                 <ContextMenuContent className="min-w-40">

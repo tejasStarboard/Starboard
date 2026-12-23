@@ -13,6 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/dialog"
+import { Separator } from "@workspace/ui/components/separator"
 import { useRef, useState, type ChangeEvent } from "react"
 
 import { initialsFrom, validateImageUpload } from "@/lib/image-upload"
@@ -89,45 +90,52 @@ export function CompanyLogoField({
       </div>
 
       <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
-        <DialogContent className="sm:max-w-sm" showCloseButton>
-          <DialogHeader>
+        <DialogContent className="gap-0 p-0 sm:max-w-sm" showCloseButton>
+          <DialogHeader className="p-4">
             <DialogTitle>Company logo</DialogTitle>
             <DialogDescription>
-              Hover the logo and click to upload · JPEG, PNG, GIF, or WebP · max
-              50 KB
+              Hover the logo and click to upload.
+            </DialogDescription>
+            <DialogDescription>
+              JPEG, PNG, GIF, or WebP. 50 KB maximum.
             </DialogDescription>
           </DialogHeader>
-          <Button
-            type="button"
-            variant="ghost"
-            disabled={busy}
-            onClick={() => fileInputRef.current?.click()}
-            aria-label={logoUrl ? "Change company logo" : "Upload company logo"}
-            className="group relative mx-auto aspect-square h-auto w-full max-w-64 overflow-hidden bg-muted p-0 hover:bg-muted"
-          >
-            {logoUrl ? (
-              <img
-                src={logoUrl}
-                alt={name}
-                className="size-full object-cover"
-              />
-            ) : (
-              <span className="flex size-full flex-col items-center justify-center gap-2 text-muted-foreground">
-                <BuildingsIcon className="size-10" weight="duotone" />
-                <span className="text-2xl font-medium">{initials}</span>
+          <Separator />
+          <div className="p-4">
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={busy}
+              onClick={() => fileInputRef.current?.click()}
+              aria-label={
+                logoUrl ? "Change company logo" : "Upload company logo"
+              }
+              className="group relative mx-auto aspect-square h-auto w-full max-w-64 overflow-hidden bg-muted p-0 hover:bg-muted"
+            >
+              {logoUrl ? (
+                <img
+                  src={logoUrl}
+                  alt={name}
+                  className="size-full object-cover"
+                />
+              ) : (
+                <span className="flex size-full flex-col items-center justify-center gap-2 text-muted-foreground">
+                  <BuildingsIcon className="size-10" weight="duotone" />
+                  <span className="text-2xl font-medium">{initials}</span>
+                </span>
+              )}
+              <span className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/55 text-white opacity-100 transition-opacity group-focus-visible:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100">
+                <CameraIcon className="size-6" weight="bold" />
+                <span className="text-xs font-medium">
+                  {uploading
+                    ? "Uploading…"
+                    : logoUrl
+                      ? "Change logo"
+                      : "Upload logo"}
+                </span>
               </span>
-            )}
-            <span className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/55 text-white opacity-100 transition-opacity group-focus-visible:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100">
-              <CameraIcon className="size-6" weight="bold" />
-              <span className="text-xs font-medium">
-                {uploading
-                  ? "Uploading…"
-                  : logoUrl
-                    ? "Change logo"
-                    : "Upload logo"}
-              </span>
-            </span>
-          </Button>
+            </Button>
+          </div>
         </DialogContent>
       </Dialog>
     </div>

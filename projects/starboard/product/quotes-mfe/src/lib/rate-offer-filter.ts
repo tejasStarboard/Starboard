@@ -6,12 +6,8 @@ export type SelectedRateOffer = RateOffer & {
   rateKind: SelectableRateKind
 }
 
-export function offerKind(
-  offer: RateOffer,
-  spotMode: boolean
-): SelectableRateKind {
-  if (spotMode || offer.source === "network") return "spot"
-  return "contract"
+export function offerKind(offer: RateOffer): SelectableRateKind {
+  return offer.source === "network" ? "spot" : "contract"
 }
 
 export function transitLabel(offer: RateOffer): string {
@@ -28,31 +24,19 @@ export function transitLabel(offer: RateOffer): string {
 
 export function filterRateOffers(
   offers: RateOffer[],
-  filters: {
-    carrierFilter: string
-    query: string
-    maxTransit: string
-  }
+  filters: { carrier: string; spotOnly: boolean; directOnly: boolean }
 ) {
-  const carrierQ = filters.carrierFilter.trim().toLowerCase()
-  const textQ = filters.query.trim().toLowerCase()
-  const maxDays = filters.maxTransit.trim() ? Number(filters.maxTransit) : null
+  const carrier = filters.carrier.trim().toLowerCase()
 
   return offers.filter((offer) => {
-    if (carrierQ) {
-      const hay =
+    if (carrier) {
+      const names =
         `${offer.carrierName ?? ""} ${offer.vendorName ?? ""}`.toLowerCase()
-      if (!hay.includes(carrierQ)) return false
+      if (!names.includes(carrier)) return false
     }
-    if (textQ) {
-      const hay =
-        `${offer.carrierName ?? ""} ${offer.vendorName ?? ""} ${offer.origin ?? ""} ${offer.destination ?? ""}`.toLowerCase()
-      if (!hay.includes(textQ)) return false
-    }
-    if (maxDays != null && Number.isFinite(maxDays)) {
-      const transit = offer.transitDaysMax ?? offer.transitDaysMin
-      if (transit != null && transit > maxDays) return false
-    }
+    if (filters.spotOnly && offerKind(offer) !== "spot") return false
+    // A rate that does not list its stops cannot be called direct.
+    if (filters.directOnly && offer.live?.viaPorts.length !== 0) return false
     return true
   })
 }

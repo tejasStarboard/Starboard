@@ -25,7 +25,8 @@ export function useRateOffers(input: {
         destination: destination || undefined,
       }
       if (input.spot) {
-        return searchNetworkOffers(params).catch(() => searchRates(params))
+        // Contracts are listed on their own, so partners failing loses nothing else.
+        return searchNetworkOffers(params).catch(() => [])
       }
       return searchRates(params)
     },

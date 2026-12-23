@@ -2,6 +2,7 @@ import { describe, expect, test } from "vite-plus/test"
 
 import {
   cargoDetailsFromWrite,
+  chargeLineDetailsFromWrite,
   emptyLaneDetails,
   emptyLegDetails,
   laneDetailsFromWrite,
@@ -64,6 +65,22 @@ describe("quote details mapping", () => {
       fcl: { containerType: "40HC", containerQty: 2 },
       air: null,
       cartage: null,
+    })
+  })
+
+  test("keeps a charge line's container and carrier-rate mark", () => {
+    expect(
+      chargeLineDetailsFromWrite({
+        quantity: "1",
+        unit: "Per Eq",
+        calcMethod: "per_unit",
+        isBaseFreight: false,
+        containerType: "40HC",
+        fromRate: true,
+      })
+    ).toMatchObject({
+      containerType: "40HC",
+      fromRate: true,
     })
   })
 

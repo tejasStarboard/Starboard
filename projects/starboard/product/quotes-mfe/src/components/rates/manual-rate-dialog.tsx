@@ -1,6 +1,6 @@
 import { formatAmount } from "@workspace/quotes"
 import { Button } from "@workspace/ui/components/button"
-import { Checkbox } from "@workspace/ui/components/checkbox"
+import { ButtonGroup } from "@workspace/ui/components/button-group"
 import {
   Dialog,
   DialogContent,
@@ -9,26 +9,28 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/dialog"
+import { DateRangePickerInput } from "@workspace/ui/components/date-range-picker-input"
 import { Input } from "@workspace/ui/components/input"
-import { Label } from "@workspace/ui/components/label"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@workspace/ui/components/select"
-import { Switch } from "@workspace/ui/components/switch"
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 
 import { CustomerCombobox } from "@/components/shared/customer-combobox"
 import { FilterCombobox } from "@/components/shared/filter-combobox"
+import { QuietRow } from "@/components/shared/quiet-row"
 import {
   currencyOptions,
   useCrmCarrierOptions,
   useVendorOptions,
 } from "@/hooks/use-crm-company-options"
+import { containerTypeLabel } from "@/lib/freight/containers"
 import { CURRENCIES } from "@/lib/quote-form-schema"
+import type { SpotLane } from "@/lib/spot-rate-search"
+import { Separator } from "@workspace/ui/components/separator"
+
+export type ManualEquipmentRate = {
+  equipmentType: string
+  quantity: number
+  buyAmount: string
+}
 
 export type ManualRateDraft = {
   vendor: string
@@ -37,40 +39,51 @@ export type ManualRateDraft = {
   currency: string
   validFrom: string
   validTo: string
-  equipmentType: string
   flatRate: boolean
   buyAmount: string
+  equipmentRates: ManualEquipmentRate[]
 }
 
 type ManualRateDialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
   defaultCurrency?: string
-  equipmentOptions?: string[]
+  containers?: SpotLane["containers"]
   onAdd: (draft: ManualRateDraft) => void
 }
 
-const DEFAULT_EQUIPMENT = ["20GP", "40GP", "40HC", "45HC"]
+function quoteEquipment(containers: SpotLane["containers"]) {
+  const quantities = new Map<string, number>()
+  for (const container of containers) {
+    const equipmentType = container.containerType.trim()
+    if (!equipmentType) continue
+    const qty = container.qty > 0 ? container.qty : 1
+    quantities.set(equipmentType, (quantities.get(equipmentType) ?? 0) + qty)
+  }
+  return [...quantities].map(([equipmentType, quantity]) => ({
+    equipmentType,
+    quantity,
+    buyAmount: "",
+  }))
+}
 
 export function ManualRateDialog({
   open,
   onOpenChange,
   defaultCurrency = "USD",
-  equipmentOptions = DEFAULT_EQUIPMENT,
+  containers = [],
   onAdd,
 }: ManualRateDialogProps) {
+  const equipment = useMemo(() => quoteEquipment(containers), [containers])
   const [vendor, setVendor] = useState("")
   const [vendorCompanyId, setVendorCompanyId] = useState<string | null>(null)
   const [carrier, setCarrier] = useState("")
   const [currency, setCurrency] = useState(defaultCurrency)
   const [validFrom, setValidFrom] = useState("")
   const [validTo, setValidTo] = useState("")
-  const [equipmentType, setEquipmentType] = useState(
-    equipmentOptions[0] ?? "40HC"
-  )
-  const [equipmentEnabled, setEquipmentEnabled] = useState(true)
-  const [flatRate, setFlatRate] = useState(false)
+  const [flatRate, setFlatRate] = useState(equipment.length === 0)
   const [buyAmount, setBuyAmount] = useState("")
+  const [equipmentRates, setEquipmentRates] = useState(equipment)
 
   const currencyItems = useMemo(
     () => currencyOptions(CURRENCIES, currency),
@@ -79,19 +92,27 @@ export function ManualRateDialog({
   const vendors = useVendorOptions({ enabled: open })
   const carriers = useCrmCarrierOptions({ enabled: open })
   const vendorOptions = vendors.options
+  const canAdd = flatRate || equipmentRates.length > 0
 
   function reset() {
+    const nextEquipment = quoteEquipment(containers)
     setVendor("")
     setVendorCompanyId(null)
     setCarrier("")
     setCurrency(defaultCurrency)
     setValidFrom("")
     setValidTo("")
-    setEquipmentType(equipmentOptions[0] ?? "40HC")
-    setEquipmentEnabled(true)
-    setFlatRate(false)
+    setFlatRate(nextEquipment.length === 0)
     setBuyAmount("")
+    setEquipmentRates(nextEquipment)
   }
+
+  useEffect(() => {
+    if (!open) return
+    const nextEquipment = quoteEquipment(containers)
+    setEquipmentRates(nextEquipment)
+    setFlatRate(nextEquipment.length === 0)
+  }, [open])
 
   function handleOpenChange(next: boolean) {
     if (!next) reset()
@@ -99,7 +120,7 @@ export function ManualRateDialog({
   }
 
   function handleAdd() {
-    if (!equipmentEnabled) return
+    if (!canAdd) return
     onAdd({
       vendor: vendor.trim(),
       vendorCompanyId,
@@ -107,155 +128,186 @@ export function ManualRateDialog({
       currency,
       validFrom,
       validTo,
-      equipmentType,
       flatRate,
       buyAmount: formatAmount(buyAmount),
+      equipmentRates: equipmentRates.map((rate) => ({
+        ...rate,
+        buyAmount: formatAmount(rate.buyAmount),
+      })),
     })
     handleOpenChange(false)
   }
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-lg" showCloseButton>
-        <DialogHeader>
+      <DialogContent className="gap-0 p-0 sm:max-w-md" showCloseButton>
+        <DialogHeader className="p-4">
           <DialogTitle>Add Ocean FCL Rate Manually</DialogTitle>
           <DialogDescription>
             Create a manual rate option for this quote.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="manual-vendor">Vendor</Label>
-            <CustomerCombobox
-              value={vendorCompanyId || vendor}
-              options={vendorOptions}
-              placeholder="Search vendor…"
-              aria-label="Vendor"
-              onValueChange={(next) => {
-                const match = vendorOptions.find(
-                  (option) => option.value === next || option.label === next
-                )
-                setVendor(match?.label ?? next)
-                setVendorCompanyId(match?.value ?? null)
-              }}
-            />
-          </div>
+        <Separator />
 
-          <div className="flex flex-col gap-1.5">
-            <Label>Carrier</Label>
-            <CustomerCombobox
-              value={carrier}
-              options={carriers.options}
-              placeholder="Search carrier…"
-              aria-label="Carrier"
-              onValueChange={setCarrier}
-            />
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <Label>Currency</Label>
-            <FilterCombobox
-              value={currency}
-              options={currencyItems}
-              includeEmpty={false}
-              placeholder="Search currency"
-              emptyLabel="No matching currency."
-              aria-label="Currency"
-              onValueChange={(value) => {
-                if (value) setCurrency(value)
-              }}
-            />
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="manual-valid-from">Valid From</Label>
-              <Input
-                id="manual-valid-from"
-                type="date"
-                value={validFrom}
-                onChange={(event) => setValidFrom(event.target.value)}
+        <div className="flex flex-col gap-4 p-4">
+          <div className="flex flex-col gap-2">
+            <QuietRow label="Vendor">
+              <CustomerCombobox
+                value={vendorCompanyId || vendor}
+                options={vendorOptions}
+                placeholder="Search vendor…"
+                aria-label="Vendor"
+                className="w-full"
+                onValueChange={(next) => {
+                  const match = vendorOptions.find(
+                    (option) => option.value === next || option.label === next
+                  )
+                  setVendor(match?.label ?? next)
+                  setVendorCompanyId(match?.value ?? null)
+                }}
               />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="manual-valid-to">Valid Until</Label>
-              <Input
-                id="manual-valid-to"
-                type="date"
-                value={validTo}
-                onChange={(event) => setValidTo(event.target.value)}
-              />
-            </div>
-          </div>
-          <p className="text-xs text-muted-foreground">
-            Both validity dates required to save this rate for reuse on future
-            quotes.
-          </p>
+            </QuietRow>
 
-          <div className="flex flex-col gap-3 border p-3">
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-xs font-medium">
-                Equipment-specific rates
-              </span>
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-muted-foreground">Flat rate</span>
-                <Switch
-                  checked={flatRate}
-                  onCheckedChange={setFlatRate}
-                  aria-label="Flat rate"
-                />
-              </div>
-            </div>
-
-            <Label className="inline-flex items-center gap-2 text-sm">
-              <Checkbox
-                checked={equipmentEnabled}
-                onCheckedChange={(checked) =>
-                  setEquipmentEnabled(checked === true)
-                }
+            <QuietRow label="Carrier">
+              <CustomerCombobox
+                value={carrier}
+                options={carriers.options}
+                placeholder="Search carrier…"
+                aria-label="Carrier"
+                className="w-full"
+                onValueChange={setCarrier}
               />
-              <Select
-                items={equipmentOptions.map((type) => ({
-                  value: type,
-                  label: type,
-                }))}
-                value={equipmentType}
+            </QuietRow>
+
+            <QuietRow label="Currency">
+              <FilterCombobox
+                value={currency}
+                options={currencyItems}
+                includeEmpty={false}
+                placeholder="Search currency"
+                emptyLabel="No matching currency."
+                aria-label="Currency"
+                className="w-full"
                 onValueChange={(value) => {
-                  if (value) setEquipmentType(value)
-                }}
-              >
-                <SelectTrigger className="h-8 w-28">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {equipmentOptions.map((type) => (
-                    <SelectItem key={type} value={type}>
-                      {type}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Label>
-
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="manual-buy">Buy ($)</Label>
-              <Input
-                id="manual-buy"
-                value={buyAmount}
-                inputMode="decimal"
-                placeholder="0.00"
-                disabled={!equipmentEnabled}
-                onChange={(event) => setBuyAmount(event.target.value)}
-                onBlur={() => {
-                  if (buyAmount.trim()) setBuyAmount(formatAmount(buyAmount))
+                  if (value) setCurrency(value)
                 }}
               />
-            </div>
+            </QuietRow>
+
+            <QuietRow
+              label="Validity"
+              htmlFor="manual-validity"
+              infoTooltip="A validity period is required to save this rate for reuse on future quotes."
+            >
+              <DateRangePickerInput
+                id="manual-validity"
+                startDate={validFrom}
+                endDate={validTo}
+                opens="left"
+                placeholder="Set validity"
+                variant="ghost"
+                clearable
+                className="w-full"
+                onRangeChange={({ startDate, endDate }) => {
+                  setValidFrom(startDate)
+                  setValidTo(endDate)
+                }}
+              />
+            </QuietRow>
+          </div>
+          <div className="flex flex-col gap-2">
+            <QuietRow label="Rate">
+              <ButtonGroup aria-label="Rate">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={flatRate ? "outline" : "default"}
+                  aria-pressed={!flatRate}
+                  disabled={equipment.length === 0}
+                  className="h-7 px-2.5 text-xs"
+                  onClick={() => setFlatRate(false)}
+                >
+                  Per equipment
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={flatRate ? "default" : "outline"}
+                  aria-pressed={flatRate}
+                  className="h-7 px-2.5 text-xs"
+                  onClick={() => setFlatRate(true)}
+                >
+                  Flat rate
+                </Button>
+              </ButtonGroup>
+            </QuietRow>
+
+            {flatRate ? (
+              <QuietRow label={`Buy (${currency})`} htmlFor="manual-buy">
+                <Input
+                  id="manual-buy"
+                  value={buyAmount}
+                  inputMode="decimal"
+                  placeholder="0.00"
+                  className="w-full"
+                  onChange={(event) => setBuyAmount(event.target.value)}
+                  onBlur={() => {
+                    if (buyAmount.trim()) setBuyAmount(formatAmount(buyAmount))
+                  }}
+                />
+              </QuietRow>
+            ) : equipmentRates.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                Add container types on the quote to set a rate for each one.
+              </p>
+            ) : (
+              equipmentRates.map((rate) => (
+                <QuietRow
+                  key={rate.equipmentType}
+                  label={containerTypeLabel(rate.equipmentType)}
+                  htmlFor={`manual-buy-${rate.equipmentType}`}
+                >
+                  <Input
+                    id={`manual-buy-${rate.equipmentType}`}
+                    value={rate.buyAmount}
+                    inputMode="decimal"
+                    placeholder="0.00"
+                    aria-label={`${containerTypeLabel(rate.equipmentType)} buy`}
+                    className="w-full"
+                    onChange={(event) => {
+                      const buy = event.target.value
+                      setEquipmentRates((current) =>
+                        current.map((item) =>
+                          item.equipmentType === rate.equipmentType
+                            ? { ...item, buyAmount: buy }
+                            : item
+                        )
+                      )
+                    }}
+                    onBlur={() => {
+                      if (!rate.buyAmount.trim()) return
+                      setEquipmentRates((current) =>
+                        current.map((item) =>
+                          item.equipmentType === rate.equipmentType
+                            ? {
+                                ...item,
+                                buyAmount: formatAmount(item.buyAmount),
+                              }
+                            : item
+                        )
+                      )
+                    }}
+                  />
+                </QuietRow>
+              ))
+            )}
           </div>
         </div>
 
-        <DialogFooter>
+        <Separator />
+
+        <DialogFooter className="p-4">
           <Button
             type="button"
             variant="outline"
@@ -263,11 +315,7 @@ export function ManualRateDialog({
           >
             Cancel
           </Button>
-          <Button
-            type="button"
-            disabled={!equipmentEnabled}
-            onClick={handleAdd}
-          >
+          <Button type="button" disabled={!canAdd} onClick={handleAdd}>
             Add Rate
           </Button>
         </DialogFooter>

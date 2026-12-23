@@ -1,0 +1,27 @@
+---
+description: Write customer-facing copy in short, workflow language
+globs: "{projects,console}/**/*.{tsx,ts,html}"
+alwaysApply: false
+---
+
+# Customer copy
+
+Write what the user does next. Keep it short.
+
+## Required
+
+- Name the job: quote, sign in, sign out, book.
+- Use words the customer already uses at work.
+
+## Do not
+
+- Explain sessions, cookies, browsers, panels, extensions, APIs, or other internals.
+- Add privacy or architecture asides on the working screen.
+
+```text
+# BAD
+Sign in on each carrier site, including any 2FA. Spot Rates uses that Chrome session and never copies it out of the browser.
+
+# GOOD
+Sign in to each carrier, then come back to quote.
+```

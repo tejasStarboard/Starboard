@@ -2,6 +2,7 @@ export { contributions } from "./contributions"
 export {
   useActivityBarItems,
   useContributions,
+  usePageContributions,
   useStatusBarItems,
   useTopBarItems,
 } from "./hooks"

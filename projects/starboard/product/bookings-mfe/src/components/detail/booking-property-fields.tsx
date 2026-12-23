@@ -29,11 +29,13 @@ import { carrierLabel, formatValidity, modeLabel } from "@/lib/booking-display"
 function RailInput({
   id,
   value,
+  placeholder,
   disabled,
   onChange,
 }: {
   id: string
   value: string
+  placeholder: string
   disabled: boolean
   onChange: (value: string) => void
 }) {
@@ -41,8 +43,8 @@ function RailInput({
     <Input
       id={id}
       value={value}
+      placeholder={placeholder}
       disabled={disabled}
-      className="h-7 text-right"
       onChange={(event) => onChange(event.target.value)}
     />
   )
@@ -142,6 +144,7 @@ export function BookingIdentifierFields({
         <RailInput
           id="detail-external-booking-id"
           value={externalBookingId}
+          placeholder="Set booking ID"
           disabled={disabled}
           onChange={onExternalBookingIdChange}
         />
@@ -150,6 +153,7 @@ export function BookingIdentifierFields({
         <RailInput
           id="detail-external-quote-id"
           value={externalQuoteId}
+          placeholder="Set quote ID"
           disabled={disabled}
           onChange={onExternalQuoteIdChange}
         />

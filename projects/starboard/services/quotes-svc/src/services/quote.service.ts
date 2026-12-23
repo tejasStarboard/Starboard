@@ -1,3 +1,4 @@
+import { FxModule, type FxRatesPort } from "@workspace/fx"
 import type { JobsPort } from "@workspace/jobs"
 import {
   DEFAULT_MARGIN_PCT,
@@ -29,6 +30,7 @@ import type {
   SetOutcomeInput,
 } from "../dao/quote.dao"
 import type { PricingTierDao } from "../dao/pricing-tier.dao"
+import { allChargeLines, resolveQuoteRates } from "./quote-fx.service"
 import { applyOfferToQuote } from "./quote-offer.service"
 import { exportQuotePdf } from "./quote-pdf.service"
 import { QuoteServiceError, rethrowDao } from "./quote-service-error"
@@ -41,14 +43,19 @@ export type QuoteServicePorts = {
   storage?: StoragePort | null
   /** When true (default for memory jobs), write stub PDF in-process. */
   runPdfInline?: boolean
+  fx?: FxRatesPort
 }
 
 export class QuoteService {
+  readonly #fx: FxRatesPort
+
   constructor(
     private readonly dao: QuoteDao,
     private readonly pricingTiers?: PricingTierDao,
     private readonly ports: QuoteServicePorts = {}
-  ) {}
+  ) {
+    this.#fx = ports.fx ?? new FxModule().create()
+  }
 
   list(
     orgId: string,
@@ -119,11 +126,24 @@ export class QuoteService {
       })
     }
 
-    const totals = sumChargeLines(chargeInputs)
+    const existing = await this.dao.getDetail(input.orgId, input.quoteId)
+    const fxRates = await resolveQuoteRates(this.#fx, {
+      base: input.displayCurrency ?? existing?.quote.displayCurrency ?? "USD",
+      lines: [
+        ...input.lanes.flatMap((lane) =>
+          lane.legs.flatMap((leg) => leg.chargeLines)
+        ),
+        ...input.chargeLines,
+      ],
+      screen: input.fxRates,
+      saved: existing?.quote.fxRates,
+    })
+    const totals = sumChargeLines(chargeInputs, fxRates)
 
     try {
       return await this.dao.saveDraft({
         ...input,
+        fxRates,
         totalSellAmount: toNumericString(totals.sell),
         totalBuyAmount: toNumericString(totals.buy),
       })
@@ -245,7 +265,14 @@ export class QuoteService {
       tierName = `Default ${DEFAULT_MARGIN_PCT}%`
     }
 
+    const fxRates = await resolveQuoteRates(this.#fx, {
+      base: existing.quote.displayCurrency,
+      lines: allChargeLines(existing),
+      saved: existing.quote.fxRates,
+    })
+
     const applyInput: ApplyPricingTierInput = {
+      fxRates,
       orgId: input.orgId,
       quoteId: input.quoteId,
       pricingTierId: tierId,
