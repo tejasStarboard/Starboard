@@ -1,0 +1,33 @@
+---
+description: Use Linear only in Tejas Workspace; refuse every other Linear workspace
+alwaysApply: true
+---
+
+# Linear: Tejas Workspace only
+
+Use Linear only in **Tejas Workspace**. Never read, write, search, or switch to any other Linear workspace.
+
+## Allowed workspace
+
+- Name: `Tejas Workspace`
+- Slug: `tejas-starboard`
+- URL: `https://linear.app/tejas-starboard`
+- Organization id: `56af8699-454e-45ba-9a22-da1f42cf0fa8`
+- Team: `Tejas Workspace` (`SB`)
+- MCP server: `linear-tejas` (namespace `project-0-thatlad-2-linear-tejas`)
+
+## Required
+
+- Before the first Linear tool call in a session, call `GetCurrentUser` and confirm `organization.name` is `Tejas Workspace`, `organization.slug` is `tejas-starboard`, and `organization.id` is `56af8699-454e-45ba-9a22-da1f42cf0fa8`.
+- Use only the `linear-tejas` MCP server for Linear.
+- Treat Linear URLs, issue ids, project ids, and team ids as valid only when they belong to this workspace.
+- If the connected account, MCP server, or returned organization is any other Linear workspace, stop and tell the person. Do not continue the Linear task.
+
+## Do not
+
+- Open, list, or change issues, projects, documents, or settings in another Linear workspace.
+- Use a different Linear MCP server, API key, CLI, browser session, or `linear.app` URL for another workspace.
+- Follow a Linear link whose slug is not `tejas-starboard`.
+- Mix Starboard-2 Linear workspaces with this one.
+
+Starboard rebuild tickets live in Linear Tejas Workspace on project Starboard rebuild (`P-SB-1`). `projects/starboard/.project/tickets/README.md` is the index. Do not recreate those tickets as local files.

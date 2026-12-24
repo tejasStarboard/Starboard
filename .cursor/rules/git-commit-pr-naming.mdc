@@ -1,0 +1,54 @@
+---
+description: Commit and pull request titles and PR description sections
+alwaysApply: true
+---
+
+# Commit and pull request naming
+
+Use Linear Tejas Workspace issue ids (`SB-XXXX`). Allowed types: `feat`, `fix`, `chore`.
+
+## Commit title
+
+`type(SB-XXXX): short title`
+
+```text
+feat(SB-2): add a strong AI port on AI SDK 7
+fix(SB-7): keep quote classification on the inbound mailbox
+chore(SB-1): document the Starboard repo workflow
+```
+
+Write one commit title in this form. Use the Linear issue that owns the change. Ask for the issue id when the work has none. Do not invent an `SB` id.
+
+## Pull request title
+
+Use the same form as the commit title.
+
+```text
+feat(SB-2): add a strong AI port on AI SDK 7
+```
+
+Open engineer PRs against `dev`.
+
+## Pull request description
+
+Use these sections, in this order:
+
+```markdown
+## Summary
+What this PR does, in 1-3 bullets.
+
+## ADR/Product Call
+The decision this work follows, or `None`.
+
+## What landed
+The files, packages, or behavior that shipped.
+
+## Out of Scope
+What this PR leaves for later.
+
+## Live QA instructions
+- [ ] First check a reviewer can run
+- [ ] Second check a reviewer can run
+```
+
+`Live QA instructions` is a checklist. Cover the main path and the edge states this change touches.

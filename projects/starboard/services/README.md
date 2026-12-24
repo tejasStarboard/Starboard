@@ -1,6 +1,6 @@
 # services/
 
-**Client / domain APIs** that Engineers build for a project. Language is a scaffold choice; the HTTP contract is shared.
+**Client / domain APIs** for the Starboard product in [tejasStarboard/Starboard](https://github.com/tejasStarboard/Starboard). Language is a scaffold choice; the HTTP contract is shared. Other products keep the same layout under `projects/<project>/services`.
 
 ## vs modules / platform / product
 

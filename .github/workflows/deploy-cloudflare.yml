@@ -6,9 +6,19 @@ on:
     branches: [main]
     tags: ["v*"]
 
+concurrency:
+  group: deploy-cloudflare-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
 jobs:
   plan:
     runs-on: ubuntu-latest
+    env:
+      TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+      TURBO_TEAM: ${{ vars.TURBO_TEAM }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -18,17 +28,20 @@ jobs:
         with:
           node-version-file: .node-version
           cache: pnpm
-      - run: pnpm install
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+      - run: pnpm install --frozen-lockfile
       - run: pnpm exec tsx tooling/scripts/deploy-plan.ts cloudflare
       - name: Build frontends
-        run: pnpm --filter="./projects/starboard/product/*" --filter="./console/*" build
+        run: pnpm exec turbo build --concurrency=15 --filter="./projects/starboard/product/*" --filter="./console/*"
       - name: Apply Cloudflare Pages
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           if [ -z "${CLOUDFLARE_API_TOKEN}" ]; then
-            echo "Skipping apply — CLOUDFLARE_API_TOKEN not set"
+            echo "Skipping apply because CLOUDFLARE_API_TOKEN is not set"
             exit 0
           fi
           pnpm deploy:apply cloudflare

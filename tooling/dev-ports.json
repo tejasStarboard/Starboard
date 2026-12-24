@@ -30,8 +30,5 @@
   "admin-mfe": 5111,
   "templates-mfe": 5112,
   "bookings-mfe": 5113,
-  "bookings-svc": 5312,
-  "pathology-shell": 5120,
-  "pathology-quotes-mfe": 5124,
-  "pathology-quotes-svc": 5320
+  "bookings-svc": 5312
 }

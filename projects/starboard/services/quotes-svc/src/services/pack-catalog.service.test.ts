@@ -61,7 +61,9 @@ describe("PackCatalogService", () => {
   test("rejects a pack that is not installed", async () => {
     const dao = new MemoryPackCatalogDao()
     const service = new PackCatalogService(dao as unknown as PackCatalogDao)
-    await expect(service.getPack("org-1", "pathology")).rejects.toMatchObject({
+    await expect(
+      service.getPack("org-1", "unknown-pack")
+    ).rejects.toMatchObject({
       code: "not_found",
     })
   })

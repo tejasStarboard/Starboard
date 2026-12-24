@@ -1,6 +1,6 @@
 # workers/
 
-**Background job hosts** — separate processes that launch the jobs runtime (DBOS) and run durable workflows. Not proxied through the gateway. Language is a scaffold choice; the health contract is shared.
+**Background job hosts** for the Starboard product in [tejasStarboard/Starboard](https://github.com/tejasStarboard/Starboard). Separate processes launch the jobs runtime (DBOS) and run durable workflows. They are not proxied through the gateway. Language is a scaffold choice; the health contract is shared. Other products keep the same layout under `projects/<project>/workers`.
 
 ## vs services
 

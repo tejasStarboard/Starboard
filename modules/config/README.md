@@ -1,6 +1,6 @@
 # `@workspace/config`
 
-Runtime config: **dotenv → Zod**.
+Runtime config for [tejasStarboard/Starboard](https://github.com/tejasStarboard/Starboard): **dotenv → Zod**.
 
 ## Local
 

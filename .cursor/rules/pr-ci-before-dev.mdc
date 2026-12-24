@@ -1,0 +1,19 @@
+---
+description: Run and fix bun run ci and bun run build before a pull request to dev
+alwaysApply: true
+---
+
+# CI before a pull request to dev
+
+Before opening or updating a pull request against `dev`, run both commands from the repo root and fix every failure:
+
+```bash
+bun run ci
+bun run build
+```
+
+Raise or update the pull request only after both commands exit 0.
+
+If either command fails, fix the cause, rerun both commands, and keep going until they pass.
+
+Do not open or update the `dev` pull request while `bun run ci` or `bun run build` is failing.

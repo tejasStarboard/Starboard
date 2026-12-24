@@ -1,6 +1,6 @@
 # `@workspace/vault`
 
-Secret storage port (memory / Hashicorp KV v2).
+Secret storage port for [tejasStarboard/Starboard](https://github.com/tejasStarboard/Starboard) (memory / Hashicorp KV v2).
 
 ## Boot-time delivery
 

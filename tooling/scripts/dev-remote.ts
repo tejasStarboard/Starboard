@@ -389,14 +389,18 @@ function main() {
   const remotes = resolveRemotes(remoteArgs)
   const filters = buildFilters(remotes, extra)
 
-  const turboArgs = ["dev", ...filters.map((f) => `--filter=${f}`)]
+  const turboArgs = [
+    "dev",
+    "--concurrency=50",
+    ...filters.map((f) => `--filter=${f}`),
+  ]
 
   const labels = remotes.map(
     (remote) => `${remote.packageName} (${hostLabel(remote)} host)`
   )
   console.log(`[dev:remote] ${labels.join(", ")}`)
   console.log(`[dev:remote] filters:`)
-  for (const f of filters) console.log(`  • ${f}`)
+  for (const f of filters) console.log(`  ${f}`)
 
   if (dryRun) {
     console.log(`\n[dev:remote] dry-run: turbo ${turboArgs.join(" ")}`)

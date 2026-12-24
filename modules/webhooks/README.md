@@ -1,6 +1,6 @@
 # `@workspace/webhooks`
 
-Outbound customer webhooks.
+Outbound customer webhooks for [tejasStarboard/Starboard](https://github.com/tejasStarboard/Starboard).
 
 ## Verify signatures
 
