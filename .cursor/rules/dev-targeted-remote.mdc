@@ -5,12 +5,12 @@ alwaysApply: true
 
 # Targeted local dev
 
-Full `pnpm dev`, `bun run dev`, and `pnpm dev:pathology` start every remote, service, and worker and use a lot of RAM. Start only the stack the current task needs.
+Full `pnpm dev` and `bun run dev` start every remote, service, and worker and use a lot of RAM. Start only the stack the current task needs.
 
 ## Required
 
 - Before starting anything, check existing terminals. Reuse a stack that already covers the target. Do not start a second copy of the same remote, service, or gateway.
-- For UI or API work, run `pnpm dev:remote <remote> [remote...]` with one or more whitespace-separated app names (examples: `quotes-mfe`, `quotes-mfe bookings-mfe`, `pathology-lab/quotes-mfe`, `admin-mfe`). That starts each named remote, its host shell, gateway/auth/flags, and the services those remotes call.
+- For UI or API work, run `pnpm dev:remote <remote> [remote...]` with one or more whitespace-separated app names (examples: `quotes-mfe`, `quotes-mfe bookings-mfe`, `admin-mfe`). That starts each named remote, its host shell, gateway/auth/flags, and the services those remotes call.
 - Preview the filter set with `pnpm dev:remote <remote> [remote...] --dry-run` when the needed packages are unclear.
 - Add a missing dependency with `--extra`, for example `pnpm dev:remote quotes-mfe --extra @workspace/geodata-svc`.
 - If the task spans a few remotes, pass those names on one `dev:remote` command. Do not escalate to the full product stack for that.
@@ -18,14 +18,12 @@ Full `pnpm dev`, `bun run dev`, and `pnpm dev:pathology` start every remote, ser
 
 ## Full stack only when required
 
-Run `pnpm dev` or `pnpm dev:pathology` only when:
+Run `pnpm dev` only when:
 
 - the user explicitly asks to start everything, or
 - the work needs most remotes, services, and workers together (cross-product smoke, full desk bring-up).
 
-Do not run Starboard and pathology on gateway `:5200` at the same time.
-
 ## Do not
 
-- Default to `pnpm dev`, `bun run dev`, `pnpm dev:web`, or `pnpm dev:pathology` for a single-remote change, bugfix, or browser check.
+- Default to `pnpm dev`, `bun run dev`, or `pnpm dev:web` for a single-remote change, bugfix, or browser check.
 - Leave unused remotes, services, or workers running after the task no longer needs them.

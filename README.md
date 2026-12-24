@@ -67,7 +67,7 @@ Pins live in [`tooling/runtime-versions.json`](tooling/runtime-versions.json). K
 | `internals/`                | Template kits (ui, product-shell, shell-kit, mf, …)   | No          | Template  |
 
 - **UI is fixed:** `projects/*/product/*` and `console/*` stay Vite + Module Federation + React.
-- Default `pnpm dev` runs Starboard (`projects/starboard`). Pathology uses `pnpm dev:pathology` (shell `:5120`, quotes-svc `:5320`). Stop one product before starting the other; both share gateway `:5200`.
+- Default `pnpm dev` runs Starboard (`projects/starboard`).
 - **Services/workers are polyglot:** `pnpm gen:service` / `gen:worker` ask for **Bun** (Hono) or **Python** (FastAPI). Shared contract: `PORT`, `GET /health`, Dockerfile; gateway proxies by URL regardless of language.
 - Python scaffolds need **[uv](https://docs.astral.sh/uv/)** on `PATH` for `pnpm --filter … dev`.
 - Not every remote needs a service.
@@ -118,7 +118,6 @@ projects/starboard/
   domains/quotes          # Starboard freight quote pack
   domains/bookings        # Starboard freight booking pack
   domains/geodata         # Starboard UN/LOCODE catalog
-projects/pathology-lab/   # second product (packages land in later phases)
 console/                  # admin MF host + remotes (siblings)
 domains/quotes            # quoting kernel
 domains/bookings          # booking kernel
@@ -137,7 +136,6 @@ turbo/generators
 - `pnpm dev:web` — Starboard product shell + remotes only
 - `pnpm dev:console` — console host + remotes + product shell (login) + gateway + auth + feature-flags
 - `pnpm dev:platform` — gateway + auth only
-- `pnpm dev:pathology` — pathology-lab packages once they exist
 - `pnpm gen:project` — scaffold `projects/<name>`
 - `pnpm gen:remote` — scaffold `projects/<project>/product/<name>-mfe` + wire that project's shell
 - `pnpm gen:service` — scaffold `projects/<project>/services/<name>-svc` (Bun or Python; optional gateway proxy)

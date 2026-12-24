@@ -13,5 +13,10 @@ allowBuilds:
   esbuild: true
   msw: false
 
+overrides:
+  undici: "6.29.1"
+  "@fastify/busboy": "3.2.1"
+  domutils: "4.1.0"
+
 patchedDependencies:
   "@crxjs/vite-plugin@3.0.0": patches/@crxjs__vite-plugin@3.0.0.patch

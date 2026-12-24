@@ -2,8 +2,16 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [dev, qa, rc, main]
   pull_request:
+    branches: [dev, qa, rc, main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
   check:
@@ -23,9 +31,12 @@ jobs:
         with:
           node-version-file: .node-version
           cache: pnpm
-      - run: pnpm install
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+      - run: pnpm install --frozen-lockfile
       - name: Dependency audit
         run: pnpm audit --audit-level=high
       - run: pnpm run ci
       - run: pnpm typecheck
-      - run: pnpm --filter="./projects/starboard/product/*" --filter="./console/*" build
+      - run: pnpm exec turbo build --filter="./projects/starboard/product/*" --filter="./console/*"

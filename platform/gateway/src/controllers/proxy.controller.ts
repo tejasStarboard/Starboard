@@ -244,8 +244,5 @@ function quotesServiceUrl(): string {
   if (process.env.QUOTES_SVC_SERVICE_URL) {
     return process.env.QUOTES_SVC_SERVICE_URL
   }
-  if (process.env.PRODUCT === "pathology-lab") {
-    return "http://localhost:5320"
-  }
   return "http://localhost:5300"
 }
