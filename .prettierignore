@@ -10,3 +10,5 @@ remotes/
 shell/
 **/*.hbs
 turbo/generators/
+results.sarif
+*.sarif

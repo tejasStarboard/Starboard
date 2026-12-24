@@ -46,3 +46,7 @@ __pycache__/
 # Local scratch: downloads, uploads, temp artifacts — never commit
 .tmp/
 tmp/
+
+# Gitleaks writes this report in CI
+results.sarif
+*.sarif

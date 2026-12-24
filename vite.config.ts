@@ -32,6 +32,8 @@ export default defineConfig({
       "shell/**",
       "**/*.hbs",
       "turbo/generators/**",
+      "results.sarif",
+      "*.sarif",
     ],
     sortTailwindcss: {
       stylesheet: "internals/ui/src/styles/globals.css",
