@@ -1,5 +1,7 @@
 # `workspace-ai` (Python)
 
+Python AI wrappers for [tejasStarboard/Starboard](https://github.com/tejasStarboard/Starboard).
+
 Thin wrappers around the **Vercel AI SDK for Python** ([`ai` on PyPI](https://pypi.org/project/ai/), docs: [AI Gateway / AI SDK Python](https://vercel.com/docs/ai-gateway/sdks-and-apis/ai-sdk-python)).
 
 Managed with **uv**.

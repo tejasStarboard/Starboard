@@ -1,0 +1,56 @@
+---
+description: Git branches and Linear statuses for the Starboard rebuild workflow
+alwaysApply: true
+---
+
+# Git branches and Linear statuses
+
+Work in Linear **Tejas Workspace**. Use these git branches only.
+
+## Branches
+
+| Branch | Role |
+| --- | --- |
+| `dev` | Primary branch. Engineers land frequent changes here. |
+| `qa` | One complete feature, cherry-picked for feature-level testing. |
+| `rc` | Several finished features, cherry-picked for final testing. |
+| `main` | Production. |
+
+`dev` is the default working branch. Open engineer PRs against `dev`.
+
+## Flow
+
+1. Build on a feature branch from `dev`, then merge to `dev`.
+2. Cherry-pick the complete feature onto `qa` for feature testing.
+3. If QA fails, set the Linear issue to **QA Failed** and fix on `dev`.
+4. After QA passes, cherry-pick the ready features onto `rc` for final testing.
+5. After RC passes, merge to `main` for production.
+
+## Linear issue statuses
+
+Backlog, Todo, Code Review, Dev, Ready4QA, QA, QA Failed, Ready4Release, RC, Done, Canceled, Duplicate.
+
+## Linear git automation
+
+| Target branch | PR open / review | Merge | Close |
+| --- | --- | --- | --- |
+| `dev` | Code Review | Dev | Todo |
+| `qa` | Ready4QA | QA | |
+| `rc` | Ready4Release | RC | |
+| `main` | | Done | |
+
+QA Failed is a manual status after feature testing fails. It is not a git merge event.
+
+## GitHub
+
+`dev`, `qa`, `rc`, and `main` accept changes only through pull requests. Direct pushes and force pushes are blocked, including for admins.
+
+When a pull request merges, GitHub deletes the head branch. `dev`, `qa`, `rc`, and `main` cannot be deleted.
+
+## Do not
+
+- Push commits directly to `dev`, `qa`, `rc`, or `main`.
+- Commit engineer work directly on `qa`, `rc`, or `main`.
+- Cherry-pick an unfinished feature onto `qa`.
+- Cherry-pick a feature that has not passed QA onto `rc`.
+- Treat `master` as a live branch. Production is `main`.

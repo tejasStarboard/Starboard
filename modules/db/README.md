@@ -1,6 +1,6 @@
 # `@workspace/db`
 
-Drizzle schemas and migrations. **One PostgreSQL schema per domain** — do not dump product tables into `auth`.
+Drizzle schemas and migrations for [tejasStarboard/Starboard](https://github.com/tejasStarboard/Starboard). **One PostgreSQL schema per domain.** Product tables stay out of `auth`.
 
 Platform/template schemas migrate first. Product schemas follow.
 

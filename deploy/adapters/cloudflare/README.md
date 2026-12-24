@@ -1,5 +1,7 @@
 # Cloudflare adapter
 
+Cloudflare deploy adapter for [tejasStarboard/Starboard](https://github.com/tejasStarboard/Starboard).
+
 `pnpm deploy:plan cloudflare` prints the plan from `@workspace/deploy-kit`.
 
 - **Pages:** `projects/starboard/product/shell`, `projects/starboard/product/*-mfe` static builds

@@ -1,6 +1,6 @@
 # pathology-lab
 
-Second quoting product. Packages use distinct names such as `@pathology-lab/quotes-svc` so they can live in the same workspace as Starboard.
+Second quoting product in [tejasStarboard/Starboard](https://github.com/tejasStarboard/Starboard). Packages use distinct names such as `@pathology-lab/quotes-svc` so they can live in the same workspace as Starboard.
 
 Folders:
 

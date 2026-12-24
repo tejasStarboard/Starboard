@@ -1,6 +1,6 @@
 # spotrates-extension
 
-Starboard Spot Rates Chrome extension (non–Module Federation client).
+Starboard Spot Rates Chrome extension in [tejasStarboard/Starboard](https://github.com/tejasStarboard/Starboard). This client sits outside Module Federation.
 
 Quote-first side panel for Maersk, MSC, Hapag-Lloyd, ONE, and OOCL. The forwarder signs in on each carrier site, including 2FA. Spot Rates reuses that local Chrome session and never copies cookies out of the browser.
 
