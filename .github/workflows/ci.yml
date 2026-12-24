@@ -37,6 +37,14 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: .bun-version
+      - name: Read Python version
+        id: python
+        run: echo "version=$(tr -d '[:space:]' < .python-version)" >> "$GITHUB_OUTPUT"
+      - uses: astral-sh/setup-uv@v10
+        with:
+          python-version: ${{ steps.python.outputs.version }}
+          cache-python: true
+      - run: uv sync --directory modules/ai-py --frozen
       - run: pnpm install --frozen-lockfile
       - name: Dependency audit
         run: pnpm audit --audit-level=high
