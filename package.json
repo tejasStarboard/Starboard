@@ -3,7 +3,7 @@
   "version": "0.0.1",
   "private": true,
   "scripts": {
-    "build": "turbo build --concurrency=3",
+    "build": "turbo build --concurrency=15",
     "dev": "turbo dev --concurrency=50 --filter=\"./projects/starboard/product/*\" --filter=\"./console/*\" --filter=@workspace/gateway --filter=@workspace/platform-auth --filter=@workspace/platform-feature-flags --filter=\"./projects/starboard/services/*\" --filter=\"./projects/starboard/workers/*\"",
     "start": "turbo start --concurrency=50 --filter=\"./projects/starboard/product/*\" --filter=\"./console/*\" --filter=@workspace/gateway --filter=@workspace/platform-auth --filter=@workspace/platform-feature-flags --filter=\"./projects/starboard/services/*\" --filter=\"./projects/starboard/workers/*\"",
     "dev:remote": "tsx tooling/scripts/dev-remote.ts",
@@ -17,7 +17,7 @@
     "lint": "vp lint",
     "format": "vp fmt",
     "check": "vp check",
-    "typecheck": "turbo typecheck --concurrency=3",
+    "typecheck": "turbo typecheck --concurrency=15",
     "test": "vp test",
     "ci": "vp check && vp test",
     "gen:project": "turbo gen project",

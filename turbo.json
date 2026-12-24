@@ -1,7 +1,7 @@
 {
   "$schema": "https://turbo.build/schema.json",
   "ui": "tui",
-  "concurrency": "3",
+  "concurrency": "15",
   "globalPassThroughEnv": ["QUOTES_SVC_SERVICE_URL"],
   "tasks": {
     "build": {
