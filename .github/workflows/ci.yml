@@ -40,7 +40,7 @@ jobs:
       - name: Read Python version
         id: python
         run: echo "version=$(tr -d '[:space:]' < .python-version)" >> "$GITHUB_OUTPUT"
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: ${{ steps.python.outputs.version }}
           cache-python: true
