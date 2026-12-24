@@ -52,21 +52,21 @@ Starboard-2 ran the long fill on Foundry. Here it is a later Starboard quotes/RF
 
 ## What still needs a home
 
-| Job | Owner | Worker? |
-| --- | --- | --- |
-| Outlook ingest | Starboard email-sync-svc on template MailboxPort | extract, catch-up, renew |
-| Classify and extract | Starboard Jev plus template AiPort | yes, as part of extract |
-| CRM resolve | Starboard crm-svc | no |
-| Create quote from mail | Starboard quotes-svc | no |
-| Rate-sheet ingest and amendment | Starboard contract-svc | parse |
-| Quote send from mailbox | quotes-svc plus MailboxPort send | optional |
-| Real quote PDF | quotes-svc and templates | yes |
-| Vendor RFR | quotes-svc, crm-svc, mailbox send | send and reply match |
-| Outlook add-in, Gmail | Starboard clients plus MailboxPort | no |
-| LCL and air charges | quotes-svc and quotes-mfe | no |
-| Extension booking | spotrates-extension | no |
-| Public contract-rate API | public-api-svc reading contract-svc | no |
-| Analytics, billing, network, OS | those remotes and services | later |
+| Job                             | Owner                                            | Worker?                  |
+| ------------------------------- | ------------------------------------------------ | ------------------------ |
+| Outlook ingest                  | Starboard email-sync-svc on template MailboxPort | extract, catch-up, renew |
+| Classify and extract            | Starboard Jev plus template AiPort               | yes, as part of extract  |
+| CRM resolve                     | Starboard crm-svc                                | no                       |
+| Create quote from mail          | Starboard quotes-svc                             | no                       |
+| Rate-sheet ingest and amendment | Starboard contract-svc                           | parse                    |
+| Quote send from mailbox         | quotes-svc plus MailboxPort send                 | optional                 |
+| Real quote PDF                  | quotes-svc and templates                         | yes                      |
+| Vendor RFR                      | quotes-svc, crm-svc, mailbox send                | send and reply match     |
+| Outlook add-in, Gmail           | Starboard clients plus MailboxPort               | no                       |
+| LCL and air charges             | quotes-svc and quotes-mfe                        | no                       |
+| Extension booking               | spotrates-extension                              | no                       |
+| Public contract-rate API        | public-api-svc reading contract-svc              | no                       |
+| Analytics, billing, network, OS | those remotes and services                       | later                    |
 
 ## Skip
 

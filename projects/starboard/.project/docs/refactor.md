@@ -31,15 +31,15 @@ Starboard-2 lives beside this checkout at `Desktop/Starboard/starboard-2`. Use i
 
 ## Decisions already made
 
-| Topic | Decision |
-| --- | --- |
-| First mail slice | Connect Outlook, ingest, classify, create quotes, recover misses on the quote desk |
-| Quote from mail | Draft filled with CRM customer, subject, extracted lanes and cargo |
-| Unknown sender | Create a CRM customer account and contact |
-| Classification | Jev for quote vs other. Generative model only for extraction |
-| AI | Strong template AiPort on AI SDK 7. Jev stays a Starboard client |
-| Spot search and booking | `spotrates-extension` |
-| Companion | Out of scope |
-| CRM search | Postgres is enough for now. No Elasticsearch reconcile job |
-| Rate sheets | Contract ingest and amendment. Not a Foundry copy |
-| Legolas / RFP fill | Later. It fills a customer workbook from rates already stored |
+| Topic                   | Decision                                                                           |
+| ----------------------- | ---------------------------------------------------------------------------------- |
+| First mail slice        | Connect Outlook, ingest, classify, create quotes, recover misses on the quote desk |
+| Quote from mail         | Draft filled with CRM customer, subject, extracted lanes and cargo                 |
+| Unknown sender          | Create a CRM customer account and contact                                          |
+| Classification          | Jev for quote vs other. Generative model only for extraction                       |
+| AI                      | Strong template AiPort on AI SDK 7. Jev stays a Starboard client                   |
+| Spot search and booking | `spotrates-extension`                                                              |
+| Companion               | Out of scope                                                                       |
+| CRM search              | Postgres is enough for now. No Elasticsearch reconcile job                         |
+| Rate sheets             | Contract ingest and amendment. Not a Foundry copy                                  |
+| Legolas / RFP fill      | Later. It fills a customer workbook from rates already stored                      |

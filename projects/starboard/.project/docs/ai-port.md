@@ -21,10 +21,10 @@ Starboard email extract needs structured output. Other products will need the sa
 
 ## Split the two models
 
-| Job | Layer | Model | Call |
-| --- | --- | --- | --- |
-| Quote vs other | Starboard | Jev `jev-1.13.0` on Typesafe `/v1/systemone` | Starboard Jev client. `JEV_API_KEY` |
-| Lanes, cargo, company, incoterm | Starboard schema on template port | Generative model through AI Gateway | AiPort `generateObject` |
+| Job                             | Layer                             | Model                                        | Call                                |
+| ------------------------------- | --------------------------------- | -------------------------------------------- | ----------------------------------- |
+| Quote vs other                  | Starboard                         | Jev `jev-1.13.0` on Typesafe `/v1/systemone` | Starboard Jev client. `JEV_API_KEY` |
+| Lanes, cargo, company, incoterm | Starboard schema on template port | Generative model through AI Gateway          | AiPort `generateObject`             |
 
 Jev returns typed choices and calibrated probabilities. It is not a chat model. Starboard-2 uses it for quote-reply, company directory, geo, and cargo. This first RFQ mint uses Jev for classification.
 

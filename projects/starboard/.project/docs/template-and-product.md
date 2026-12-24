@@ -6,23 +6,23 @@ This repository is an industry-agnostic and product-agnostic template. Starboard
 
 The template supplies ports, adapters, kernels, chrome, gateway, auth, and the console. A product supplies remotes, domain services, workers, and industry packs.
 
-Pathology Lab is the second product in the same workspace. It proves the template is not Starboard-shaped.
+Starboard is the product in this workspace.
 
 ## Template
 
 These stay at the repo root and must stay usable by any product:
 
-| Folder | Role |
-| --- | --- |
-| `modules/` | Ports and adapters: AI, email send, jobs, storage, search, vault, auth, db, config |
-| `internals/` | UI kit, product shell, shell kit, Module Federation, API client |
-| `platform/` | Gateway, auth, feature flags |
-| `console/` | Superadmin host and remotes |
-| `domains/quotes` | Quoting kernel (`@workspace/quotes-kernel`) |
-| `domains/bookings` | Booking kernel |
-| `domains/catalog` | Catalog kernel |
-| `domains/crm` | CRM kernel |
-| `domains/documents` | Document kernel |
+| Folder              | Role                                                                               |
+| ------------------- | ---------------------------------------------------------------------------------- |
+| `modules/`          | Ports and adapters: AI, email send, jobs, storage, search, vault, auth, db, config |
+| `internals/`        | UI kit, product shell, shell kit, Module Federation, API client                    |
+| `platform/`         | Gateway, auth, feature flags                                                       |
+| `console/`          | Superadmin host and remotes                                                        |
+| `domains/quotes`    | Quoting kernel (`@workspace/quotes-kernel`)                                        |
+| `domains/bookings`  | Booking kernel                                                                     |
+| `domains/catalog`   | Catalog kernel                                                                     |
+| `domains/crm`       | CRM kernel                                                                         |
+| `domains/documents` | Document kernel                                                                    |
 
 Template code has no freight words: no FCL, UN/LOCODE, Outlook classify, Jev, or carrier portals.
 
@@ -30,12 +30,12 @@ Template code has no freight words: no FCL, UN/LOCODE, Outlook classify, Jev, or
 
 Starboard lives in `projects/starboard/`:
 
-| Folder | Role |
-| --- | --- |
-| `product/` | Shell, remotes, spot-rates extension, add-in and Gmail stubs |
-| `services/` | quotes, contracts, CRM, bookings, geodata, email-sync, and stub desks |
-| `workers/` | browser-worker, geodata-worker |
-| `domains/` | Freight packs on the kernels: quotes, bookings, contract, CRM, geodata |
+| Folder      | Role                                                                   |
+| ----------- | ---------------------------------------------------------------------- |
+| `product/`  | Shell, remotes, spot-rates extension, add-in and Gmail stubs           |
+| `services/` | quotes, contracts, CRM, bookings, geodata, email-sync, and stub desks  |
+| `workers/`  | browser-worker, geodata-worker                                         |
+| `domains/`  | Freight packs on the kernels: quotes, bookings, contract, CRM, geodata |
 
 Starboard packs own freight meaning in `details` and product tables. Kernels own the generic quote, booking, catalog, and CRM spine.
 
@@ -50,17 +50,17 @@ Starboard packs own freight meaning in `details` and product tables. Kernels own
 
 ## Where the planned work lands
 
-| Work | Template | Starboard |
-| --- | --- | --- |
-| Strong AiPort, AI SDK 7, `@workspace/ai-react` | `modules/ai`, `modules/ai-react`, gateway `/ai/*` | Call the port from email-sync and later desks |
-| MailboxPort, memory adapter, Outlook and Gmail adapters | `modules/mailbox` | email-sync-svc connect, store, webhook |
-| Outbound Resend | `modules/email` stays send-only | Quote send uses mailbox send, not Resend |
-| Jev classify client | none | Starboard client used by email-sync |
-| Freight extract schema | none | Starboard quotes pack and email-sync |
-| CRM resolve | CRM kernel stays generic | crm-svc freight match, `emailDomain` in pack details |
-| JobsPort / DBOS | `modules/jobs` | browser-worker registers Starboard workflows |
-| Rate-sheet ingest | catalog kernel | contract-svc and contract pack |
-| Spot search and booking | none | spotrates-extension |
+| Work                                                    | Template                                          | Starboard                                            |
+| ------------------------------------------------------- | ------------------------------------------------- | ---------------------------------------------------- |
+| Strong AiPort, AI SDK 7, `@workspace/ai-react`          | `modules/ai`, `modules/ai-react`, gateway `/ai/*` | Call the port from email-sync and later desks        |
+| MailboxPort, memory adapter, Outlook and Gmail adapters | `modules/mailbox`                                 | email-sync-svc connect, store, webhook               |
+| Outbound Resend                                         | `modules/email` stays send-only                   | Quote send uses mailbox send, not Resend             |
+| Jev classify client                                     | none                                              | Starboard client used by email-sync                  |
+| Freight extract schema                                  | none                                              | Starboard quotes pack and email-sync                 |
+| CRM resolve                                             | CRM kernel stays generic                          | crm-svc freight match, `emailDomain` in pack details |
+| JobsPort / DBOS                                         | `modules/jobs`                                    | browser-worker registers Starboard workflows         |
+| Rate-sheet ingest                                       | catalog kernel                                    | contract-svc and contract pack                       |
+| Spot search and booking                                 | none                                              | spotrates-extension                                  |
 
 ## What “this repo is the refactor” means
 

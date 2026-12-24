@@ -4,7 +4,7 @@ Industry-agnostic engineer monorepo: **Vite Module Federation** microfrontends, 
 
 Repository: [github.com/tejasStarboard/Starboard](https://github.com/tejasStarboard/Starboard)
 
-This workspace is a product-agnostic template. Starboard is the default product in `projects/starboard`. Pathology Lab is the second product in `projects/pathology-lab`. Starboard rebuild notes live in [`projects/starboard/.project`](projects/starboard/.project/README.md).
+This workspace is a product-agnostic template. Starboard is the product in `projects/starboard`. Starboard rebuild notes live in [`projects/starboard/.project`](projects/starboard/.project/README.md).
 
 ```bash
 git clone https://github.com/tejasStarboard/Starboard.git
@@ -65,19 +65,19 @@ Pins live in [`tooling/runtime-versions.json`](tooling/runtime-versions.json). K
 
 ## Boundaries
 
-| Folder                      | Meaning                                               | Runs?       | Who edits |
-| --------------------------- | ----------------------------------------------------- | ----------- | --------- |
-| `projects/<name>/product/`  | Customer host (`shell`) + MF remotes as siblings      | Dev servers | Engineer  |
-| `console/`                  | Admin host (`control-panel`) + MF remotes as siblings | Dev servers | Engineer  |
-| `projects/<name>/services/` | Client domain APIs (frontend-facing via gateway)      | Yes         | Engineer  |
-| `projects/<name>/workers/`  | Background job hosts (DBOS launch; no gateway)        | Yes         | Engineer  |
-| `domains/`                  | Template kernels (quotes, bookings, catalog, CRM, documents) | No    | Template  |
-| `modules/`                  | Platform libraries (AuthPort, JobsPort, …)            | No          | Template  |
-| `platform/`                 | Platform processes (gateway, auth, feature-flags)     | Yes         | Template  |
-| `internals/`                | Template kits (ui, product-shell, shell-kit, mf, …)   | No          | Template  |
+| Folder                      | Meaning                                                      | Runs?       | Who edits |
+| --------------------------- | ------------------------------------------------------------ | ----------- | --------- |
+| `projects/<name>/product/`  | Customer host (`shell`) + MF remotes as siblings             | Dev servers | Engineer  |
+| `console/`                  | Admin host (`control-panel`) + MF remotes as siblings        | Dev servers | Engineer  |
+| `projects/<name>/services/` | Client domain APIs (frontend-facing via gateway)             | Yes         | Engineer  |
+| `projects/<name>/workers/`  | Background job hosts (DBOS launch; no gateway)               | Yes         | Engineer  |
+| `domains/`                  | Template kernels (quotes, bookings, catalog, CRM, documents) | No          | Template  |
+| `modules/`                  | Platform libraries (AuthPort, JobsPort, …)                   | No          | Template  |
+| `platform/`                 | Platform processes (gateway, auth, feature-flags)            | Yes         | Template  |
+| `internals/`                | Template kits (ui, product-shell, shell-kit, mf, …)          | No          | Template  |
 
 - **UI is fixed:** `projects/*/product/*` and `console/*` stay Vite + Module Federation + React.
-- Default `pnpm dev` runs Starboard (`projects/starboard`). Pathology uses `pnpm dev:pathology` (shell `:5120`, quotes-svc `:5320`). Stop one product before starting the other; both share gateway `:5200`.
+- Default `pnpm dev` runs Starboard (`projects/starboard`).
 - **Services/workers are polyglot:** `pnpm gen:service` / `gen:worker` ask for **Bun** (Hono) or **Python** (FastAPI). Shared contract: `PORT`, `GET /health`, Dockerfile; gateway proxies by URL regardless of language.
 - Python scaffolds need **[uv](https://docs.astral.sh/uv/)** on `PATH` for `pnpm --filter … dev`.
 - Not every remote needs a service.
@@ -131,7 +131,6 @@ projects/starboard/
   domains/crm                 # freight CRM pack
   domains/geodata             # UN/LOCODE catalog
   .project/                   # Starboard rebuild notes and tickets
-projects/pathology-lab/       # second product
 console/                      # admin MF host + remotes
 domains/quotes                # quoting kernel
 domains/bookings              # booking kernel
@@ -154,7 +153,6 @@ turbo/generators
 - `pnpm dev:web` — Starboard product shell + remotes only
 - `pnpm dev:console` — console host + remotes + product shell (login) + gateway + auth + feature-flags
 - `pnpm dev:platform` — gateway + auth + feature-flags
-- `pnpm dev:pathology` — Pathology Lab packages (shell `:5120`, quotes-svc `:5320`)
 - `pnpm gen:project` — scaffold `projects/<name>`
 - `pnpm gen:remote` — scaffold `projects/<project>/product/<name>-mfe` + wire that project's shell
 - `pnpm gen:service` — scaffold `projects/<project>/services/<name>-svc` (Bun or Python; optional gateway proxy)

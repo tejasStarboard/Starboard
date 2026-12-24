@@ -13,7 +13,6 @@
     "dev:platform": "turbo dev --filter=@workspace/gateway --filter=@workspace/platform-auth --filter=@workspace/platform-feature-flags",
     "dev:services": "turbo dev --filter=\"./projects/starboard/services/*\"",
     "dev:workers": "turbo dev --filter=\"./projects/starboard/workers/*\"",
-    "dev:pathology": "PRODUCT=pathology-lab QUOTES_SVC_SERVICE_URL=http://localhost:5320 turbo dev --filter=\"./projects/pathology-lab/product/*\" --filter=\"./console/*\" --filter=@workspace/gateway --filter=@workspace/platform-auth --filter=@workspace/platform-feature-flags --filter=\"./projects/pathology-lab/services/*\" --filter=\"./projects/pathology-lab/workers/*\"",
     "vp": "vp",
     "lint": "vp lint",
     "format": "vp fmt",

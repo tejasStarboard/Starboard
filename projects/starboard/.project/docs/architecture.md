@@ -29,26 +29,26 @@ The Starboard shell mounts Starboard remotes. Remotes call `/api/v1` on the temp
 
 ## Template runtime
 
-| Piece | Role |
-| --- | --- |
-| `platform/gateway` | Session proxy, public mounts, `/ai/*` |
-| `platform/auth` | Better Auth |
-| `platform/feature-flags` | Flags |
-| `console/` | Superadmin |
-| `internals/product-shell` | Shared product chrome |
-| `modules/*` | Ports and adapters |
+| Piece                     | Role                                  |
+| ------------------------- | ------------------------------------- |
+| `platform/gateway`        | Session proxy, public mounts, `/ai/*` |
+| `platform/auth`           | Better Auth                           |
+| `platform/feature-flags`  | Flags                                 |
+| `console/`                | Superadmin                            |
+| `internals/product-shell` | Shared product chrome                 |
+| `modules/*`               | Ports and adapters                    |
 
 ## Starboard remotes
 
-| Remote | Path | Role today |
-| --- | --- | --- |
-| quotes-mfe | `/quotes` | Quote desk |
-| contract-mfe | contracts | Rate contracts and rate search |
-| crm-mfe | CRM | Accounts, contacts, pipeline, sourcing |
-| bookings-mfe | bookings | Booking records |
-| templates-mfe | templates | Quote templates |
-| settings-mfe | `/settings` | Org, carriers, unfinished sections |
-| analytics-mfe, billing-mfe, network-mfe, os-mfe | matching nav | Empty states |
+| Remote                                          | Path         | Role today                             |
+| ----------------------------------------------- | ------------ | -------------------------------------- |
+| quotes-mfe                                      | `/quotes`    | Quote desk                             |
+| contract-mfe                                    | contracts    | Rate contracts and rate search         |
+| crm-mfe                                         | CRM          | Accounts, contacts, pipeline, sourcing |
+| bookings-mfe                                    | bookings     | Booking records                        |
+| templates-mfe                                   | templates    | Quote templates                        |
+| settings-mfe                                    | `/settings`  | Org, carriers, unfinished sections     |
+| analytics-mfe, billing-mfe, network-mfe, os-mfe | matching nav | Empty states                           |
 
 Non-federation Starboard clients:
 
@@ -59,38 +59,38 @@ Non-federation Starboard clients:
 
 ## Starboard services
 
-| Service | Owns |
-| --- | --- |
-| quotes-svc | Quotes, lanes, charges, send status, PDF export |
-| contract-svc | Rate contracts and contract rate search |
-| crm-svc | Accounts, contacts, leads, opportunities, rate requests |
-| bookings-svc | Booking records |
-| geodata-svc | UN/LOCODE catalog and places |
-| settings-svc | Members, carrier credentials |
-| email-sync-svc | Mailboxes, inbound notifications, stored messages |
-| analytics-svc, billing-svc, network-svc, os-svc, public-api-svc, companion-svc | Health or fixture stubs |
+| Service                                                                        | Owns                                                    |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------- |
+| quotes-svc                                                                     | Quotes, lanes, charges, send status, PDF export         |
+| contract-svc                                                                   | Rate contracts and contract rate search                 |
+| crm-svc                                                                        | Accounts, contacts, leads, opportunities, rate requests |
+| bookings-svc                                                                   | Booking records                                         |
+| geodata-svc                                                                    | UN/LOCODE catalog and places                            |
+| settings-svc                                                                   | Members, carrier credentials                            |
+| email-sync-svc                                                                 | Mailboxes, inbound notifications, stored messages       |
+| analytics-svc, billing-svc, network-svc, os-svc, public-api-svc, companion-svc | Health or fixture stubs                                 |
 
 ## Starboard workers
 
-| Worker | Role today |
-| --- | --- |
+| Worker         | Role today                                                     |
+| -------------- | -------------------------------------------------------------- |
 | browser-worker | DBOS shell. Workflow names exist. `registerWorkflows` is empty |
-| geodata-worker | One-shot UN/LOCODE registry load |
+| geodata-worker | One-shot UN/LOCODE registry load                               |
 
 Long jobs belong on a Starboard worker. The service that owns the data still owns the API and the write. The worker uses template JobsPort.
 
 ## Ports
 
-| Port | Layer | Use |
-| --- | --- | --- |
-| AiPort | template | Generative text, and later structured extract |
-| EmailPort | template | Outbound Resend |
-| MailboxPort | template, planned | Inbox connect, fetch, later send |
-| JobsPort | template | Memory locally, DBOS when configured |
-| StoragePort | template | Attachments and PDFs |
-| SearchPort | template | Elasticsearch adapter exists. CRM does not use it |
-| Vault | template | Refresh tokens and carrier secrets |
-| Jev client | Starboard | Quote vs other classification |
+| Port        | Layer             | Use                                               |
+| ----------- | ----------------- | ------------------------------------------------- |
+| AiPort      | template          | Generative text, and later structured extract     |
+| EmailPort   | template          | Outbound Resend                                   |
+| MailboxPort | template, planned | Inbox connect, fetch, later send                  |
+| JobsPort    | template          | Memory locally, DBOS when configured              |
+| StoragePort | template          | Attachments and PDFs                              |
+| SearchPort  | template          | Elasticsearch adapter exists. CRM does not use it |
+| Vault       | template          | Refresh tokens and carrier secrets                |
+| Jev client  | Starboard         | Quote vs other classification                     |
 
 ## Trust
 
