@@ -42,4 +42,4 @@ jobs:
         run: pnpm audit --audit-level=high
       - run: pnpm run ci
       - run: pnpm typecheck
-      - run: pnpm exec turbo build --filter="./projects/starboard/product/*" --filter="./console/*"
+      - run: pnpm exec turbo build --concurrency=3 --filter="./projects/starboard/product/*" --filter="./console/*"
